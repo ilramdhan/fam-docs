@@ -13,6 +13,7 @@ function csp(nonce: string) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
+    // ponytail: wildcard R2 host; narrow to https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com once storage lands (Phase 6).
     "connect-src 'self' https://*.r2.cloudflarestorage.com https://challenges.cloudflare.com",
     "frame-src https://challenges.cloudflare.com",
     "frame-ancestors 'none'",
@@ -35,6 +36,7 @@ export default function proxy(request: NextRequest) {
   response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   response.headers.set("Referrer-Policy", "no-referrer");
   response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   response.headers.set(
     "Permissions-Policy",
     "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",

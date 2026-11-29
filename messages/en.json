@@ -4,6 +4,66 @@
     "subtitle": "Keep IDs, licenses, passports and other important documents. Only you and your family can open them.",
     "cta": "Coming soon"
   },
-  "Theme": { "toggle": "Toggle theme", "light": "Light", "dark": "Dark", "system": "System" },
-  "Locale": { "label": "Language" }
+  "Theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "Locale": {
+    "label": "Language"
+  },
+  "Auth": {
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password"
+    },
+    "google": "Continue with Google",
+    "signIn": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "passkey": "Sign in with a passkey",
+      "forgot": "Forgot password?",
+      "toSignUp": "Create an account"
+    },
+    "signUp": {
+      "title": "Create account",
+      "submit": "Create account",
+      "toSignIn": "Back to sign in",
+      "passwordHint": "At least 10 characters.",
+      "consent": "I agree to the Privacy Policy (version {version}) and consent to FamDocs processing my personal data as described there."
+    },
+    "forgot": {
+      "title": "Reset password",
+      "submit": "Send reset link",
+      "sent": "If that email is registered, a reset link is on its way."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "submit": "Save password"
+    },
+    "twoFactor": {
+      "title": "Two-factor verification",
+      "code": "6-digit code from your authenticator app",
+      "trust": "Trust this device for 30 days",
+      "submit": "Verify"
+    },
+    "errors": {
+      "GENERIC": "Something went wrong. Please try again.",
+      "RATE_LIMITED": "Too many attempts. Wait a minute and try again.",
+      "INVALID_EMAIL_OR_PASSWORD": "Wrong email or password.",
+      "SIGNUP_CLOSED": "Sign-up is by invitation only.",
+      "PDP_CONSENT_REQUIRED": "Please accept the privacy policy to continue.",
+      "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "An account with this email already exists.",
+      "PASSWORD_TOO_SHORT": "Password is too short.",
+      "INVALID_TOKEN": "This link is invalid or has expired.",
+      "INVALID_CODE": "Invalid code.",
+      "VERIFICATION_FAILED": "Bot check failed. Please try again.",
+      "MISSING_RESPONSE": "Please complete the bot check.",
+      "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
+      "EMAIL_NOT_VERIFIED": "Please verify your email first."
+    }
+  }
 }

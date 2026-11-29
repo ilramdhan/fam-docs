@@ -7,7 +7,8 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
   **haiku** = ringan/mekanis (docs, template, config), **sonnet** = sedang (CRUD, UI, integrasi), **opus** = berat/berisiko (crypto, auth, RBAC, security review).
 - Orchestrator (sesi utama) hanya: baca STATE+SPEC bagian relevan → spawn sub-agent dengan brief sempit → verifikasi (`pnpm lint && pnpm typecheck && pnpm test && pnpm build`) → update file ini → tulis prompt handoff.
 - Sub-agent wajib memuat skill yang tercantum (via Skill tool) sebelum menulis kode.
-- Jangan commit/push kecuali user minta.
+- Setelah fase terverifikasi: **commit + push** ke `origin main` (permintaan user 2026-11-29).
+- Semua deps/plugin/framework harus versi **latest**: jalankan `pnpm outdated` tiap fase; penyimpangan wajib dicatat alasannya di sini.
 
 ## Fase
 
@@ -16,7 +17,7 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 | 0 | Spec & plan | opus | — | ✅ done |
 | 1 | Scaffold: Next 16, TS strict, Tailwind 4, shadcn, theme dark/light, next-intl (id/en), struktur folder, env.ts, vitest, ESLint, CI, templates GitHub, LICENSE | sonnet | nextjs-app-router-patterns, tailwind-4-docs, shadcn, github-actions-hardening | ✅ done |
 | 2 | DB schema (drizzle) + migrasi + trigger audit append-only + seed dev | sonnet | supabase-postgres-best-practices, database-migration | ✅ done (seed ditunda → setelah Fase 4) |
-| 3 | Auth (better-auth: email/pw, 2FA, passkey, Google, Turnstile, rate limit, closed signup) + proxy.ts CSP/security headers | opus | security-review, code-review-security, find-docs | ⬜ |
+| 3 | Auth (better-auth: email/pw, 2FA, passkey, Google, Turnstile, rate limit, closed signup) + proxy.ts CSP/security headers | opus | security-review, code-review-security, find-docs | ✅ done |
 | 4 | Crypto core `lib/crypto` + tests + setup-vault/unlock/recover UI | opus | security-review, sharp-edges | ⬜ |
 | 5 | Family, RBAC, invitations, key grant + fingerprint | opus | security-review | ⬜ |
 | 6 | Documents & persons: presign R2, upload/download terenkripsi, renew, kuota | opus | security-review, vercel-react-best-practices | ⬜ |
@@ -32,6 +33,8 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 - 2026-11-29 — Fase 1 selesai (sonnet). Diverifikasi orchestrator: lint/typecheck/test/build hijau; dev server `/id` 200, CSP nonce + HSTS + nosniff aktif. Belum di-commit.
 - 2026-11-29 — Repo GitHub: https://github.com/ilramdhan/fam-docs (remote `origin` ditambahkan, `OWNER` di issue template diganti). Belum di-push.
 - 2026-11-29 — Fase 2 selesai (sonnet). Diverifikasi orchestrator: lint/typecheck/test/build hijau; migrasi diuji ulang di Docker postgres:17 (18 tabel, migrate 2x idempoten, UPDATE/DELETE audit_logs ditolak, `purge_audit_logs()` hanya hapus baris >365 hari). Seed dev ditunda (data E2E butuh crypto Fase 4). Belum di-commit.
+- 2026-11-29 — Fase 0–2 di-commit & push (baseline).
+- 2026-11-29 — Fase 3 selesai (opus). Diverifikasi orchestrator: lint/typecheck/test(6)/build hijau. Uji nyata di Docker postgres:17 + prod build oleh sub-agent: owner pertama, signup ke-2 403, undangan butuh token+email, 6 signup paralel → 1 owner, rate limit sign-in 429 setelah 5, reset password cabut sesi, TOTP OK. Passkey & Google hanya typecheck.
 
 ## Catatan teknis (wajib dibaca fase berikut)
 - Versi: next 16.4.6, react 19.3.1, typescript 5.9.3 (bukan 7), tailwind 4.3.5, zod 4.6.7, next-intl 4.16.2, next-themes 0.4.6, vitest 5.1.2, eslint 10.16.0, drizzle-kit 0.31.11.
@@ -48,6 +51,12 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 - `documents.person_id` NOT NULL + restrict (persons soft-delete). `families.require_2fa` default true, kuota default 1 GiB, CHECK `storage_used_bytes >= 0`.
 - Deploy: `vercel.json` buildCommand `drizzle-kit migrate && next build` → DATABASE_URL harus tersedia saat build (Fase 11: dokumentasikan; jika pooler Neon bermasalah saat migrate, pakai URL unpooled).
 - Ide lanjutan: unique index `(family_id, email) WHERE accepted_at IS NULL` di invitations bila perlu cegah undangan ganda (Fase 5).
+- Auth (Fase 3): `src/server/auth.ts` (lazy), `src/server/session.ts` (`getSession`, `requireSession(locale,{fresh})`, `authPageProps`), `src/lib/auth-client.ts`, `src/server/email.ts` (Resend via fetch; dev tanpa key → log). Gate signup di `databaseHooks.user.create.before` (logika murni `src/lib/signup.ts`); migrasi `0003_single_owner` = partial unique index satu owner.
+- **Token undangan** disimpan `sha256(utf8 token)` di `invitations.token_hash`; sign-up membaca `?invite=` → field `inviteToken`. Fase 5 wajib mint dengan cara sama.
+- Captcha Turnstile di `/sign-up/email`, `/sign-in/email`, `/request-password-reset`, `/reset-password`. Test keys Cloudflare: site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`.
+- Cookie `__Secure-famdocs.*` (prod), sesi 7 hari, freshAge 10 menit. IP dari `x-forwarded-for` (Vercel); self-host butuh `ipAddressHeaders`.
+- Passkey rpID dari `APP_URL` → mengganti APP_URL merusak passkey lama.
+- Terbuka: (a) enumerasi email di sign-up ("user already exists") → pertimbangkan respons generik; (b) belum ada verifikasi email (penting bila public signup) → Fase 7; (c) `families.require_2fa` belum ditegakkan, passkey melewati TOTP → Fase 5; (d) Turnstile `allowedHostnames` off → nyalakan di prod; (e) CSP R2 wildcard → persempit Fase 6; (f) halaman /privacy /terms → Fase 10.
 
 ## Catatan / keputusan terbuka
 - Lisensi default AGPL-3.0 (ganti ke MIT jika user minta).

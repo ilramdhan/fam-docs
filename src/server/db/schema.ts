@@ -68,7 +68,10 @@ export const users = pgTable("users", {
   pdpConsentVersion: text("pdp_consent_version"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-});
+}, (t) => [
+  // At most one instance owner: makes the concurrent "first signup" race fail closed (Phase 3).
+  uniqueIndex("users_single_owner_idx").on(t.instanceRole).where(sql`${t.instanceRole} = 'owner'`),
+]);
 
 export const sessions = pgTable(
   "sessions",

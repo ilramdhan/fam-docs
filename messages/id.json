@@ -4,6 +4,66 @@
     "subtitle": "Simpan KTP, SIM, paspor, dan dokumen penting lainnya. Hanya kamu dan keluargamu yang bisa membukanya.",
     "cta": "Segera hadir"
   },
-  "Theme": { "toggle": "Ganti tema", "light": "Terang", "dark": "Gelap", "system": "Sistem" },
-  "Locale": { "label": "Bahasa" }
+  "Theme": {
+    "toggle": "Ganti tema",
+    "light": "Terang",
+    "dark": "Gelap",
+    "system": "Sistem"
+  },
+  "Locale": {
+    "label": "Bahasa"
+  },
+  "Auth": {
+    "fields": {
+      "name": "Nama lengkap",
+      "email": "Email",
+      "password": "Kata sandi",
+      "newPassword": "Kata sandi baru"
+    },
+    "google": "Lanjut dengan Google",
+    "signIn": {
+      "title": "Masuk",
+      "submit": "Masuk",
+      "passkey": "Masuk dengan passkey",
+      "forgot": "Lupa kata sandi?",
+      "toSignUp": "Buat akun"
+    },
+    "signUp": {
+      "title": "Buat akun",
+      "submit": "Buat akun",
+      "toSignIn": "Kembali ke halaman masuk",
+      "passwordHint": "Minimal 10 karakter.",
+      "consent": "Saya menyetujui Kebijakan Privasi (versi {version}) dan memberi persetujuan FamDocs memproses data pribadi saya sesuai kebijakan tersebut."
+    },
+    "forgot": {
+      "title": "Atur ulang kata sandi",
+      "submit": "Kirim tautan",
+      "sent": "Jika email tersebut terdaftar, tautan atur ulang sedang dikirim."
+    },
+    "reset": {
+      "title": "Buat kata sandi baru",
+      "submit": "Simpan kata sandi"
+    },
+    "twoFactor": {
+      "title": "Verifikasi dua langkah",
+      "code": "Kode 6 digit dari aplikasi autentikator",
+      "trust": "Percayai perangkat ini selama 30 hari",
+      "submit": "Verifikasi"
+    },
+    "errors": {
+      "GENERIC": "Terjadi kesalahan. Silakan coba lagi.",
+      "RATE_LIMITED": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+      "INVALID_EMAIL_OR_PASSWORD": "Email atau kata sandi salah.",
+      "SIGNUP_CLOSED": "Pendaftaran hanya melalui undangan.",
+      "PDP_CONSENT_REQUIRED": "Setujui kebijakan privasi untuk melanjutkan.",
+      "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "Akun dengan email ini sudah ada.",
+      "PASSWORD_TOO_SHORT": "Kata sandi terlalu pendek.",
+      "INVALID_TOKEN": "Tautan tidak valid atau sudah kedaluwarsa.",
+      "INVALID_CODE": "Kode salah.",
+      "VERIFICATION_FAILED": "Verifikasi bot gagal. Silakan coba lagi.",
+      "MISSING_RESPONSE": "Selesaikan verifikasi bot terlebih dahulu.",
+      "ACCOUNT_TEMPORARILY_LOCKED": "Terlalu banyak kode salah. Coba lagi dalam 15 menit.",
+      "EMAIL_NOT_VERIFIED": "Verifikasi email kamu terlebih dahulu."
+    }
+  }
 }

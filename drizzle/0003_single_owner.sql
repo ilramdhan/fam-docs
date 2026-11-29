@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "users_single_owner_idx" ON "users" USING btree ("instance_role") WHERE "users"."instance_role" = 'owner';
