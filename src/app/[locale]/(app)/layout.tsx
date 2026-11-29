@@ -1,13 +1,19 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppNav } from "@/components/app-nav";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { VaultStatus } from "@/components/vault-forms";
+import { PDP_CONSENT_VERSION } from "@/lib/signup";
+import { getSession } from "@/server/session";
 
 export default async function AppLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params; // validated by the [locale] layout (notFound otherwise)
+  // SPEC §9: policy version bumped since sign-up → re-consent first. Signed-out users are left to the pages' own requireSession.
+  const s = await getSession();
+  if (s && s.user.pdpConsentVersion !== PDP_CONSENT_VERSION) redirect(`/${locale}/consent`);
   const t = await getTranslations({ locale, namespace: "Nav" });
   return (
     <div className="flex min-h-dvh flex-col">

@@ -12,7 +12,7 @@
 | Tanggal berlaku | `[TANGGAL BERLAKU]` |
 | Domain instance | `[DOMAIN]` |
 
-> **Versi:** aplikasi mencatat versi yang disetujui di `users.pdp_consent_version`. Setiap kali kebijakan ini berubah secara material, **naikkan string versinya** dan minta pengguna menyetujui ulang saat masuk berikutnya.
+> **Versi:** aplikasi mencatat versi yang disetujui di `users.pdp_consent_version`. Setiap kali kebijakan ini berubah secara material, **naikkan string versinya** (`PDP_CONSENT_VERSION` di `src/lib/signup.ts`, ditampilkan sebagai "Versi: ..." di `/privacy` dan `/terms`) dan minta setiap pengguna menyetujui sebelum memakai aplikasi.
 
 ---
 
@@ -99,9 +99,11 @@ Sebagian sub-prosesor mungkin memproses data di luar Indonesia (misalnya Vercel 
 
 | Data | Disimpan selama |
 |---|---|
-| Catatan audit | 365 hari, lalu dihapus |
-| Undangan yang kedaluwarsa | Dihapus 30 hari setelah kedaluwarsa |
+| Catatan audit | 365 hari, lalu dihapus. Setelah akun dihapus, hanya ID pengguna Anda yang disimpan sampai saat itu |
+| Undangan | Dihapus 30 hari setelah kedaluwarsa atau diterima |
 | Item yang dihapus sementara (dokumen, person, keluarga) | Dihapus permanen 30 hari setelah dihapus |
+| Sesi dan token verifikasi yang kedaluwarsa | Dihapus setelah kedaluwarsa |
+| Unggahan tertunda yang ditinggalkan | Dihapus setelah 1 hari |
 | Data akun dan file terenkripsi | Sampai Anda menghapus akun (atau pengendali menutup instance) |
 | Cadangan yang disimpan pengendali | `[KONFIRMASI: masa simpan cadangan]` |
 
@@ -109,9 +111,9 @@ Sebagian sub-prosesor mungkin memproses data di luar Indonesia (misalnya Vercel 
 
 Berdasarkan UU PDP Pasal 5 sampai 13, Anda berhak untuk:
 
-1. **Mengakses dan mengekspor** data Anda (ekspor metadata, serta ekspor file terenkripsi atau ekspor terdekripsi di browser Anda).
+1. **Mengakses dan mengekspor** data Anda. **Pengaturan > Privasi** mengunduh satu file JSON (perlu masuk baru-baru ini). Isinya profil, keanggotaan, metadata plaintext (misalnya kategori dokumen, tanggal, ukuran file, dan log audit Anda sendiri), serta field terenkripsi dalam bentuk ciphertext base64. File dokumen tidak ada di dalam JSON. File tetap terenkripsi di penyimpanan, dan Anda mengunduh serta mendekripsinya di aplikasi. Ekspor tidak pernah memuat kata sandi, rahasia verifikasi dua langkah, kode cadangan, sesi, passkey, atau token OAuth.
 2. **Memperbaiki** data yang tidak akurat (misalnya mengedit dokumen).
-3. **Menghapus** akun dan data Anda.
+3. **Menghapus** akun dan data Anda. **Pengaturan > Privasi** menghapusnya (perlu masuk baru-baru ini dan mengetik alamat email Anda).
 4. **Menarik persetujuan** kapan saja, tanpa memengaruhi pemrosesan yang telah dilakukan sebelumnya.
 5. **Menolak** pemrosesan tertentu, termasuk penggunaan pengingat yang tidak Anda inginkan.
 6. **Mengajukan pengaduan** kepada lembaga yang berwenang (bagian 11).
@@ -122,7 +124,7 @@ Berdasarkan UU PDP Pasal 5 sampai 13, Anda berhak untuk:
 
 **Waktu respons:** `[WAKTU RESPONS]` (kami menargetkan respons sesuai UU PDP; untuk permintaan yang memerlukan beberapa tahap, pengendali merespons paling lama 3 x 24 jam bila memungkinkan, dan memberi tahu Anda bila diperlukan waktu lebih lama).
 
-Penghapusan keluarga yang Anda miliki menghapus data keluarga tersebut bila tidak ada pemilik lain. Sebagian data dapat ditahan untuk jangka waktu terbatas bila diwajibkan hukum (lihat bagian 7).
+Penghapusan akun menghapus permanen data pengguna Anda, sesi, kunci, keanggotaan, grant, dan preferensi. Keluarga yang hanya Anda anggotanya akan dihapus seluruhnya, termasuk dokumen dan file terenkripsinya. Penghapusan ditolak selama Anda adalah pemilik aktif terakhir dari keluarga yang masih memiliki anggota lain; serahkan kepemilikan atau keluarkan anggota lebih dulu. Owner instance tidak dapat menghapus akun selama masih ada pengguna lain. Undangan yang dikirim ke email Anda dihapus. Catatan audit hanya menyimpan ID pengguna Anda sampai masa simpannya habis. Sebagian data dapat ditahan untuk jangka waktu terbatas bila diwajibkan hukum (lihat bagian 7).
 
 ## 9. Data anak
 
@@ -146,7 +148,7 @@ Bila Anda yakin data Anda diproses secara melawan hukum, Anda dapat mengajukan p
 
 ## 12. Perubahan kebijakan
 
-Pengendali dapat memperbarui kebijakan ini. Bila perubahan bersifat material, versi kebijakan dinaikkan, tanggal berlaku diperbarui, dan Anda diminta menyetujui ulang saat masuk berikutnya. Versi sebelumnya dapat diminta melalui `[EMAIL KONTAK]`.
+Pengendali dapat memperbarui kebijakan ini. Bila perubahan bersifat material, versi kebijakan dinaikkan, tanggal berlaku diperbarui, dan setiap pengguna wajib menyetujui versi baru sebelum memakai aplikasi. Versi sebelumnya dapat diminta melalui `[EMAIL KONTAK]`.
 
 ## 13. Kontak
 

@@ -4,7 +4,9 @@
     "subtitle": "Simpan KTP, SIM, paspor, dan dokumen penting lainnya. Hanya kamu dan keluargamu yang bisa membukanya.",
     "cta": "Segera hadir",
     "signUp": "Buat akun",
-    "signIn": "Masuk"
+    "signIn": "Masuk",
+    "privacy": "Kebijakan Privasi",
+    "terms": "Syarat Layanan"
   },
   "Theme": {
     "toggle": "Ganti tema",
@@ -31,6 +33,8 @@
       "toSignUp": "Buat akun"
     },
     "signUp": {
+      "privacyLink": "Baca Kebijakan Privasi",
+      "termsLink": "Baca Syarat Layanan",
       "title": "Buat akun",
       "submit": "Buat akun",
       "toSignIn": "Kembali ke halaman masuk",
@@ -361,6 +365,38 @@
       "verify": "Verifikasi dan aktifkan",
       "wrong": "Kata sandi atau kode salah.",
       "generic": "Terjadi kesalahan. Coba lagi."
+    },
+    "privacy": {
+      "title": "Privasi",
+      "consent": "Anda menyetujui Kebijakan Privasi versi {version} pada {date}.",
+      "noConsent": "Belum ada persetujuan tercatat.",
+      "policy": "Kebijakan Privasi",
+      "terms": "Syarat Layanan",
+      "export": {
+        "title": "Ekspor data saya",
+        "intro": "Mengunduh berkas JSON berisi data akun Anda. Bagian terenkripsi tetap terenkripsi. Berkas yang diunggah tetap di penyimpanan dan hanya bisa didekripsi di aplikasi.",
+        "button": "Ekspor data saya",
+        "done": "Ekspor diunduh."
+      },
+      "delete": {
+        "title": "Hapus akun",
+        "intro": "Menghapus akun dan data pribadi Anda secara permanen.",
+        "irreversible": "Tindakan ini tidak bisa dibatalkan.",
+        "families": "Keluarga yang hanya beranggotakan Anda akan dihapus beserta seluruh dokumennya.",
+        "lastOwner": "Jika Anda pemilik terakhir keluarga yang punya anggota lain, serahkan kepemilikan atau keluarkan anggota terlebih dahulu.",
+        "instanceOwner": "Pemilik instance tidak dapat menghapus akun selama masih ada pengguna lain.",
+        "open": "Hapus akun saya",
+        "confirmLabel": "Ketik email Anda ({email}) untuk konfirmasi",
+        "submit": "Hapus akun secara permanen",
+        "cancel": "Batal"
+      },
+      "errors": {
+        "GENERIC": "Terjadi kesalahan. Silakan coba lagi.",
+        "INVALID": "Email tidak cocok dengan akun Anda.",
+        "REAUTH": "Demi keamanan, masuk lagi di tab lain lalu coba lagi.",
+        "LAST_OWNER": "Anda pemilik terakhir {n} keluarga yang punya anggota lain. Serahkan kepemilikan atau keluarkan anggota terlebih dahulu.",
+        "INSTANCE_OWNER": "Pemilik instance tidak dapat dihapus selama masih ada pengguna lain."
+      }
     }
   },
   "Audit": {
@@ -452,5 +488,25 @@
     "none": "Anda belum tergabung dalam keluarga.",
     "create": "Buat atau gabung keluarga",
     "skip": "Lewati ke konten"
+  },
+  "Legal": {
+    "privacy": "Kebijakan Privasi",
+    "terms": "Syarat Layanan",
+    "version": "Versi: {version}",
+    "home": "Beranda",
+    "nav": "Halaman hukum"
+  },
+  "Consent": {
+    "title": "Kebijakan privasi diperbarui",
+    "intro": "Kebijakan Privasi kami diperbarui (versi {version}). Mohon tinjau dan konfirmasi persetujuan Anda untuk terus memakai FamDocs.",
+    "privacy": "Kebijakan Privasi",
+    "terms": "Syarat Layanan",
+    "checkbox": "Saya telah membaca Kebijakan Privasi (versi {version}) dan menyetujui FamDocs memproses data pribadi saya sebagaimana dijelaskan di sana.",
+    "submit": "Setuju dan lanjutkan",
+    "signOut": "Keluar",
+    "errors": {
+      "INVALID": "Versi kebijakan ini sudah tidak berlaku. Muat ulang halaman lalu coba lagi.",
+      "GENERIC": "Terjadi kesalahan. Silakan coba lagi."
+    }
   }
 }

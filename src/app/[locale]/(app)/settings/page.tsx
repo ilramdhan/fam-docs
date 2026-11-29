@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { NotificationForm, ResendVerification, TwoFactorSetup } from "@/components/settings-forms";
+import { DeleteAccount, ExportData, NotificationForm, ResendVerification, TwoFactorSetup } from "@/components/settings-forms";
 import { routing } from "@/i18n/routing";
 import { DEFAULT_REMINDER_DAYS } from "@/lib/reminders";
 import { getDb } from "@/server/db";
@@ -51,6 +52,20 @@ export default async function Page({ params }: P) {
         <h2 className="font-medium">{t("notifications.title")}</h2>
         <p className="text-sm text-muted-foreground">{t("notifications.intro")}</p>
         <NotificationForm initial={initial} />
+      </section>
+      <section aria-labelledby="privacy-h" className="flex flex-col gap-4 rounded-xl border p-4">
+        <h2 id="privacy-h" className="font-medium">{t("privacy.title")}</h2>
+        <p className="text-sm text-muted-foreground">
+          {s.user.pdpConsentVersion
+            ? t("privacy.consent", { version: s.user.pdpConsentVersion, date: s.user.pdpConsentAt ? new Date(s.user.pdpConsentAt).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" }) : "-" })
+            : t("privacy.noConsent")}
+        </p>
+        <p className="flex flex-wrap gap-x-4 text-sm">
+          <Link href={`/${locale}/privacy`} className="tap inline-flex items-center underline">{t("privacy.policy")}</Link>
+          <Link href={`/${locale}/terms`} className="tap inline-flex items-center underline">{t("privacy.terms")}</Link>
+        </p>
+        <ExportData />
+        <DeleteAccount email={s.user.email} />
       </section>
     </div>
   );

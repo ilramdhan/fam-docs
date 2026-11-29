@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { qrPath } from "@/lib/qr";
 import { REMINDER_DAY_OPTIONS } from "@/lib/reminders";
+import { deleteAccount } from "@/server/actions/privacy";
 import { saveNotificationPrefs } from "@/server/actions/settings";
 
 /** Re-sends the better-auth verification link; after clicking it the user lands on /settings. */
@@ -154,6 +155,87 @@ export function TwoFactorSetup() {
       )}
       <p role="alert" className="min-h-5 text-sm text-destructive">{error}</p>
       <p role="status" aria-live="polite" className="sr-only">{copied ? t("copied") : ""}</p>
+    </div>
+  );
+}
+
+/** Export via fetch->blob: the endpoint answers 403 {code:"REAUTH"} for stale sessions, so a plain link would download an error. */
+export function ExportData() {
+  const t = useTranslations("Settings.privacy");
+  const [state, setState] = useState<"" | "busy" | "done" | "REAUTH" | "error">("");
+  const run = async () => {
+    setState("busy");
+    try {
+      const r = await fetch("/api/account/export", { credentials: "same-origin" });
+      if (!r.ok) {
+        const code = await r.json().then((j: { code?: string }) => j.code, () => undefined);
+        return setState(code === "REAUTH" ? "REAUTH" : "error");
+      }
+      const url = URL.createObjectURL(await r.blob());
+      const a = document.createElement("a");
+      a.href = url; a.download = "famdocs-export.json"; a.click();
+      URL.revokeObjectURL(url);
+      setState("done");
+    } catch { setState("error"); }
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium">{t("export.title")}</h3>
+      <p className="text-sm text-muted-foreground">{t("export.intro")}</p>
+      <Button variant="outline" onClick={run} disabled={state === "busy"} className="self-start">{t("export.button")}</Button>
+      <p role="status" aria-live="polite" className="text-sm text-muted-foreground empty:hidden">{state === "done" ? t("export.done") : ""}</p>
+      <p role="alert" className="min-h-5 text-sm text-destructive">{state === "REAUTH" ? t("errors.REAUTH") : state === "error" ? t("errors.GENERIC") : ""}</p>
+    </div>
+  );
+}
+
+export function DeleteAccount({ email }: { email: string }) {
+  const t = useTranslations("Settings.privacy");
+  const locale = useLocale();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const match = typed.trim().toLowerCase() === email.toLowerCase();
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setBusy(true); setErr("");
+    try {
+      const r = await deleteAccount({ confirmEmail: typed.trim() });
+      if ("ok" in r) {
+        await authClient.signOut().catch(() => undefined); // session is already gone server-side
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload clears in-memory vault keys
+        window.location.href = `/${locale}`;
+        return;
+      }
+      setErr(r.error === "LAST_OWNER"
+        ? t("errors.LAST_OWNER", { n: "families" in r && Array.isArray(r.families) ? r.families.length : 1 })
+        : ["INVALID", "REAUTH", "INSTANCE_OWNER"].includes(r.error) ? t(`errors.${r.error}`) : t("errors.GENERIC"));
+    } catch { setErr(t("errors.GENERIC")); } finally { setBusy(false); }
+  };
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-destructive/50 p-4">
+      <h3 className="text-sm font-medium text-destructive">{t("delete.title")}</h3>
+      <p className="text-sm text-muted-foreground">{t("delete.intro")}</p>
+      <ul className="ml-5 list-disc text-sm text-muted-foreground">
+        <li>{t("delete.irreversible")}</li>
+        <li>{t("delete.families")}</li>
+        <li>{t("delete.lastOwner")}</li>
+        <li>{t("delete.instanceOwner")}</li>
+      </ul>
+      {!open ? (
+        <Button variant="destructive" className="self-start" onClick={() => setOpen(true)} aria-expanded={false}>{t("delete.open")}</Button>
+      ) : (
+        <form onSubmit={onSubmit} className="flex flex-col gap-3">
+          <Label htmlFor="del-email">{t("delete.confirmLabel", { email })}</Label>
+          <Input id="del-email" name="del-email" type="email" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="del-err" />
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" variant="destructive" disabled={!match || busy}>{t("delete.submit")}</Button>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => { setOpen(false); setTyped(""); setErr(""); }}>{t("delete.cancel")}</Button>
+          </div>
+        </form>
+      )}
+      <p id="del-err" role="alert" className="min-h-5 text-sm text-destructive">{err}</p>
     </div>
   );
 }

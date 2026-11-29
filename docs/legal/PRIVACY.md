@@ -12,7 +12,7 @@
 | Effective date | `[TANGGAL BERLAKU]` |
 | Instance domain | `[DOMAIN]` |
 
-> **Versioning:** the app records the accepted version in `users.pdp_consent_version`. Whenever this policy changes in a way that matters to users, **bump the version string** and require users to re-consent on their next sign-in.
+> **Versioning:** the app records the accepted version in `users.pdp_consent_version`. Whenever this policy changes in a way that matters to users, **bump the version string** (`PDP_CONSENT_VERSION` in `src/lib/signup.ts`, shown as "Version: ..." on `/privacy` and `/terms`) and require every user to accept again before using the app.
 
 ---
 
@@ -99,9 +99,11 @@ Some sub-processors may process data outside Indonesia (for example, Vercel in t
 
 | Data | Kept for |
 |---|---|
-| Audit log entries | 365 days, then deleted |
-| Expired invitations | Deleted 30 days after expiry |
+| Audit log entries | 365 days, then deleted. After account deletion, only your user ID is kept until then |
+| Invitations | Deleted 30 days after expiry or acceptance |
 | Soft-deleted items (documents, persons, families) | Permanently deleted 30 days after deletion |
+| Expired sessions and verification tokens | Deleted once expired |
+| Abandoned pending uploads | Deleted after 1 day |
 | Account data and encrypted files | Until you delete your account (or the controller closes the instance) |
 | Backups kept by the controller | `[KONFIRMASI: masa simpan cadangan]` |
 
@@ -109,9 +111,9 @@ Some sub-processors may process data outside Indonesia (for example, Vercel in t
 
 Under UU PDP Pasal 5 to 13 you have the right to:
 
-1. **Access and export** your data (metadata export, and encrypted file export or decrypted export in your browser).
+1. **Access and export** your data. **Settings > Privacy** downloads one JSON file (requires a recent sign-in). It contains your profile, memberships, plaintext metadata (for example document categories, dates, file sizes, and your own audit log), and encrypted fields as base64 ciphertext. Document files are not in the JSON. They stay encrypted in storage, and you download and decrypt them in the app. The export never includes your password, two-factor secret, backup codes, sessions, passkeys, or OAuth tokens.
 2. **Correction** of inaccurate data (for example, editing a document).
-3. **Deletion** of your account and data.
+3. **Deletion** of your account and data. **Settings > Privacy** deletes it (requires a recent sign-in and typing your email address).
 4. **Withdraw consent** at any time, without affecting processing done before withdrawal.
 5. **Object** to certain processing, including direct use for reminders you do not want.
 6. **Complain** to the competent authority (section 11).
@@ -122,7 +124,7 @@ Under UU PDP Pasal 5 to 13 you have the right to:
 
 **Response time:** `[WAKTU RESPONS]` (we aim for a response in accordance with UU PDP; for requests that need several steps, the controller responds within 3 x 24 hours where possible, and notifies you if more time is required).
 
-Deletion of a family you own removes the family's data when no other owner exists. Some data may be retained for a limited period where the law requires it (see section 7).
+Account deletion permanently removes your user record, sessions, keys, memberships, grants, and preferences. A family where you are the only member is deleted entirely, including its documents and encrypted files. Deletion is refused while you are the last active owner of a family with other members; hand over ownership or remove the members first. The instance owner cannot delete while other users exist. Invitations sent to your email are deleted. Audit rows keep only your user ID until they expire. Some data may be retained for a limited period where the law requires it (see section 7).
 
 ## 9. Children's data
 
@@ -146,7 +148,7 @@ If you believe your data was processed unlawfully, you may complain to the compe
 
 ## 12. Changes to this policy
 
-The controller may update this policy. When the change is material, the policy version is increased, the effective date is updated, and you are asked to re-consent on your next sign-in. Past versions can be requested from `[EMAIL KONTAK]`.
+The controller may update this policy. When the change is material, the policy version is increased, the effective date is updated, and every user must accept the new version before using the app. Past versions can be requested from `[EMAIL KONTAK]`.
 
 ## 13. Contact
 

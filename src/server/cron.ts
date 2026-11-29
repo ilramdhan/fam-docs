@@ -5,7 +5,7 @@ import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, notExists, 
 import type { Category } from "@/lib/docs";
 import { addDays, daysLeft, DEFAULT_REMINDER_DAYS, digestEmail, EMAIL_CAP, MAX_REMINDER_DAY, threshold, utcToday } from "@/lib/reminders";
 import { getDb } from "@/server/db";
-import { auditLogs, documentFiles, documents, families, memberships, notificationPrefs, persons, reminderLogs, users } from "@/server/db/schema";
+import { auditLogs, documentFiles, documents, families, invitations, memberships, notificationPrefs, persons, reminderLogs, sessions, users, verifications } from "@/server/db/schema";
 import { sendEmail } from "@/server/email";
 import { deleteObjects } from "@/server/storage";
 
@@ -140,4 +140,29 @@ export async function sendReminders(deadline: number, appUrl: string) {
     }
   }
   return { scanned, due: byUser.size, sent, failed, deferred };
+}
+
+const RETENTION_MS = 30 * 86_400_000; // SPEC §9: expired invitations / soft-deleted rows go after 30 days
+
+/**
+ * SPEC §9 retention. Audit >365 days via purge_audit_logs() (the only path past the append-only trigger). Invitations:
+ * expired or accepted more than 30 days ago (an accepted row is just history; membership + audit keep the fact).
+ * Soft-deleted persons >30 days, only when no document still references them (documents.person_id is restrict;
+ * those stay until their documents go). Expired sessions/verifications (better-auth only cleans lazily).
+ * Each statement is one bounded set-based DELETE; ponytail: no batching — family-scale row counts. Add LIMIT loops
+ * (ctid IN (… LIMIT n)) if a table ever reaches millions.
+ */
+export async function purgeRetention(deadline: number) {
+  const db = getDb();
+  const now = new Date(), cutoff = new Date(Date.now() - RETENTION_MS);
+  const n = async (q: Promise<unknown[]>) => (Date.now() < deadline ? (await q).length : 0);
+  const [a] = await db.execute<{ n: string }>(sql`select purge_audit_logs() as n`);
+  const audit = Number(a?.n ?? 0);
+  const invites = await n(db.delete(invitations)
+    .where(or(lt(invitations.expiresAt, cutoff), lt(invitations.acceptedAt, cutoff))).returning({ id: invitations.id }));
+  const people = await n(db.delete(persons).where(and(lt(persons.deletedAt, cutoff),
+    notExists(db.select({ x: sql`1` }).from(documents).where(eq(documents.personId, persons.id))))).returning({ id: persons.id }));
+  const sess = await n(db.delete(sessions).where(lt(sessions.expiresAt, now)).returning({ id: sessions.id }));
+  const verif = await n(db.delete(verifications).where(lt(verifications.expiresAt, now)).returning({ id: verifications.id }));
+  return { audit, invitations: invites, persons: people, sessions: sess, verifications: verif };
 }

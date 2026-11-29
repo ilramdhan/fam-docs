@@ -181,7 +181,7 @@ Tentukan domain final **sebelum** pengguna mendaftarkan passkey. Jika belum puny
 
 Catatan:
 
-- Tugas harian (`/api/cron/daily`) berjalan sekali sehari pukul 01:00 UTC (08:00 WIB). Vercel mengirim `CRON_SECRET` secara otomatis. Anda tidak perlu melakukan apa-apa.
+- Tugas harian (`/api/cron/daily`) berjalan sekali sehari pukul 01:00 UTC (08:00 WIB). Vercel mengirim `CRON_SECRET` secara otomatis. Anda tidak perlu melakukan apa-apa. Tugas yang sama juga menjalankan retensi data: menghapus catatan audit lebih dari 365 hari, undangan kedaluwarsa, sesi kedaluwarsa, unggahan yang ditinggalkan, dan person yang dihapus lebih dari 30 hari lalu.
 - Biarkan `ALLOW_PUBLIC_SIGNUP` kosong. Dengan begitu hanya orang yang diundang yang bisa bergabung.
 
 Jika build gagal, lihat tabel pemecahan masalah di langkah 12.
@@ -194,6 +194,7 @@ Jika build gagal, lihat tabel pemecahan masalah di langkah 12.
 2. Buka halaman daftar (sign-up) lalu buat akun Anda. Lakukan ini **sebelum** Anda membagikan link kepada siapa pun.
 3. Buka email verifikasi dan klik link-nya dalam 1 jam. Jika kedaluwarsa atau tidak sampai, kirim ulang dari **Pengaturan** (Resend di langkah 4 harus sudah berfungsi).
 4. Setelah itu, pendaftaran hanya lewat undangan. Orang baru memerlukan undangan dari admin keluarga.
+5. Owner instance tidak dapat menghapus akunnya selama masih ada pengguna lain.
 
 ## 10. Brankas dan kit pemulihan
 
@@ -212,6 +213,14 @@ Penting: tidak ada yang bisa memulihkan data Anda jika passphrase **dan** kunci 
 
 1. Di GitHub, buka fork Anda dan klik **Sync fork**.
 2. Vercel melakukan deploy ulang secara otomatis. Build menjalankan migrasi lagi, jadi perubahan database berlaku dengan sendirinya.
+
+**Perubahan kebijakan privasi:**
+
+1. Ubah `docs/legal/PRIVACY.md` dan `docs/legal/PRIVACY.id.md` di fork Anda.
+2. Di `src/lib/signup.ts`, ganti `PDP_CONSENT_VERSION` dengan nilai baru, misalnya tanggal hari ini. Lakukan hanya untuk perubahan material.
+3. Deploy. Semua pengguna harus menyetujui versi baru sebelum memakai aplikasi.
+
+Fitur privasi ini tidak memerlukan variabel lingkungan baru.
 
 **Cadangan:**
 

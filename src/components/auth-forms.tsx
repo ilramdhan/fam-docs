@@ -149,6 +149,10 @@ export function SignUpForm({ captcha, google, inviteToken }: { captcha: Captcha;
           <input id="consent" type="checkbox" required className="mt-3 size-5 shrink-0" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           <Label htmlFor="consent" className="min-h-11 flex-1 py-2.5 leading-snug font-normal">{f.t("signUp.consent", { version: PDP_CONSENT_VERSION })}</Label>
         </div>
+        <p className="-mt-2 flex flex-wrap gap-x-4 text-sm">
+          <Link className="tap inline-flex items-center underline" href={`/${locale}/privacy`} target="_blank">{f.t("signUp.privacyLink")}</Link>
+          <Link className="tap inline-flex items-center underline" href={`/${locale}/terms`} target="_blank">{f.t("signUp.termsLink")}</Link>
+        </p>
         <Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} />
         <Button type="submit" disabled={f.busy || !f.token || !consent}>{f.t("signUp.submit")}</Button>
       </form>

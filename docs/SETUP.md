@@ -181,7 +181,7 @@ Decide your final domain **before** users register passkeys. If you have no cust
 
 Notes:
 
-- The daily job (`/api/cron/daily`) runs once a day at 01:00 UTC (08:00 WIB). Vercel sends `CRON_SECRET` automatically. You do not need to do anything.
+- The daily job (`/api/cron/daily`) runs once a day at 01:00 UTC (08:00 WIB). Vercel sends `CRON_SECRET` automatically. You do not need to do anything. The same job also runs data retention: it deletes audit logs older than 365 days, expired invitations, expired sessions, abandoned uploads, and persons removed more than 30 days ago.
 - Leave `ALLOW_PUBLIC_SIGNUP` unset. Then only invited people can join.
 
 If the build fails, see the troubleshooting table in step 12.
@@ -194,6 +194,7 @@ The **first account that signs up becomes the owner** of the whole instance.
 2. Click the sign-up page and create your account. Do this **before** you share the link with anyone.
 3. Open the verification email and click the link within 1 hour. If it expired or never arrived, resend it from **Settings** (Resend from step 4 must work first).
 4. Afterward, sign-up is by invitation only. New people need an invitation from a family admin.
+5. The instance owner cannot delete their account while other users exist.
 
 ## 10. Vault and recovery kit
 
@@ -212,6 +213,14 @@ Important: nobody can recover your data if you lose **both** the passphrase and 
 
 1. On GitHub, open your fork and click **Sync fork**.
 2. Vercel redeploys automatically. The build runs migrations again, so database changes apply by themselves.
+
+**Privacy policy changes:**
+
+1. Edit `docs/legal/PRIVACY.md` and `docs/legal/PRIVACY.id.md` in your fork.
+2. In `src/lib/signup.ts`, change `PDP_CONSENT_VERSION` to a new value, for example today's date. Do this only for material changes.
+3. Deploy. Every user must accept the new version before using the app.
+
+The privacy features need no new environment variables.
 
 **Backups:**
 

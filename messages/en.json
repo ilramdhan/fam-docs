@@ -4,7 +4,9 @@
     "subtitle": "Keep IDs, licenses, passports and other important documents. Only you and your family can open them.",
     "cta": "Coming soon",
     "signUp": "Create account",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
   },
   "Theme": {
     "toggle": "Toggle theme",
@@ -31,6 +33,8 @@
       "toSignUp": "Create an account"
     },
     "signUp": {
+      "privacyLink": "Read the Privacy Policy",
+      "termsLink": "Read the Terms of Service",
       "title": "Create account",
       "submit": "Create account",
       "toSignIn": "Back to sign in",
@@ -361,6 +365,38 @@
       "verify": "Verify and enable",
       "wrong": "Wrong password or code.",
       "generic": "Something went wrong. Please try again."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "consent": "You accepted Privacy Policy version {version} on {date}.",
+      "noConsent": "No recorded consent.",
+      "policy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "export": {
+        "title": "Export my data",
+        "intro": "Downloads a JSON file with your account data. Encrypted parts stay encrypted. Uploaded files stay in storage and can only be decrypted in the app.",
+        "button": "Export my data",
+        "done": "Export downloaded."
+      },
+      "delete": {
+        "title": "Delete account",
+        "intro": "Permanently deletes your account and personal data.",
+        "irreversible": "This cannot be undone.",
+        "families": "Families where you are the only member are deleted with all their documents.",
+        "lastOwner": "If you are the last owner of a family that has other members, hand over ownership or remove the members first.",
+        "instanceOwner": "The instance owner cannot delete their account while other users exist.",
+        "open": "Delete my account",
+        "confirmLabel": "Type your email ({email}) to confirm",
+        "submit": "Permanently delete account",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "GENERIC": "Something went wrong. Please try again.",
+        "INVALID": "The email does not match your account.",
+        "REAUTH": "For your security, sign in again in another tab, then try again.",
+        "LAST_OWNER": "You are the last owner of {n, plural, one {# family} other {# families}} with other members. Hand over ownership or remove the members first.",
+        "INSTANCE_OWNER": "The instance owner cannot be deleted while other users exist."
+      }
     }
   },
   "Audit": {
@@ -452,5 +488,25 @@
     "none": "You are not in a family yet.",
     "create": "Create or join a family",
     "skip": "Skip to content"
+  },
+  "Legal": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "version": "Version: {version}",
+    "home": "Home",
+    "nav": "Legal pages"
+  },
+  "Consent": {
+    "title": "Privacy policy updated",
+    "intro": "We updated our Privacy Policy (version {version}). Please review it and confirm your consent to keep using FamDocs.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "checkbox": "I have read the Privacy Policy (version {version}) and consent to FamDocs processing my personal data as described there.",
+    "submit": "Agree and continue",
+    "signOut": "Sign out",
+    "errors": {
+      "INVALID": "This policy version is no longer current. Reload the page and try again.",
+      "GENERIC": "Something went wrong. Please try again."
+    }
   }
 }

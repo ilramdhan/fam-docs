@@ -39,6 +39,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         )}
       </section>
+      <footer className="flex justify-center gap-4 pb-6 text-sm text-muted-foreground">
+        <Link href={`/${locale}/privacy`} className="tap inline-flex items-center underline">{t("privacy")}</Link>
+        <Link href={`/${locale}/terms`} className="tap inline-flex items-center underline">{t("terms")}</Link>
+      </footer>
     </main>
   );
 }
