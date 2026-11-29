@@ -220,6 +220,105 @@
       "STALE": "This member changed meanwhile. Reload and check the fingerprint again.",
       "EMAIL_FAILED": "The invitation was saved but the email could not be sent. Try inviting again.",
       "TWO_FACTOR": "Wrong password or code."
+    },
+    "nav": {
+      "documents": "Documents",
+      "people": "People"
+    }
+  },
+  "Docs": {
+    "busy": "Working…",
+    "documents": "Documents",
+    "people": {
+      "title": "People",
+      "intro": "Family members whose documents are stored here, including children without an account.",
+      "empty": "No people yet.",
+      "add": "Add person",
+      "save": "Save",
+      "delete": "Remove",
+      "deleteConfirm": "Remove this person? Their existing documents stay.",
+      "removed": "removed"
+    },
+    "back": "Back to family",
+    "categories": {
+      "ktp": "ID card (KTP)",
+      "kk": "Family card (KK)",
+      "sim": "Driving licence (SIM)",
+      "stnk": "Vehicle registration (STNK)",
+      "bpkb": "Vehicle ownership (BPKB)",
+      "passport": "Passport",
+      "visa": "Visa",
+      "birth_cert": "Birth certificate",
+      "marriage_cert": "Marriage certificate",
+      "npwp": "Tax ID (NPWP)",
+      "bpjs": "BPJS",
+      "insurance": "Insurance",
+      "diploma": "Diploma",
+      "property": "Property certificate",
+      "other": "Other"
+    },
+    "fields": {
+      "person": "Person",
+      "category": "Category",
+      "title": "Title",
+      "number": "Document number",
+      "issuer": "Issuer",
+      "notes": "Notes",
+      "issuedAt": "Issued on",
+      "expiresAt": "Expires on",
+      "files": "Files (photos or PDF, max 10 MB each)",
+      "name": "Name",
+      "birthDate": "Date of birth",
+      "relation": "Relation"
+    },
+    "list": {
+      "empty": "No documents yet.",
+      "new": "Add document",
+      "storage": "Storage: {used} of {quota}",
+      "expires": "expires {date}",
+      "expired": "expired {date}",
+      "noExpiry": "no expiry",
+      "incomplete": "upload incomplete",
+      "locked": "(cannot decrypt)",
+      "search": "Search",
+      "allPeople": "Everyone",
+      "allCategories": "All categories"
+    },
+    "new": {
+      "title": "Add document",
+      "renewTitle": "Renew document",
+      "renewIntro": "The new document is linked to the old one, which stays in the history.",
+      "submit": "Encrypt and upload",
+      "uploading": "Uploading {n} of {total}…",
+      "needPerson": "Add a person first."
+    },
+    "detail": {
+      "download": "Download",
+      "preview": "Preview",
+      "renew": "Renew",
+      "edit": "Save changes",
+      "delete": "Delete document",
+      "deleteConfirm": "Delete this document and its files permanently?",
+      "discard": "Discard incomplete upload",
+      "renewedFrom": "Renewed from an older document",
+      "renewedInto": "Renewed by a newer document",
+      "history": "History",
+      "pending": "not uploaded yet"
+    },
+    "errors": {
+      "GENERIC": "Something went wrong. Please try again.",
+      "INVALID": "The request was rejected. Please reload and try again.",
+      "REAUTH": "For your security, sign in again in another tab, then try again.",
+      "NOT_FOUND": "Not found.",
+      "NEED_2FA": "This family requires two-factor authentication.",
+      "PENDING_KEY": "You don't have access to this family's vault yet.",
+      "FORBIDDEN": "You don't have permission to do that.",
+      "QUOTA": "Not enough storage left in this family.",
+      "DATES": "Expiry date can't be before the issue date.",
+      "UPLOAD_MISSING": "Some files didn't finish uploading. Try again.",
+      "STORAGE": "File storage is unavailable. Try again later.",
+      "TOO_BIG": "Each file must be 10 MB or smaller (max 10 files).",
+      "DECRYPT": "This file could not be decrypted."
     }
   }
 }

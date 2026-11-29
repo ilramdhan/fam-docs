@@ -220,6 +220,105 @@
       "STALE": "Data anggota ini berubah. Muat ulang dan cek fingerprint lagi.",
       "EMAIL_FAILED": "Undangan tersimpan tapi email gagal dikirim. Coba undang lagi.",
       "TWO_FACTOR": "Password atau kode salah."
+    },
+    "nav": {
+      "documents": "Dokumen",
+      "people": "Orang"
+    }
+  },
+  "Docs": {
+    "busy": "Memproses…",
+    "documents": "Dokumen",
+    "people": {
+      "title": "Orang",
+      "intro": "Anggota keluarga yang dokumennya disimpan di sini, termasuk anak tanpa akun.",
+      "empty": "Belum ada orang.",
+      "add": "Tambah orang",
+      "save": "Simpan",
+      "delete": "Hapus",
+      "deleteConfirm": "Hapus orang ini? Dokumennya tetap tersimpan.",
+      "removed": "dihapus"
+    },
+    "back": "Kembali ke keluarga",
+    "categories": {
+      "ktp": "KTP",
+      "kk": "Kartu Keluarga",
+      "sim": "SIM",
+      "stnk": "STNK",
+      "bpkb": "BPKB",
+      "passport": "Paspor",
+      "visa": "Visa",
+      "birth_cert": "Akta kelahiran",
+      "marriage_cert": "Akta nikah",
+      "npwp": "NPWP",
+      "bpjs": "BPJS",
+      "insurance": "Asuransi",
+      "diploma": "Ijazah",
+      "property": "Sertifikat properti",
+      "other": "Lainnya"
+    },
+    "fields": {
+      "person": "Orang",
+      "category": "Kategori",
+      "title": "Judul",
+      "number": "Nomor dokumen",
+      "issuer": "Penerbit",
+      "notes": "Catatan",
+      "issuedAt": "Tanggal terbit",
+      "expiresAt": "Berlaku sampai",
+      "files": "File (foto atau PDF, maks 10 MB per file)",
+      "name": "Nama",
+      "birthDate": "Tanggal lahir",
+      "relation": "Hubungan"
+    },
+    "list": {
+      "empty": "Belum ada dokumen.",
+      "new": "Tambah dokumen",
+      "storage": "Penyimpanan: {used} dari {quota}",
+      "expires": "berlaku s.d. {date}",
+      "expired": "kedaluwarsa {date}",
+      "noExpiry": "tanpa kedaluwarsa",
+      "incomplete": "unggahan belum selesai",
+      "locked": "(tidak bisa didekripsi)",
+      "search": "Cari",
+      "allPeople": "Semua orang",
+      "allCategories": "Semua kategori"
+    },
+    "new": {
+      "title": "Tambah dokumen",
+      "renewTitle": "Perpanjang dokumen",
+      "renewIntro": "Dokumen baru ditautkan ke dokumen lama, yang tetap tersimpan sebagai riwayat.",
+      "submit": "Enkripsi dan unggah",
+      "uploading": "Mengunggah {n} dari {total}…",
+      "needPerson": "Tambahkan orang terlebih dulu."
+    },
+    "detail": {
+      "download": "Unduh",
+      "preview": "Pratinjau",
+      "renew": "Perpanjang",
+      "edit": "Simpan perubahan",
+      "delete": "Hapus dokumen",
+      "deleteConfirm": "Hapus dokumen ini beserta filenya secara permanen?",
+      "discard": "Buang unggahan yang belum selesai",
+      "renewedFrom": "Perpanjangan dari dokumen lama",
+      "renewedInto": "Sudah diperpanjang oleh dokumen baru",
+      "history": "Riwayat",
+      "pending": "belum terunggah"
+    },
+    "errors": {
+      "GENERIC": "Terjadi kesalahan. Coba lagi.",
+      "INVALID": "Permintaan ditolak. Muat ulang lalu coba lagi.",
+      "REAUTH": "Demi keamanan, masuk lagi di tab lain, lalu coba lagi.",
+      "NOT_FOUND": "Tidak ditemukan.",
+      "NEED_2FA": "Keluarga ini mewajibkan autentikasi dua faktor.",
+      "PENDING_KEY": "Kamu belum punya akses ke vault keluarga ini.",
+      "FORBIDDEN": "Kamu tidak punya izin untuk itu.",
+      "QUOTA": "Sisa penyimpanan keluarga tidak cukup.",
+      "DATES": "Tanggal berlaku tidak boleh sebelum tanggal terbit.",
+      "UPLOAD_MISSING": "Sebagian file belum selesai terunggah. Coba lagi.",
+      "STORAGE": "Penyimpanan file sedang tidak tersedia. Coba lagi nanti.",
+      "TOO_BIG": "Setiap file maksimal 10 MB (maks 10 file).",
+      "DECRYPT": "File ini tidak bisa didekripsi."
     }
   }
 }

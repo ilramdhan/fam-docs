@@ -19,6 +19,8 @@ export const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   ALLOW_PUBLIC_SIGNUP: flag,
   APP_URL: z.url().optional(),
+  // S3-compatible endpoint override (local minio / tests). Default: https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com
+  R2_ENDPOINT: z.url().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

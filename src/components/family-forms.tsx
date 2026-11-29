@@ -135,6 +135,10 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
         <h1 className="text-2xl font-semibold tracking-tight">{family.name}</h1>
         <Link className="text-sm underline" href={`/${locale}/family`}>{f.t("list.back")}</Link>
       </div>
+      <nav className="flex gap-2">
+        <Button asChild><Link href={`/${locale}/family/${family.id}/documents`}>{f.t("nav.documents")}</Link></Button>
+        <Button asChild variant="outline"><Link href={`/${locale}/family/${family.id}/people`}>{f.t("nav.people")}</Link></Button>
+      </nav>
       {can(me.role, "member.grant") && pending.length > 0 && (
         <Section title={f.t("grant.title")}>
           <p className="text-sm text-muted-foreground">{f.t("grant.intro")}</p>

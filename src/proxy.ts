@@ -1,9 +1,14 @@
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
+import { r2Origin } from "@/lib/docs";
 
 const intl = createMiddleware(routing);
 const dev = process.env.NODE_ENV === "development";
+// Risk e: exactly one storage origin (validated in r2Origin, so it can't inject CSP). Misconfigured = no storage access.
+const storage = (() => {
+  try { return r2Origin({ R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID, R2_ENDPOINT: process.env.R2_ENDPOINT || undefined }) ?? ""; } catch { return ""; }
+})();
 
 function csp(nonce: string) {
   return [
@@ -13,8 +18,7 @@ function csp(nonce: string) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    // ponytail: wildcard R2 host; narrow to https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com once storage lands (Phase 6).
-    "connect-src 'self' https://*.r2.cloudflarestorage.com https://challenges.cloudflare.com",
+    `connect-src 'self' ${storage} https://challenges.cloudflare.com`.replace("  ", " "),
     "frame-src https://challenges.cloudflare.com",
     "frame-ancestors 'none'",
     "object-src 'none'",
