@@ -1,0 +1,13 @@
+name: Bug report
+description: Something is broken
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: Steps to reproduce and expected behavior }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: Environment, description: Browser / OS / deployment (Vercel?) }
+  - type: markdown
+    attributes: { value: "Never paste real documents, passphrases, recovery keys or secrets." }

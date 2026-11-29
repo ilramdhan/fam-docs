@@ -1,0 +1,9 @@
+{
+  "Home": {
+    "title": "Family documents, private and encrypted.",
+    "subtitle": "Keep IDs, licenses, passports and other important documents. Only you and your family can open them.",
+    "cta": "Coming soon"
+  },
+  "Theme": { "toggle": "Toggle theme", "light": "Light", "dark": "Dark", "system": "System" },
+  "Locale": { "label": "Language" }
+}

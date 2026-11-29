@@ -1,0 +1,9 @@
+{
+  "Home": {
+    "title": "Dokumen keluarga, aman dan terenkripsi.",
+    "subtitle": "Simpan KTP, SIM, paspor, dan dokumen penting lainnya. Hanya kamu dan keluargamu yang bisa membukanya.",
+    "cta": "Segera hadir"
+  },
+  "Theme": { "toggle": "Ganti tema", "light": "Terang", "dark": "Gelap", "system": "Sistem" },
+  "Locale": { "label": "Bahasa" }
+}
