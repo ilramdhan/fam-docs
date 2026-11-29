@@ -51,14 +51,14 @@ Pengendali dan server hanya menyimpan ciphertext untuk data ini. Mereka tidak da
 | Email dan nama akun | Masuk, pengelolaan akun, notifikasi |
 | Kata sandi (dalam bentuk hash, bukan teks asli) | Masuk; hashing dilakukan oleh pustaka autentikasi |
 | Kredensial publik verifikasi dua langkah (TOTP) dan passkey | Verifikasi kedua saat masuk |
-| Sesi | Menjaga Anda tetap masuk dengan aman |
+| Sesi (termasuk alamat IP dan user agent browser, disimpan sampai sesi berakhir, maksimal 7 hari) | Menjaga Anda tetap masuk dengan aman |
 | Kategori dokumen (mis. "SIM"), tanggal terbit dan kedaluwarsa | Daftar, filter, dan pengingat kedaluwarsa |
 | Pengaturan pengingat | Menentukan kapan pengingat dikirim |
 | Ukuran file, tipe file (MIME), cap waktu | Kuota penyimpanan, validasi, pengurutan |
-| Nama keluarga, keanggotaan, dan peran dalam keluarga | Kontrol akses, tampilan |
+| Nama keluarga (**tidak terenkripsi**; hindari nama lengkap atau detail sensitif), keanggotaan, dan peran dalam keluarga | Kontrol akses, tampilan, email undangan |
 | Undangan (email dan token undangan dalam bentuk hash) | Mengundang anggota keluarga |
-| Catatan audit (aksi, waktu, target, alamat IP disimpan sebagai **hash**) | Keamanan dan akuntabilitas |
-| Catatan pembatasan laju (rate limit) | Perlindungan terhadap percobaan tebak sandi |
+| Catatan audit (aksi, waktu, target; tanpa alamat IP) | Keamanan dan akuntabilitas |
+| Catatan pembatasan laju (rate limit, berdasarkan alamat IP, berumur pendek) | Perlindungan terhadap percobaan tebak sandi |
 | Versi dan waktu persetujuan | Bukti persetujuan berdasarkan UU PDP |
 
 Kami tidak menyimpan nama dokumen, nomor dokumen, atau isi file dalam bentuk plaintext.
@@ -74,7 +74,7 @@ FamDocs hanya menggunakan **cookie sesi dan keamanan yang esensial** (untuk masu
 | Menyediakan brankas, penyimpanan, dan fitur berbagi | Bagian 3.1 dan 3.2 | Pelaksanaan layanan yang Anda minta (perjanjian) dan persetujuan Anda |
 | Mengirim pengingat kedaluwarsa | Kategori, tanggal kedaluwarsa, alamat email | Persetujuan Anda (melalui pengaturan pengingat) dan pelaksanaan perjanjian |
 | Masuk dan verifikasi dua langkah | Akun, kredensial, sesi | Pelaksanaan perjanjian |
-| Keamanan, pencegahan penyalahgunaan, jejak audit | Catatan audit, hash IP, catatan rate limit | Kepentingan sah pengendali untuk mengamankan layanan |
+| Keamanan, pencegahan penyalahgunaan, jejak audit | Catatan audit, alamat IP sesi, catatan rate limit | Kepentingan sah pengendali untuk mengamankan layanan |
 | Menyimpan bukti persetujuan | Versi dan waktu persetujuan | Kewajiban hukum / kepentingan sah |
 
 **Email pengingat** hanya berisi kategori dokumen dan tanggal (misalnya: "1 dokumen SIM kedaluwarsa 12 Des 2026"). Email tidak pernah berisi nama, nomor dokumen, atau detail lainnya.
@@ -135,7 +135,7 @@ Brankas keluarga dapat berisi informasi tentang anak yang tidak memiliki akun se
 Pengendali dan perangkat lunak menerapkan langkah-langkah antara lain:
 
 - Enkripsi end-to-end untuk isi file dan detail sensitif (bagian 3.1).
-- Kata sandi, token undangan, dan alamat IP pada catatan audit disimpan dalam bentuk hash.
+- Kata sandi dan token undangan disimpan dalam bentuk hash; alamat IP hanya disimpan pada sesi dan catatan rate limit, tidak pada catatan audit.
 - Verifikasi dua langkah, passkey, perlindungan bot (Turnstile), dan pembatasan laju.
 - Kontrol akses berbasis peran per keluarga, serta jejak audit untuk aksi penting.
 - Header keamanan HTTP yang ketat dan kebijakan konten (CSP) yang membatasi.

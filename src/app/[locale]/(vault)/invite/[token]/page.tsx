@@ -26,7 +26,7 @@ export default async function Page({ params }: P) {
       <h1 className="text-2xl font-semibold tracking-tight">{t("accept.title")}</h1>
       <p className="text-sm text-muted-foreground">{t("accept.signedOut")}</p>
       <Link className="tap underline" href={`/${locale}/sign-up?invite=${token}`}>{t("accept.signUp")}</Link>
-      <Link className="tap underline" href={`/${locale}/sign-in`}>{t("accept.signIn")}</Link>
+      <Link className="tap underline" href={`/${locale}/sign-in?invite=${token}`}>{t("accept.signIn")}</Link>
     </div>
   );
 }

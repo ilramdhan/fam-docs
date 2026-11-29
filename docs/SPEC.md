@@ -86,7 +86,7 @@ Person (anggota keluarga yg dokumennya disimpan): nama dll terenkripsi dengan va
 4. Hapus member: hapus grant + membership (server menolak presign). `ponytail:` tidak ada rotasi vault key otomatis; tambah "Rotate vault key" (re-wrap semua DEK) bila ada kebutuhan revoke kriptografis.
 
 ### 4.3 Data plaintext (sengaja, untuk fitur server) — minimisasi UU PDP
-`documents.category`, `expires_at`, `issued_at`, reminder setting, ukuran file, mime type, timestamps. **Tidak ada** nama, nomor dokumen, judul, atau isi dalam plaintext. Email reminder hanya berisi kategori + tanggal ("1 dokumen SIM kedaluwarsa 12 Des 2026"), tanpa nama/nomor.
+`documents.category`, `expires_at`, `issued_at`, reminder setting, ukuran file, mime type, timestamps; juga (keputusan Fase 12) `families.name` (dipakai di daftar/email undangan sebelum invitee punya vault key — UI menyarankan tanpa nama lengkap; `ponytail:` enkripsi dengan vault key = upgrade), `invitations.email`, `persons.linked_user_id`, IP + user agent di `sessions` dan key `rate_limits` (better-auth, kedaluwarsa). **Tidak ada** nama, nomor dokumen, judul, atau isi dalam plaintext. Email reminder hanya berisi kategori + tanggal ("1 dokumen SIM kedaluwarsa 12 Des 2026"), tanpa nama/nomor.
 
 ### 4.4 Kontrol keamanan lain
 - Signup **tertutup**: user pertama = instance owner; selanjutnya hanya via undangan (`ALLOW_PUBLIC_SIGNUP=false` default).
@@ -99,7 +99,7 @@ Person (anggota keluarga yg dokumennya disimpan): nama dll terenkripsi dengan va
 - Semua Server Action: `requireSession → zod.parse → requireRole(familyId, perm) → tx { mutate + audit }`.
 - IDOR: setiap query difilter `family_id` dari membership, tidak pernah dari input mentah.
 - Env divalidasi zod saat boot (`src/env.ts`), gagal = build gagal dengan pesan jelas untuk non-coder.
-- Secret turunan: salt IP audit = HKDF(`BETTER_AUTH_SECRET`, "audit-ip") → env lebih sedikit.
+- Audit log tidak menyimpan IP (kolom `ip_hash`/`user_agent` tidak diisi, keputusan Fase 12); IP mentah hanya di sesi/rate limit.
 
 ## 5. RBAC
 

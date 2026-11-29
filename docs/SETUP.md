@@ -39,18 +39,18 @@ Vercel asks for these values in step 8. Run `openssl rand` only if you have a te
 | `EMAIL_FROM` | Yes | Address on your verified domain, step 4 |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Yes | Turnstile, step 5 |
 | `TURNSTILE_SECRET_KEY` | Yes | Turnstile, step 5 |
-| `CRON_SECRET` | Yes, at least 16 characters | Generate it (see below) |
+| `CRON_SECRET` | Yes, at least 32 characters | Generate it (see below) |
 | `GOOGLE_CLIENT_ID` | No | Google, step 6. Empty means the Google button is hidden |
 | `GOOGLE_CLIENT_SECRET` | No | Google, step 6 |
 | `ALLOW_PUBLIC_SIGNUP` | No | Leave it unset (the default is `false`, invitation only) |
-| `APP_URL` | Optional in code, **required in production** | Your final domain, step 7 |
+| `APP_URL` | **Required in production** (Vercel: auto) | Your final domain, step 7 |
 | `R2_ENDPOINT` | No. Leave empty for R2 | Only for other S3-compatible storage, such as a local MinIO |
 
 Generate the secrets:
 
 ```bash
 openssl rand -base64 32     # for BETTER_AUTH_SECRET
-openssl rand -hex 24        # for CRON_SECRET
+openssl rand -hex 32        # for CRON_SECRET
 ```
 
 Do not use a short or guessable value. Do not reuse these secrets anywhere else.
@@ -167,7 +167,8 @@ https://famdocs.example.com
 Rules:
 
 - No slash at the end.
-- Required in production, even though the code marks it optional. Without it, links in invitation emails may use the address of whoever sent the request.
+- Required in production. On Vercel it falls back to the project production domain; anywhere else the app refuses to start without it (otherwise links in emails could use the address of whoever sent the request).
+- Self-hosting (not Vercel): put the app behind a reverse proxy that **overwrites** `X-Forwarded-For` with the real client IP. Otherwise sign-in rate limits can be bypassed.
 - It sets the **passkey domain**. If you change `APP_URL` later, every existing passkey stops working.
 
 Decide your final domain **before** users register passkeys. If you have no custom domain yet, use the Vercel address (for example `https://your-project.vercel.app`) and keep it.
@@ -177,7 +178,7 @@ Decide your final domain **before** users register passkeys. If you have no cust
 1. Click the **Deploy with Vercel** button in the project README. Or in Vercel, click **Add New**, then **Project**, and import your fork.
 2. Paste each environment variable from the table in step 0. Use the values you collected in steps 2 to 7.
 3. For each variable, tick **Production** and **Preview**. If Vercel shows a **Build** option, tick it too. Migrations need `DATABASE_URL` during the build.
-4. Click **Deploy** and wait a few minutes. The build runs the database migration first, then builds the app.
+4. Click **Deploy** and wait a few minutes. Production builds run the database migration first, then build the app. Preview builds skip migrations, so give Preview its own database (never the production one) and keep Vercel "Git Fork Protection" on.
 
 Notes:
 

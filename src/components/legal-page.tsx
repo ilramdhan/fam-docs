@@ -26,7 +26,7 @@ export const legalPage = (doc: Doc) => async function Page({ params }: P) {
   return (
     <main id="main" className="mx-auto w-full max-w-3xl px-4 py-10">
       <nav aria-label={t("nav")} className="mb-6 flex flex-wrap gap-x-4 text-sm">
-        <Link href={`/${locale}`} className="tap inline-flex items-center underline">{t("home")}</Link>
+        <Link href={`/${locale}`} className="tap inline-flex min-w-11 items-center justify-center underline">{t("home")}</Link>
         <Link href={`/${locale}/${doc === "PRIVACY" ? "terms" : "privacy"}`} className="tap inline-flex items-center underline">
           {t(doc === "PRIVACY" ? "terms" : "privacy")}
         </Link>

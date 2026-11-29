@@ -13,7 +13,7 @@ export const envSchema = z.object({
   EMAIL_FROM: z.string().min(1),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1),
   TURNSTILE_SECRET_KEY: z.string().min(1),
-  CRON_SECRET: z.string().min(16, "min 16 chars"),
+  CRON_SECRET: z.string().min(32, "min 32 chars"),
   // Optional
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
@@ -37,6 +37,10 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   env.APP_URL ??= process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : undefined;
+  // Without APP_URL better-auth trusts the request Host for reset/verify links and passkey origin → required in prod off Vercel.
+  if (!env.APP_URL && source.NODE_ENV === "production") {
+    throw new Error("Invalid environment variables:\n  - APP_URL: required in production (e.g. https://docs.example.com)");
+  }
   return env;
 }
 

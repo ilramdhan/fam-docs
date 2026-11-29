@@ -16,7 +16,7 @@ function inline(s: string, locale: string): ReactNode[] {
     else if (m[3] !== undefined) {
       const href = m[4] ?? "";
       const doc = /^(PRIVACY|TERMS)(\.id)?\.md$/.exec(href);
-      if (doc) out.push(<Link key={k} href={`/${locale}/${(doc[1] ?? "").toLowerCase()}`} className="underline">{m[3]}</Link>);
+      if (doc) out.push(<Link key={k} href={`/${doc[2] ? "id" : "en"}/${(doc[1] ?? "").toLowerCase()}`} className="underline">{m[3]}</Link>);
       else if (/^https?:\/\/|^mailto:/.test(href)) out.push(<a key={k} href={href} rel="noopener noreferrer" className="underline">{m[3]}</a>);
       else out.push(m[3]); // relative/unsafe targets: text only
     } else out.push(<em key={k}>{m[5]}</em>);

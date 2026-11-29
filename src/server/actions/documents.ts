@@ -151,11 +151,12 @@ function rolledBack(e: unknown): Result {
 
 /** Fresh 5-minute PUT URL for one still-pending file (call right before uploading it; also used to retry). */
 export async function uploadUrl(input: unknown): Promise<Result<{ url: string }>> {
-  return guarded(input, z.strictObject({ familyId: id, documentId: id, fileId: id }), "doc.create", async (tx, d) => {
+  return guarded(input, z.strictObject({ familyId: id, documentId: id, fileId: id }), "doc.create", async (tx, d, uid) => {
+    // Creator only: another editor's PUT URL outlives confirmUpload (300 s) and could overwrite a ready file with junk.
     const [f] = await tx.select({ key: documentFiles.objectKey, size: documentFiles.sizeBytes }).from(documentFiles)
       .innerJoin(documents, eq(documents.id, documentFiles.documentId))
       .where(and(eq(documentFiles.id, d.fileId), eq(documentFiles.documentId, d.documentId), eq(documentFiles.familyId, d.familyId),
-        eq(documentFiles.status, "pending"), isNull(documents.deletedAt)));
+        eq(documentFiles.status, "pending"), isNull(documents.deletedAt), eq(documents.createdBy, uid)));
     if (!f) return fail("NOT_FOUND");
     return { ok: true as const, url: await presignPut(f.key, f.size) };
   });

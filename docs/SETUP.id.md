@@ -39,18 +39,18 @@ Vercel meminta nilai-nilai ini pada langkah 8. Jalankan `openssl rand` hanya jik
 | `EMAIL_FROM` | Ya | Alamat di domain yang sudah terverifikasi, langkah 4 |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Ya | Turnstile, langkah 5 |
 | `TURNSTILE_SECRET_KEY` | Ya | Turnstile, langkah 5 |
-| `CRON_SECRET` | Ya, minimal 16 karakter | Buat sendiri (lihat di bawah) |
+| `CRON_SECRET` | Ya, minimal 32 karakter | Buat sendiri (lihat di bawah) |
 | `GOOGLE_CLIENT_ID` | Tidak | Google, langkah 6. Jika kosong, tombol Google disembunyikan |
 | `GOOGLE_CLIENT_SECRET` | Tidak | Google, langkah 6 |
 | `ALLOW_PUBLIC_SIGNUP` | Tidak | Biarkan kosong (default `false`, hanya lewat undangan) |
-| `APP_URL` | Opsional di kode, **wajib di produksi** | Domain final Anda, langkah 7 |
+| `APP_URL` | **Wajib di produksi** (Vercel: otomatis) | Domain final Anda, langkah 7 |
 | `R2_ENDPOINT` | Tidak. Kosongkan untuk R2 | Hanya untuk penyimpanan kompatibel S3 lain, misalnya MinIO lokal |
 
 Membuat secret:
 
 ```bash
 openssl rand -base64 32     # untuk BETTER_AUTH_SECRET
-openssl rand -hex 24        # untuk CRON_SECRET
+openssl rand -hex 32        # untuk CRON_SECRET
 ```
 
 Jangan memakai nilai yang pendek atau mudah ditebak. Jangan pakai ulang secret ini di tempat lain.
@@ -167,7 +167,8 @@ https://famdocs.example.com
 Aturan:
 
 - Tanpa garis miring di akhir.
-- Wajib di produksi, meskipun kode menandainya opsional. Tanpa nilai ini, link di email undangan bisa memakai alamat dari pengirim permintaan.
+- Wajib di produksi. Di Vercel otomatis memakai domain produksi proyek; di tempat lain aplikasi menolak berjalan tanpa nilai ini (jika tidak, link di email bisa memakai alamat dari pengirim permintaan).
+- Self-host (bukan Vercel): jalankan di belakang reverse proxy yang **menimpa** `X-Forwarded-For` dengan IP klien asli. Jika tidak, rate limit sign-in bisa dilewati.
 - Nilai ini menentukan **domain passkey**. Jika Anda mengubah `APP_URL` nanti, semua passkey yang sudah ada berhenti berfungsi.
 
 Tentukan domain final **sebelum** pengguna mendaftarkan passkey. Jika belum punya domain sendiri, pakai alamat Vercel (misalnya `https://nama-proyek.vercel.app`) dan tetap gunakan alamat itu.
@@ -177,7 +178,7 @@ Tentukan domain final **sebelum** pengguna mendaftarkan passkey. Jika belum puny
 1. Klik tombol **Deploy with Vercel** di README proyek. Atau di Vercel, klik **Add New**, lalu **Project**, dan impor fork Anda.
 2. Tempel setiap variabel lingkungan dari tabel di langkah 0. Gunakan nilai yang sudah Anda kumpulkan pada langkah 2 sampai 7.
 3. Untuk setiap variabel, centang **Production** dan **Preview**. Jika Vercel menampilkan opsi **Build**, centang juga. Migrasi memerlukan `DATABASE_URL` saat build.
-4. Klik **Deploy** dan tunggu beberapa menit. Build menjalankan migrasi database lebih dulu, lalu membangun aplikasi.
+4. Klik **Deploy** dan tunggu beberapa menit. Build produksi menjalankan migrasi database lebih dulu, lalu membangun aplikasi. Build preview tidak menjalankan migrasi, jadi beri Preview database sendiri (jangan database produksi) dan biarkan "Git Fork Protection" Vercel tetap aktif.
 
 Catatan:
 

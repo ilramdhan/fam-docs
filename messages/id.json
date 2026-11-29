@@ -38,6 +38,8 @@
       "title": "Buat akun",
       "submit": "Buat akun",
       "toSignIn": "Kembali ke halaman masuk",
+      "done": "Jika email ini boleh mendaftar, akun Anda siap. Masuk untuk melanjutkan, lalu cek inbox untuk verifikasi email.",
+      "doneSignIn": "Masuk",
       "passwordHint": "Minimal 10 karakter.",
       "consent": "Saya menyetujui Kebijakan Privasi (versi {version}) dan memberi persetujuan FamDocs memproses data pribadi saya sesuai kebijakan tersebut."
     },
@@ -158,6 +160,7 @@
     },
     "create": {
       "title": "Buat keluarga",
+      "nameHint": "Tidak terenkripsi dan tampil di email undangan. Pakai label singkat (mis. “Rumah”), bukan nama lengkap.",
       "submit": "Buat keluarga"
     },
     "members": {

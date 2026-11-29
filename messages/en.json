@@ -38,6 +38,8 @@
       "title": "Create account",
       "submit": "Create account",
       "toSignIn": "Back to sign in",
+      "done": "If this email can sign up, your account is ready. Sign in to continue, and check your inbox to verify your email.",
+      "doneSignIn": "Sign in",
       "passwordHint": "At least 10 characters.",
       "consent": "I agree to the Privacy Policy (version {version}) and consent to FamDocs processing my personal data as described there."
     },
@@ -158,6 +160,7 @@
     },
     "create": {
       "title": "Create a family",
+      "nameHint": "Not encrypted, and shown in invitation emails. Use a short label (e.g. “Home”), not full names.",
       "submit": "Create family"
     },
     "members": {

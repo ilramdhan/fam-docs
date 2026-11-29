@@ -155,11 +155,16 @@ export async function acceptInvitation(input: unknown): Promise<Result<{ familyI
   if (!p.success) return fail("INVALID");
   return getDb().transaction(async (tx) => {
     const i = invitations;
-    const [inv] = await tx.select().from(i).where(eq(i.tokenHash, hashToken(p.data.token))).for("update");
+    const byToken = eq(i.tokenHash, hashToken(p.data.token));
+    // Lock order families → invitation (same as deleteAccount's family purge cascade) to avoid a deadlock (risk hh).
+    const [peek] = await tx.select({ familyId: i.familyId }).from(i).where(byToken);
+    if (!peek) return fail("INVALID");
+    const [fam] = await tx.select({ id: families.id }).from(families)
+      .where(and(eq(families.id, peek.familyId), isNull(families.deletedAt))).for("key share");
+    if (!fam) return fail("INVALID");
+    const [inv] = await tx.select().from(i).where(byToken).for("update");
     const e = inviteError(inv, s.user.email);
     if (e || !inv) return fail(e ?? "INVALID");
-    const [fam] = await tx.select({ id: families.id }).from(families).where(and(eq(families.id, inv.familyId), isNull(families.deletedAt)));
-    if (!fam) return fail("INVALID");
     const added = await tx.insert(memberships).values({ familyId: inv.familyId, userId: s.user.id, role: inv.role, status: "pending_key" })
       .onConflictDoNothing().returning({ id: memberships.userId });
     await tx.update(i).set({ acceptedAt: new Date() }).where(eq(i.id, inv.id));

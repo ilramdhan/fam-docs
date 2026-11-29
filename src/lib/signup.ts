@@ -1,5 +1,5 @@
 /** Bump when the privacy policy changes materially; stored in users.pdp_consent_version (SPEC §9). */
-export const PDP_CONSENT_VERSION = "2026-11-29";
+export const PDP_CONSENT_VERSION = "2026-11-30";
 
 export type SignupDecision = "owner" | "user" | null;
 

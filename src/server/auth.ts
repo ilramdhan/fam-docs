@@ -62,9 +62,12 @@ function makeAuth() {
         pdpConsentVersion: { type: "string", required: false, input: false },
       },
     },
-    account: { encryptOAuthTokens: true },
+    // No implicit linking: otherwise mailbox access + a Google account on that address = session without TOTP.
+    account: { encryptOAuthTokens: true, accountLinking: { disableImplicitLinking: true } },
     emailAndPassword: {
       enabled: true,
+      // Risk a: duplicate / closed (403) sign-ups get the same fake success → no email enumeration. User signs in after.
+      autoSignIn: false,
       minPasswordLength: 10,
       revokeSessionsOnPasswordReset: true,
       async sendResetPassword({ user, url }) {
@@ -99,8 +102,9 @@ function makeAuth() {
           async before(user, ctx) {
             // Email sign-up sends consent/invite in the body; Google sends them via OAuth additionalData.
             const input = ctx?.path === "/sign-up/email" ? ctx.body : await getOAuthState();
+            // 403 (not 400) so a crafted request without consent can't tell "new" from "taken" (risk a); the form always sends it.
             if (!hasConsent(input)) {
-              throw new APIError("BAD_REQUEST", { code: "PDP_CONSENT_REQUIRED", message: "Consent to the privacy policy is required" });
+              throw new APIError("FORBIDDEN", { code: "PDP_CONSENT_REQUIRED", message: "Consent to the privacy policy is required" });
             }
             const [row] = await getDb().select({ n: count() }).from(schema.users);
             if (!row) throw new APIError("INTERNAL_SERVER_ERROR", { message: "User count unavailable" }); // fail closed
@@ -128,6 +132,8 @@ function makeAuth() {
         provider: "cloudflare-turnstile",
         secretKey: env.TURNSTILE_SECRET_KEY,
         endpoints: ["/sign-up/email", "/sign-in/email", "/request-password-reset", "/reset-password"],
+        // risk d. Prod only: Turnstile test keys report hostname "example.com", which would break local dev.
+        allowedHostnames: prod && appUrl ? [new URL(appUrl).hostname] : undefined,
       }),
     ],
   });

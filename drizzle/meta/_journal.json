@@ -43,6 +43,13 @@
       "when": 1795961807912,
       "tag": "0005_reminders_per_user",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795991411062,
+      "tag": "0006_audit_purge_floor",
+      "breakpoints": true
     }
   ]
 }

@@ -66,9 +66,11 @@ function Field({ id, label, ...props }: { id: string; label: string } & React.Co
 const go = (path: string) => window.location.assign(path);
 const val = (e: FormEvent<HTMLFormElement>, k: string) => String(new FormData(e.currentTarget).get(k) ?? "");
 
-export function SignInForm({ captcha, google }: { captcha: Captcha; google: boolean }) {
+export function SignInForm({ captcha, google, inviteToken }: { captcha: Captcha; google: boolean; inviteToken?: string }) {
   const f = useAuthForm();
   const locale = useLocale();
+  // ponytail: invite hop is lost on the TOTP / Google paths (they land on /dashboard); user reopens the email link.
+  const next = inviteToken ? `/${locale}/invite/${encodeURIComponent(inviteToken)}` : `/${locale}/dashboard`;
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const email = val(e, "email"), password = val(e, "password");
@@ -76,13 +78,13 @@ export function SignInForm({ captcha, google }: { captcha: Captcha; google: bool
       const { data, error } = await authClient.signIn.email({ email, password, fetchOptions: { headers: f.headers } });
       if (error) return f.fail(error);
       if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) return; // twoFactorClient navigates
-      go(`/${locale}/dashboard`);
+      go(next);
     });
   };
   const passkey = () => f.run(async () => {
     const res = await authClient.signIn.passkey();
     if (res?.error) return f.fail(res.error);
-    go(`/${locale}/dashboard`);
+    go(next);
   });
   return (
     <Shell
@@ -121,6 +123,7 @@ export function SignUpForm({ captcha, google, inviteToken }: { captcha: Captcha;
   const f = useAuthForm();
   const locale = useLocale();
   const [consent, setConsent] = useState(false);
+  const [done, setDone] = useState(false);
   const extra = { pdpConsent: consent, consentVersion: PDP_CONSENT_VERSION, inviteToken, locale };
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -130,10 +133,19 @@ export function SignUpForm({ captcha, google, inviteToken }: { captcha: Captcha;
       const body = { name, email, password, ...extra, callbackURL: `/${locale}/settings` } as Parameters<typeof authClient.signUp.email>[0];
       const { error } = await authClient.signUp.email({ ...body, fetchOptions: { headers: f.headers } });
       if (error) return f.fail(error);
-      // Signing up only passes the gate; joining the family is the explicit accept step on the invite page.
-      go(inviteToken ? `/${locale}/invite/${encodeURIComponent(inviteToken)}` : `/${locale}/dashboard`);
+      // autoSignIn is off (risk a): success, duplicate and closed sign-ups look identical, so always send to sign-in.
+      setDone(true);
     });
   };
+  if (done) {
+    const signIn = `/${locale}/sign-in${inviteToken ? `?invite=${encodeURIComponent(inviteToken)}` : ""}`;
+    return (
+      <Shell title={f.t("signUp.title")} error="">
+        <p role="status">{f.t("signUp.done")}</p>
+        <Link className="tap underline" href={signIn}>{f.t("signUp.doneSignIn")}</Link>
+      </Shell>
+    );
+  }
   return (
     <Shell
       title={f.t("signUp.title")}

@@ -37,8 +37,8 @@ const kdf = {
   // Floor never lowered; cap keeps a hostile client from making its own unlock unusable (and us store junk).
   kdfIterations: z.number().int().min(KDF_ITERATIONS).max(10_000_000),
 };
-const SetupInput = z.object({ publicKey: b64(300, 600), wrappedPrivateKey: wrapped, recoveryWrappedPrivateKey: wrapped, ...kdf });
-const RecoverInput = z.object({ wrappedPrivateKey: wrapped, ...kdf });
+const SetupInput = z.strictObject({ publicKey: b64(300, 600), wrappedPrivateKey: wrapped, recoveryWrappedPrivateKey: wrapped, ...kdf });
+const RecoverInput = z.strictObject({ wrappedPrivateKey: wrapped, ...kdf });
 
 /** The server can't check passphrases, but it can refuse anything that isn't an RSA-OAEP-3072/SHA-256 public key. */
 async function isRsa3072(spki: Bytes) {

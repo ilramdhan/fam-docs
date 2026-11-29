@@ -1,4 +1,4 @@
-onlyBuiltDependencies:
-  - esbuild
-  - "@swc/core"
-  - "@parcel/watcher"
+allowBuilds:
+  esbuild: false
+  "@swc/core": false
+  "@parcel/watcher": false

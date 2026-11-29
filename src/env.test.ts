@@ -12,7 +12,7 @@ const valid = {
   EMAIL_FROM: "FamDocs <no-reply@example.com>",
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: "f",
   TURNSTILE_SECRET_KEY: "g",
-  CRON_SECRET: "y".repeat(16),
+  CRON_SECRET: "y".repeat(32),
 };
 
 describe("parseEnv", () => {
@@ -20,6 +20,10 @@ describe("parseEnv", () => {
     const env = parseEnv(valid);
     expect(env.ALLOW_PUBLIC_SIGNUP).toBe(false);
     expect(env.GOOGLE_CLIENT_ID).toBeUndefined();
+  });
+  it("requires APP_URL in production off Vercel", () => {
+    expect(() => parseEnv({ ...valid, NODE_ENV: "production" })).toThrow(/APP_URL/);
+    expect(parseEnv({ ...valid, NODE_ENV: "production", APP_URL: "https://x.example" }).APP_URL).toBe("https://x.example");
   });
   it("rejects missing/short values and names them", () => {
     expect(() => parseEnv({ ...valid, DATABASE_URL: "", BETTER_AUTH_SECRET: "short" })).toThrow(

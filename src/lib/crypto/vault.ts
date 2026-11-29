@@ -56,8 +56,10 @@ async function openPrivateKey(key: CryptoKey, box: Bytes, purpose: string): Prom
 
 /** Throws (OperationError) on wrong passphrase or tampered data. Returns a non-extractable private key. */
 export async function unlockWithPassphrase(
-  passphrase: string, k: { publicKey: Bytes; wrappedPrivateKey: Bytes; kdf: KdfParams },
+  passphrase: string, k: { publicKey: Bytes; wrappedPrivateKey: Bytes; kdf: KdfParams }, floor = KDF_ITERATIONS,
 ): Promise<CryptoKey> {
+  // Don't trust server-supplied params below our own floor (defence in depth). `floor` is overridable only for tests.
+  if (k.kdf.iterations < floor) throw new Error("Unsupported KDF params");
   return openPrivateKey(await deriveKek(passphrase, k.kdf), k.wrappedPrivateKey, await kekPurpose(k.publicKey));
 }
 

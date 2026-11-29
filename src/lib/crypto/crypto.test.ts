@@ -88,15 +88,16 @@ describe("vault", () => {
   it("setup -> unlock, wrong passphrase fails, private key non-extractable", async () => {
     const s = await setupVault("correct horse battery staple", IT);
     expect(s.kdf.iterations).toBe(IT);
-    const pk = await unlockWithPassphrase("correct horse battery staple", s);
+    await expect(unlockWithPassphrase("correct horse battery staple", s)).rejects.toThrow(/KDF/); // below 600k floor
+    const pk = await unlockWithPassphrase("correct horse battery staple", s, IT);
     await expect(crypto.subtle.exportKey("pkcs8", pk)).rejects.toThrow();
     await expect(crypto.subtle.exportKey("pkcs8", s.privateKey)).rejects.toThrow();
-    await expect(unlockWithPassphrase("wrong", s)).rejects.toThrow();
+    await expect(unlockWithPassphrase("wrong", s, IT)).rejects.toThrow();
   }, 30_000);
   it("rejects a swapped public key (server substitution)", async () => {
     const s = await setupVault("pw-one", IT);
     const other = await generateUserKeyPair();
-    await expect(unlockWithPassphrase("pw-one", { ...s, publicKey: other.spki })).rejects.toThrow();
+    await expect(unlockWithPassphrase("pw-one", { ...s, publicKey: other.spki }, IT)).rejects.toThrow();
   }, 30_000);
   it("recovery rewraps under a new passphrase; old passphrase stops working; wrong recovery key fails", async () => {
     const s = await setupVault("old-pass", IT);
@@ -105,8 +106,8 @@ describe("vault", () => {
     const r = await recoverWithRecoveryKey(s.recoveryKey, "new-pass", s, IT);
     const next = { publicKey: s.publicKey, wrappedPrivateKey: r.wrappedPrivateKey, kdf: r.kdf };
     expect(r.kdf.salt).not.toEqual(s.kdf.salt);
-    await unlockWithPassphrase("new-pass", next);
-    await expect(unlockWithPassphrase("old-pass", next)).rejects.toThrow();
+    await unlockWithPassphrase("new-pass", next, IT);
+    await expect(unlockWithPassphrase("old-pass", next, IT)).rejects.toThrow();
     // recovery key still valid afterwards (same keypair, same recovery wrapping)
     await recoverWithRecoveryKey(s.recoveryKey, "again", s, IT);
   }, 30_000);

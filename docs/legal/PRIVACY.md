@@ -51,14 +51,14 @@ The controller and the server hold only ciphertext for these items. They cannot 
 | Account email, name | Sign-in, account management, notifications |
 | Password (hashed, not plaintext) | Sign-in; hashing is done by the authentication library |
 | Two-factor (TOTP) and passkey public credentials | Second-factor sign-in |
-| Sessions | Keeping you signed in securely |
+| Sessions (including IP address and browser user agent, kept until the session expires, at most 7 days) | Keeping you signed in securely |
 | Document category (e.g. "SIM"), issue and expiry dates | Listing, filtering, and expiry reminders |
 | Reminder settings | Deciding when to remind you |
 | File size, file type (MIME), timestamps | Storage quota, validation, sorting |
-| Family name, membership and roles | Access control, display |
+| Family name (**not encrypted**; avoid putting full names or other sensitive details in it), membership and roles | Access control, display, invitation emails |
 | Invitations (email and a hashed invitation token) | Inviting family members |
-| Audit log entries (action, time, target, IP address stored as a **hash**) | Security and accountability |
-| Rate-limit records | Protection against brute-force attempts |
+| Audit log entries (action, time, target; no IP address) | Security and accountability |
+| Rate-limit records (keyed by IP address, short-lived) | Protection against brute-force attempts |
 | Consent version and consent time | Proof of consent under UU PDP |
 
 We do not store document names, numbers, or file contents in plaintext.
@@ -74,7 +74,7 @@ FamDocs uses only **essential session and security cookies** (signing in, keepin
 | Provide the vault, storage, and sharing features | Section 3.1 and 3.2 | Performance of the service you requested (contract/agreement) and your consent |
 | Send expiry reminders | Category, expiry date, email address | Your consent (via reminder settings) and contract performance |
 | Sign-in and two-factor authentication | Account, credentials, sessions | Contract performance |
-| Security, abuse prevention, audit trail | Audit logs, IP hash, rate-limit records | Legitimate interest of the controller in securing the service |
+| Security, abuse prevention, audit trail | Audit logs, session IP addresses, rate-limit records | Legitimate interest of the controller in securing the service |
 | Keeping proof of consent | Consent version and time | Legal obligation / legitimate interest |
 
 **Reminder emails** contain only the document category and date (for example: "1 dokumen SIM kedaluwarsa 12 Des 2026"). They never contain names, document numbers, or other details.
@@ -135,7 +135,7 @@ Family vaults may contain information about children who do not have their own a
 The controller and the software use measures including:
 
 - End-to-end encryption of file contents and sensitive details (section 3.1).
-- Hashed passwords, hashed invitation tokens, and hashed IP addresses in audit logs.
+- Hashed passwords and hashed invitation tokens; IP addresses are kept only in sessions and rate-limit records, not in audit logs.
 - Two-factor authentication, passkeys, bot protection (Turnstile), and rate limits.
 - Role-based access control per family, and an audit trail of important actions.
 - Strict HTTP security headers and a restrictive content security policy.

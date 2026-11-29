@@ -96,7 +96,8 @@ export function FamilyList({ items }: { items: { id: string; name: string; role:
       <Section title={f.t("create.title")}>
         <form onSubmit={onSubmit} className="flex flex-col gap-3">
           <Label htmlFor="name">{f.t("fields.name")}</Label>
-          <Input id="name" name="name" required maxLength={100} />
+          <Input id="name" name="name" required maxLength={100} aria-describedby="name-hint" />
+          <p id="name-hint" className="text-xs text-muted-foreground">{f.t("create.nameHint")}</p>
           <Check id="require2fa" label={f.t("fields.require2fa")} defaultChecked={false} />
           <Button type="submit" disabled={f.busy}>{f.busy ? f.t("busy") : f.t("create.submit")}</Button>
           <Alert msg={f.error} />
