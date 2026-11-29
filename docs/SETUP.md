@@ -44,7 +44,7 @@ Vercel asks for these values in step 8. Run `openssl rand` only if you have a te
 | `GOOGLE_CLIENT_SECRET` | No | Google, step 6 |
 | `ALLOW_PUBLIC_SIGNUP` | No | Leave it unset (the default is `false`, invitation only) |
 | `APP_URL` | Optional in code, **required in production** | Your final domain, step 7 |
-| `R2_ENDPOINT` | No. Leave empty for R2 | Only for other S3-compatible storage, such as a local MinIO <!-- TODO(phase6-env) --> |
+| `R2_ENDPOINT` | No. Leave empty for R2 | Only for other S3-compatible storage, such as a local MinIO |
 
 Generate the secrets:
 

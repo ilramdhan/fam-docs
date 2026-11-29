@@ -44,7 +44,7 @@ Vercel meminta nilai-nilai ini pada langkah 8. Jalankan `openssl rand` hanya jik
 | `GOOGLE_CLIENT_SECRET` | Tidak | Google, langkah 6 |
 | `ALLOW_PUBLIC_SIGNUP` | Tidak | Biarkan kosong (default `false`, hanya lewat undangan) |
 | `APP_URL` | Opsional di kode, **wajib di produksi** | Domain final Anda, langkah 7 |
-| `R2_ENDPOINT` | Tidak. Kosongkan untuk R2 | Hanya untuk penyimpanan kompatibel S3 lain, misalnya MinIO lokal <!-- TODO(phase6-env) --> |
+| `R2_ENDPOINT` | Tidak. Kosongkan untuk R2 | Hanya untuk penyimpanan kompatibel S3 lain, misalnya MinIO lokal |
 
 Membuat secret:
 
