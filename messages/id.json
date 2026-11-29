@@ -125,5 +125,101 @@
       "NO_KEYS": "Vault untuk akun ini tidak ditemukan.",
       "REAUTH": "Demi keamanan, masuk ulang di tab lain, lalu tekan tombol di sini lagi. Kunci pemulihan Anda masih ditampilkan."
     }
+  },
+  "Family": {
+    "busy": "Memproses…",
+    "roles": {
+      "owner": "Pemilik",
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Pembaca"
+    },
+    "status": {
+      "pending_key": "menunggu kunci",
+      "active": "aktif"
+    },
+    "fields": {
+      "name": "Nama keluarga",
+      "email": "Email",
+      "role": "Peran",
+      "require2fa": "Wajibkan autentikasi dua faktor (TOTP) untuk semua anggota"
+    },
+    "list": {
+      "title": "Keluarga",
+      "empty": "Kamu belum tergabung di keluarga. Buat baru, atau buka tautan undangan.",
+      "back": "Semua keluarga",
+      "open": "Keluarga"
+    },
+    "create": {
+      "title": "Buat keluarga",
+      "submit": "Buat keluarga"
+    },
+    "members": {
+      "title": "Anggota",
+      "you": "kamu",
+      "remove": "Hapus",
+      "removeConfirm": "Hapus anggota ini? Aksesnya ke dokumen keluarga ini akan dicabut.",
+      "leave": "Keluar dari keluarga",
+      "leaveConfirm": "Keluar dari keluarga ini? Kamu perlu undangan baru untuk kembali."
+    },
+    "grant": {
+      "title": "Menunggu kunci",
+      "intro": "Anggota ini sudah bergabung tapi belum bisa membuka vault keluarga. Minta masing-masing membacakan fingerprint di layar mereka (langsung atau lewat telepon). Beri akses hanya jika sama persis.",
+      "confirm": "{name} membacakan fingerprint ini persis dari perangkatnya sendiri.",
+      "submit": "Beri akses vault",
+      "noVault": "belum menyiapkan vault.",
+      "noOwnGrant": "akses kamu sendiri ke vault ini tidak ditemukan."
+    },
+    "pending": {
+      "intro": "Kamu sudah bergabung. Pemilik atau admin harus memberi akses ke vault keluarga. Bacakan fingerprint ini agar mereka bisa memastikan itu benar kamu:"
+    },
+    "invites": {
+      "title": "Undangan",
+      "submit": "Kirim undangan",
+      "sent": "Undangan terkirim.",
+      "revoke": "Batalkan",
+      "expired": "kedaluwarsa",
+      "until": "berlaku sampai {date}"
+    },
+    "settings": {
+      "title": "Pengaturan keluarga",
+      "submit": "Simpan"
+    },
+    "accept": {
+      "title": "Undangan keluarga",
+      "intro": "Bergabung ke keluarga yang mengundangmu. Kamu harus masuk dengan email yang menerima undangan.",
+      "submit": "Terima undangan",
+      "signedOut": "Masuk atau buat akun dengan email yang diundang, lalu buka tautan ini lagi.",
+      "signUp": "Buat akun",
+      "signIn": "Masuk"
+    },
+    "twoFactor": {
+      "title": "Autentikasi dua faktor",
+      "intro": "Keluarga dapat mewajibkan aplikasi autentikator. Siapkan di sini.",
+      "password": "Password login",
+      "start": "Siapkan",
+      "secret": "Tambahkan kunci ini ke aplikasi autentikator:",
+      "backup": "Kode cadangan (simpan di tempat aman):",
+      "code": "Kode 6 digit",
+      "verify": "Verifikasi dan aktifkan"
+    },
+    "errors": {
+      "GENERIC": "Terjadi kesalahan. Coba lagi.",
+      "INVALID": "Permintaan ditolak. Muat ulang lalu coba lagi.",
+      "REAUTH": "Demi keamanan, masuk lagi di tab lain, lalu coba lagi.",
+      "NOT_FOUND": "Tidak ditemukan.",
+      "NEED_2FA": "Keluarga ini mewajibkan autentikasi dua faktor. Siapkan dulu.",
+      "PENDING_KEY": "Kamu belum punya akses ke vault keluarga ini.",
+      "FORBIDDEN": "Kamu tidak punya izin untuk itu.",
+      "NO_KEYS": "Siapkan vault kamu dulu.",
+      "LAST_OWNER": "Keluarga butuh minimal satu pemilik. Jadikan orang lain pemilik dulu.",
+      "ALREADY_MEMBER": "Sudah menjadi anggota keluarga ini.",
+      "USED": "Undangan ini sudah dipakai.",
+      "EXPIRED": "Undangan ini sudah kedaluwarsa. Minta undangan baru.",
+      "WRONG_EMAIL": "Undangan ini dikirim ke alamat email lain.",
+      "STALE": "Data anggota ini berubah. Muat ulang dan cek fingerprint lagi.",
+      "EMAIL_FAILED": "Undangan tersimpan tapi email gagal dikirim. Coba undang lagi.",
+      "TWO_FACTOR": "Password atau kode salah."
+    }
   }
 }

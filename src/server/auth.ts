@@ -16,7 +16,7 @@ import { sendEmail } from "@/server/email";
 export const SESSION_FRESH_AGE = 60 * 10; // seconds; re-auth window for sensitive actions (SPEC §4.4)
 
 /** Invite tokens are stored as SHA-256(utf8 token). Phase 5 must mint them the same way. */
-const hashToken = (t: string) => createHash("sha256").update(t, "utf8").digest();
+export const hashToken = (t: string) => createHash("sha256").update(t, "utf8").digest();
 
 async function hasPendingInvite(email: string, token: unknown): Promise<boolean> {
   // Require the emailed token, not just the address: stops anyone squatting an invited email.

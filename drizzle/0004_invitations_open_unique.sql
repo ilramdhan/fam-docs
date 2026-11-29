@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "invitations_family_email_open_uq" ON "invitations" USING btree ("family_id","email") WHERE "invitations"."accepted_at" IS NULL;

@@ -130,7 +130,8 @@ export function SignUpForm({ captcha, google, inviteToken }: { captcha: Captcha;
       const body = { name, email, password, ...extra } as Parameters<typeof authClient.signUp.email>[0];
       const { error } = await authClient.signUp.email({ ...body, fetchOptions: { headers: f.headers } });
       if (error) return f.fail(error);
-      go(`/${locale}`);
+      // Signing up only passes the gate; joining the family is the explicit accept step on the invite page.
+      go(inviteToken ? `/${locale}/invite/${encodeURIComponent(inviteToken)}` : `/${locale}`);
     });
   };
   return (

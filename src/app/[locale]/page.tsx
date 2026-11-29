@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -27,7 +28,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{t("title")}</h1>
         <p className="max-w-md text-lg text-muted-foreground text-balance">{t("subtitle")}</p>
         {signedIn ? (
-          <VaultGate><p role="status">{(await getTranslations("Vault"))("home.unlocked")}</p></VaultGate>
+          <VaultGate>
+            <p role="status">{(await getTranslations("Vault"))("home.unlocked")}</p>
+            <Button asChild><Link href={`/${locale}/family`}>{(await getTranslations("Family"))("list.open")}</Link></Button>
+          </VaultGate>
         ) : (
           <Button size="lg" disabled>{t("cta")}</Button>
         )}

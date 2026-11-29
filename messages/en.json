@@ -125,5 +125,101 @@
       "NO_KEYS": "No vault found for this account.",
       "REAUTH": "For your security, sign in again in another tab, then press the button here again. Your recovery key is still shown."
     }
+  },
+  "Family": {
+    "busy": "Working…",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    },
+    "status": {
+      "pending_key": "waiting for key",
+      "active": "active"
+    },
+    "fields": {
+      "name": "Family name",
+      "email": "Email",
+      "role": "Role",
+      "require2fa": "Require two-factor authentication (TOTP) for every member"
+    },
+    "list": {
+      "title": "Families",
+      "empty": "You are not in a family yet. Create one, or open an invitation link.",
+      "back": "All families",
+      "open": "Families"
+    },
+    "create": {
+      "title": "Create a family",
+      "submit": "Create family"
+    },
+    "members": {
+      "title": "Members",
+      "you": "you",
+      "remove": "Remove",
+      "removeConfirm": "Remove this member? They lose access to this family's documents.",
+      "leave": "Leave family",
+      "leaveConfirm": "Leave this family? You will need a new invitation to come back."
+    },
+    "grant": {
+      "title": "Waiting for a key",
+      "intro": "These members joined but cannot open the family vault yet. Ask each one to read you the fingerprint shown on their screen (in person or by phone). Only give access if it matches exactly.",
+      "confirm": "{name} read me this exact fingerprint from their own device.",
+      "submit": "Give vault access",
+      "noVault": "has not set up their vault yet.",
+      "noOwnGrant": "your own access to this vault is missing."
+    },
+    "pending": {
+      "intro": "You joined this family. An owner or admin must give you access to the family vault. Read them this fingerprint so they can confirm it is really you:"
+    },
+    "invites": {
+      "title": "Invitations",
+      "submit": "Send invitation",
+      "sent": "Invitation sent.",
+      "revoke": "Revoke",
+      "expired": "expired",
+      "until": "valid until {date}"
+    },
+    "settings": {
+      "title": "Family settings",
+      "submit": "Save"
+    },
+    "accept": {
+      "title": "Family invitation",
+      "intro": "Join the family you were invited to. You need to be signed in with the email address the invitation was sent to.",
+      "submit": "Accept invitation",
+      "signedOut": "Sign in or create an account with the invited email, then open this link again.",
+      "signUp": "Create an account",
+      "signIn": "Sign in"
+    },
+    "twoFactor": {
+      "title": "Two-factor authentication",
+      "intro": "Families can require an authenticator app. Set it up here.",
+      "password": "Login password",
+      "start": "Set up",
+      "secret": "Add this key to your authenticator app:",
+      "backup": "Backup codes (save them somewhere safe):",
+      "code": "6-digit code",
+      "verify": "Verify and enable"
+    },
+    "errors": {
+      "GENERIC": "Something went wrong. Please try again.",
+      "INVALID": "The request was rejected. Please reload and try again.",
+      "REAUTH": "For your security, sign in again in another tab, then try again.",
+      "NOT_FOUND": "Not found.",
+      "NEED_2FA": "This family requires two-factor authentication. Set it up first.",
+      "PENDING_KEY": "You don't have access to this family's vault yet.",
+      "FORBIDDEN": "You don't have permission to do that.",
+      "NO_KEYS": "Set up your vault first.",
+      "LAST_OWNER": "A family needs at least one owner. Make someone else owner first.",
+      "ALREADY_MEMBER": "Already a member of this family.",
+      "USED": "This invitation was already used.",
+      "EXPIRED": "This invitation has expired. Ask for a new one.",
+      "WRONG_EMAIL": "This invitation was sent to a different email address.",
+      "STALE": "This member changed meanwhile. Reload and check the fingerprint again.",
+      "EMAIL_FAILED": "The invitation was saved but the email could not be sent. Try inviting again.",
+      "TWO_FACTOR": "Wrong password or code."
+    }
   }
 }

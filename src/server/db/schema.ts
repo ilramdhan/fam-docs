@@ -223,7 +223,11 @@ export const invitations = pgTable(
     expiresAt: ts("expires_at").notNull(),
     acceptedAt: ts("accepted_at"),
   },
-  (t) => [index("invitations_family_id_idx").on(t.familyId)],
+  (t) => [
+    index("invitations_family_id_idx").on(t.familyId),
+    // One open invitation per (family, email): concurrent re-invites fail closed (Phase 5).
+    uniqueIndex("invitations_family_email_open_uq").on(t.familyId, t.email).where(sql`${t.acceptedAt} IS NULL`),
+  ],
 );
 
 export const persons = pgTable(
