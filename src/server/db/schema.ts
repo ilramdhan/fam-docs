@@ -255,6 +255,7 @@ export const documents = pgTable(
     encryptedMeta: bytea("encrypted_meta").notNull(),
     issuedAt: date("issued_at", { mode: "string" }),
     expiresAt: date("expires_at", { mode: "string" }),
+    // Unused since Phase 7: reminder steps are per recipient (notification_prefs.reminder_days).
     reminderDays: integer("reminder_days").array().notNull().default(sql`'{90,30,7,1,0}'`),
     renewedFromId: uuid("renewed_from_id").references((): AnyPgColumn => documents.id, { onDelete: "set null" }),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
@@ -291,18 +292,27 @@ export const reminderLogs = pgTable(
   {
     id: id(),
     documentId: uuid("document_id").notNull().references(() => documents.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     daysBefore: integer("days_before").notNull(),
     expiresAt: date("expires_at", { mode: "string" }).notNull(),
     sentAt: ts("sent_at").notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("reminder_logs_doc_days_exp_uq").on(t.documentId, t.daysBefore, t.expiresAt)],
+  // Idempotency per recipient: the cron claims a row (ON CONFLICT DO NOTHING) before sending.
+  (t) => [
+    uniqueIndex("reminder_logs_doc_user_days_exp_uq").on(t.documentId, t.userId, t.daysBefore, t.expiresAt),
+    index("reminder_logs_user_id_idx").on(t.userId),
+  ],
 );
 
 export const notificationPrefs = pgTable("notification_prefs", {
   userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   emailEnabled: boolean("email_enabled").notNull().default(true),
   digest: boolean("digest").notNull().default(false),
-});
+  reminderDays: integer("reminder_days").array().notNull().default(sql`'{90,30,7,1,0}'`),
+}, (t) => [
+  check("notification_prefs_reminder_days_valid", sql`cardinality(${t.reminderDays}) <= 10
+    AND array_position(${t.reminderDays}, NULL) IS NULL AND 0 <= ALL(${t.reminderDays}) AND 365 >= ALL(${t.reminderDays})`),
+]);
 
 // Append-only (see audit_append_only migration). No FKs on purpose.
 export const auditLogs = pgTable(

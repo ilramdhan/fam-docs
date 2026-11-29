@@ -127,7 +127,7 @@ export function SignUpForm({ captcha, google, inviteToken }: { captcha: Captcha;
     const name = val(e, "name"), email = val(e, "email"), password = val(e, "password");
     void f.run(async () => {
       // Extra keys are read server-side by the user.create hook; consent timestamp is set there, not here.
-      const body = { name, email, password, ...extra } as Parameters<typeof authClient.signUp.email>[0];
+      const body = { name, email, password, ...extra, callbackURL: `/${locale}/settings` } as Parameters<typeof authClient.signUp.email>[0];
       const { error } = await authClient.signUp.email({ ...body, fetchOptions: { headers: f.headers } });
       if (error) return f.fail(error);
       // Signing up only passes the gate; joining the family is the explicit accept step on the invite page.

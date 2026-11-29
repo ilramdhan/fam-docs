@@ -18,7 +18,8 @@ export default async function Page({ params }: P) {
   const { locale, token } = await params;
   setRequestLocale(locale);
   if (!INVITE_TOKEN.test(token)) notFound();
-  if (await getSession()) return <AcceptInvite token={token} />;
+  const s = await getSession();
+  if (s) return <AcceptInvite token={token} email={s.user.email} />;
   const t = await getTranslations("Family");
   return (
     <div className="flex flex-col gap-4">

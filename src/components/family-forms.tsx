@@ -11,6 +11,7 @@ import { authClient } from "@/lib/auth-client";
 import { fromBase64, toBase64 } from "@/lib/crypto/codec";
 import { fingerprint, grantVaultKey, newVaultKey } from "@/lib/crypto/keys";
 import { getVault } from "@/lib/crypto/session";
+import { ResendVerification } from "@/components/settings-forms";
 import { can, canAssignRole, ROLES, type Role } from "@/lib/rbac";
 import {
   acceptInvitation, createFamily, createInvitation, grantFamilyKey, removeMember, revokeInvitation, updateFamily,
@@ -282,12 +283,14 @@ function Settings({ family }: { family: Props["family"] }) {
 }
 
 /** Accept page body (signed in). Works before vault setup: membership waits as pending_key until a key grant. */
-export function AcceptInvite({ token }: { token: string }) {
+export function AcceptInvite({ token, email }: { token: string; email: string }) {
   const f = useRun();
   const locale = useLocale();
+  const [unverified, setUnverified] = useState(false);
   const accept = () => f.run(async () => {
     const r = await acceptInvitation({ token });
     if (!("error" in r)) f.router.push(`/${locale}/family/${r.familyId}`);
+    setUnverified("error" in r && r.error === "EMAIL_UNVERIFIED");
     return r;
   });
   return (
@@ -296,6 +299,7 @@ export function AcceptInvite({ token }: { token: string }) {
       <p className="text-sm text-muted-foreground">{f.t("accept.intro")}</p>
       <Button onClick={accept} disabled={f.busy}>{f.t("accept.submit")}</Button>
       <Alert msg={f.error} />
+      {unverified && <ResendVerification email={email} />}
     </div>
   );
 }

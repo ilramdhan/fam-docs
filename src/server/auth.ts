@@ -11,6 +11,7 @@ import { getEnv } from "@/env";
 import { decideSignup, hasConsent, PDP_CONSENT_VERSION } from "@/lib/signup";
 import { getDb } from "@/server/db";
 import * as schema from "@/server/db/schema";
+import { verifyEmail } from "@/lib/reminders";
 import { sendEmail } from "@/server/email";
 
 export const SESSION_FRESH_AGE = 60 * 10; // seconds; re-auth window for sensitive actions (SPEC §4.4)
@@ -70,6 +71,16 @@ function makeAuth() {
         await sendEmail(user.email, "FamDocs: reset password", `Reset your FamDocs password (valid 1 hour):\n${url}\n\nIgnore this email if you did not request it.`);
       },
     },
+    // Risk b: verify, but don't block sign-in (signup is closed). Gates: acceptInvitation + reminders need emailVerified.
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: false,
+      expiresIn: 60 * 60,
+      async sendVerificationEmail({ user, url }) {
+        const m = verifyEmail((user as { locale?: unknown }).locale, url);
+        await sendEmail(user.email, m.subject, m.text);
+      },
+    },
     socialProviders: google,
     rateLimit: {
       storage: "database",
@@ -78,6 +89,7 @@ function makeAuth() {
         "/sign-up/email": { window: 60, max: 3 },
         "/request-password-reset": { window: 300, max: 3 },
         "/reset-password": { window: 60, max: 5 },
+        "/send-verification-email": { window: 300, max: 3 },
         "/passkey/verify-authentication": { window: 60, max: 10 },
       },
     },

@@ -18,7 +18,8 @@ import { getSession, isFresh } from "@/server/session";
 
 type Code =
   | "INVALID" | "REAUTH" | "NOT_FOUND" | "NEED_2FA" | "PENDING_KEY" | "FORBIDDEN" | "NO_KEYS" | "LAST_OWNER"
-  | "ALREADY_MEMBER" | "USED" | "EXPIRED" | "WRONG_EMAIL" | "STALE" | "EMAIL_FAILED";
+  | "ALREADY_MEMBER" | "USED" | "EXPIRED" | "WRONG_EMAIL" | "STALE" | "EMAIL_FAILED"
+  | "EMAIL_UNVERIFIED";
 type Result<T = object> = ({ ok: true } & T) | { error: Code };
 const fail = (error: Code) => ({ error }) as const;
 
@@ -149,6 +150,7 @@ export async function revokeInvitation(input: unknown): Promise<Result> {
 export async function acceptInvitation(input: unknown): Promise<Result<{ familyId: string }>> {
   const s = await session();
   if (!s) return fail("REAUTH");
+  if (!s.user.emailVerified) return fail("EMAIL_UNVERIFIED"); // risk b/m: prove mailbox ownership before joining
   const p = z.strictObject({ token: z.string().regex(INVITE_TOKEN) }).safeParse(input);
   if (!p.success) return fail("INVALID");
   return getDb().transaction(async (tx) => {

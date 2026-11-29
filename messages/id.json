@@ -219,7 +219,8 @@
       "WRONG_EMAIL": "Undangan ini dikirim ke alamat email lain.",
       "STALE": "Data anggota ini berubah. Muat ulang dan cek fingerprint lagi.",
       "EMAIL_FAILED": "Undangan tersimpan tapi email gagal dikirim. Coba undang lagi.",
-      "TWO_FACTOR": "Password atau kode salah."
+      "TWO_FACTOR": "Password atau kode salah.",
+      "EMAIL_UNVERIFIED": "Verifikasi alamat emailmu dulu (cek inbox), lalu terima lagi."
     },
     "nav": {
       "documents": "Dokumen",
@@ -319,6 +320,33 @@
       "STORAGE": "Penyimpanan file sedang tidak tersedia. Coba lagi nanti.",
       "TOO_BIG": "Setiap file maksimal 10 MB (maks 10 file).",
       "DECRYPT": "File ini tidak bisa didekripsi."
+    }
+  },
+  "Settings": {
+    "title": "Pengaturan",
+    "save": "Simpan",
+    "saved": "Tersimpan.",
+    "verify": {
+      "title": "Alamat email",
+      "ok": "{email} sudah terverifikasi.",
+      "pending": "{email} belum terverifikasi. Cek tautan di inbox; dibutuhkan untuk menerima undangan dan pengingat.",
+      "resend": "Kirim ulang email verifikasi",
+      "sent": "Terkirim. Cek inbox (juga folder spam).",
+      "error": "Gagal mengirim. Coba lagi beberapa menit lagi."
+    },
+    "notifications": {
+      "title": "Notifikasi",
+      "intro": "Pengingat kedaluwarsa via email. Isinya hanya kategori dan tanggal, tanpa nama atau nomor dokumen.",
+      "email": "Pengingat email",
+      "days": "Ingatkan saya",
+      "daysBefore": "{n} hari sebelumnya",
+      "dayOf": "Pada harinya",
+      "language": "Bahasa (aplikasi dan email)"
+    },
+    "errors": {
+      "GENERIC": "Terjadi kesalahan. Coba lagi.",
+      "INVALID": "Pengaturan tidak valid.",
+      "REAUTH": "Sesi berakhir. Silakan masuk lagi."
     }
   }
 }

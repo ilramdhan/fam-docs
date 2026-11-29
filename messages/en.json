@@ -219,7 +219,8 @@
       "WRONG_EMAIL": "This invitation was sent to a different email address.",
       "STALE": "This member changed meanwhile. Reload and check the fingerprint again.",
       "EMAIL_FAILED": "The invitation was saved but the email could not be sent. Try inviting again.",
-      "TWO_FACTOR": "Wrong password or code."
+      "TWO_FACTOR": "Wrong password or code.",
+      "EMAIL_UNVERIFIED": "Verify your email address first (check your inbox), then accept again."
     },
     "nav": {
       "documents": "Documents",
@@ -319,6 +320,33 @@
       "STORAGE": "File storage is unavailable. Try again later.",
       "TOO_BIG": "Each file must be 10 MB or smaller (max 10 files).",
       "DECRYPT": "This file could not be decrypted."
+    }
+  },
+  "Settings": {
+    "title": "Settings",
+    "save": "Save",
+    "saved": "Saved.",
+    "verify": {
+      "title": "Email address",
+      "ok": "{email} is verified.",
+      "pending": "{email} is not verified yet. Check your inbox for the link; you need it to accept invitations and receive reminders.",
+      "resend": "Send verification email again",
+      "sent": "Sent. Check your inbox (also spam).",
+      "error": "Could not send. Try again in a few minutes."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Expiry reminders by email. They contain only the category and date, never document names or numbers.",
+      "email": "Email reminders",
+      "days": "Remind me",
+      "daysBefore": "{n} days before",
+      "dayOf": "On the day",
+      "language": "Language (app and email)"
+    },
+    "errors": {
+      "GENERIC": "Something went wrong. Please try again.",
+      "INVALID": "Invalid settings.",
+      "REAUTH": "Your session ended. Sign in again."
     }
   }
 }
