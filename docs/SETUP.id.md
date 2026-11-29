@@ -129,6 +129,8 @@ Resend dipakai untuk mengirim undangan dan email pengingat.
 
 Penting: tanpa domain yang terverifikasi, Resend hanya mengirim email ke alamat akun Anda sendiri. Undangan ke orang lain akan gagal.
 
+Email harus berfungsi **sebelum siapa pun mendaftar**, termasuk Anda. Pendaftaran mengirim link verifikasi yang berlaku 1 jam. Menerima undangan memerlukan email terverifikasi (error `EMAIL_UNVERIFIED`). Pengingat tidak dikirim ke akun yang belum terverifikasi. Link verifikasi bisa dikirim ulang dari **Pengaturan (Settings)**.
+
 Paket gratis mengizinkan 3.000 email per bulan dan 100 per hari.
 
 ## 5. Cloudflare Turnstile (anti-bot)
@@ -190,7 +192,8 @@ Jika build gagal, lihat tabel pemecahan masalah di langkah 12.
 
 1. Buka alamat aplikasi Anda segera setelah deploy selesai.
 2. Buka halaman daftar (sign-up) lalu buat akun Anda. Lakukan ini **sebelum** Anda membagikan link kepada siapa pun.
-3. Setelah itu, pendaftaran hanya lewat undangan. Orang baru memerlukan undangan dari admin keluarga.
+3. Buka email verifikasi dan klik link-nya dalam 1 jam. Jika kedaluwarsa atau tidak sampai, kirim ulang dari **Pengaturan** (Resend di langkah 4 harus sudah berfungsi).
+4. Setelah itu, pendaftaran hanya lewat undangan. Orang baru memerlukan undangan dari admin keluarga.
 
 ## 10. Brankas dan kit pemulihan
 
@@ -225,6 +228,9 @@ Penting: tidak ada yang bisa memulihkan data Anda jika passphrase **dan** kunci 
 | Unggahan gagal dengan error CORS | Origin di CORS R2 tidak sama persis dengan alamat Anda | Periksa skema, host, dan tanpa garis miring di JSON CORS R2 |
 | Captcha gagal | Domain Anda belum ada di daftar hostname Turnstile | Tambahkan domain produksi ke widget Turnstile |
 | Email undangan tidak sampai | Domain pengirim belum terverifikasi di Resend | Selesaikan verifikasi DNS di langkah 4 |
+| Email verifikasi tidak sampai, atau link kedaluwarsa | Resend belum siap, atau sudah lewat 1 jam | Perbaiki Resend (langkah 4), lalu kirim ulang link dari **Pengaturan** |
+| Menerima undangan menampilkan `EMAIL_UNVERIFIED` | Akun yang diundang belum memverifikasi email | Verifikasi email (kirim ulang dari **Pengaturan**), lalu buka lagi link undangan |
+| Tidak ada email pengingat | Email akun belum terverifikasi, atau email dimatikan di Pengaturan | Verifikasi email dan cek notifikasi di **Pengaturan** |
 | Passkey gagal setelah domain diganti | `APP_URL` berubah, sehingga domain passkey ikut berubah | Kembalikan `APP_URL` ke nilai semula. Passkey lama hanya berfungsi dengan domain asli |
 | Brankas tidak bisa dibuka | Passphrase salah | Gunakan kunci pemulihan untuk membuat passphrase baru |
 

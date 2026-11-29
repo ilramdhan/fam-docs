@@ -1,26 +1,35 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { getEnv } from "@/env";
-import { purgePending, sendReminders } from "@/server/cron";
+import { getDb } from "@/server/db";
+import { auditLogs } from "@/server/db/schema";
+import { cronAuthorized, purgePending, sendReminders } from "@/server/cron";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // seconds; work stops at BUDGET_MS and resumes on the next (idempotent) run
 
 const BUDGET_MS = 50_000;
-const digest = (s: string) => createHash("sha256").update(s).digest();
 
-/** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. Hashing first makes the compare length-independent. */
-function authorized(req: Request) {
-  const secret = getEnv().CRON_SECRET;
-  if (!secret) return false; // fail closed (SKIP_ENV_VALIDATION builds)
-  return timingSafeEqual(digest(req.headers.get("authorization") ?? ""), digest(`Bearer ${secret}`));
-}
-
-/** Daily job (SPEC §3): purge abandoned uploads, then reminder digests. Safe to run twice or concurrently. Counts only. */
+/**
+ * Daily job (SPEC §3): purge abandoned uploads, then reminder digests. Safe to run twice or concurrently. Counts only.
+ * Risk v: every run leaves one `cron.daily` audit row (counts + duration, or an error code) for the owner's status card.
+ */
 export async function GET(req: Request) {
-  if (!authorized(req)) return new Response(null, { status: 401 });
-  const deadline = Date.now() + BUDGET_MS;
-  const pending = await purgePending(deadline);
-  const reminders = await sendReminders(deadline, getEnv().APP_URL ?? new URL(req.url).origin);
-  return Response.json({ pending, reminders }, { headers: { "Cache-Control": "no-store" } });
+  if (!cronAuthorized(req)) return new Response(null, { status: 401 });
+  const start = Date.now();
+  const deadline = start + BUDGET_MS;
+  let pending: Awaited<ReturnType<typeof purgePending>> | undefined;
+  let reminders: Awaited<ReturnType<typeof sendReminders>> | undefined;
+  let error: string | undefined;
+  try {
+    pending = await purgePending(deadline);
+    reminders = await sendReminders(deadline, getEnv().APP_URL ?? new URL(req.url).origin);
+    return Response.json({ pending, reminders }, { headers: { "Cache-Control": "no-store" } });
+  } catch (e) {
+    error = pending ? "reminders_failed" : "purge_failed"; // code only: messages may carry SQL/emails
+    throw e;
+  } finally {
+    await getDb().insert(auditLogs).values({
+      action: "cron.daily", metadata: { pending, reminders, durationMs: Date.now() - start, ...(error && { error }) },
+    }).catch(() => {}); // DB down: nothing to record into; the run's own result stands
+  }
 }

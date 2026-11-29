@@ -224,7 +224,9 @@
     },
     "nav": {
       "documents": "Documents",
-      "people": "People"
+      "people": "People",
+      "dashboard": "Dashboard",
+      "audit": "Audit log"
     }
   },
   "Docs": {
@@ -347,6 +349,83 @@
       "GENERIC": "Something went wrong. Please try again.",
       "INVALID": "Invalid settings.",
       "REAUTH": "Your session ended. Sign in again."
+    }
+  },
+  "Audit": {
+    "title": "Audit log",
+    "back": "Back to family",
+    "action": "Action",
+    "actor": "Actor",
+    "from": "From",
+    "to": "To",
+    "all": "All",
+    "filter": "Filter",
+    "reset": "Reset",
+    "empty": "No entries.",
+    "time": "Time",
+    "target": "Target",
+    "details": "Details",
+    "deletedUser": "Deleted user",
+    "system": "System",
+    "older": "Older entries"
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "back": "Back to family",
+    "total": "Documents",
+    "soon": "Expiring within 30 days",
+    "expired": "Expired",
+    "byCategory": "Documents per category",
+    "empty": "No documents yet.",
+    "storage": "Storage used",
+    "recent": "Recent activity",
+    "viewAll": "View all"
+  },
+  "Health": {
+    "title": "Installation status",
+    "ok": "OK",
+    "checks": {
+      "db": "Database",
+      "r2": "R2 storage",
+      "r2Cors": "R2 CORS (browser uploads)",
+      "email": "Email (Resend)",
+      "turnstile": "Turnstile (anti-bot)",
+      "cronSecret": "CRON_SECRET",
+      "appUrl": "APP_URL"
+    },
+    "codes": {
+      "missing": "not configured",
+      "unreachable": "unreachable or timed out",
+      "auth": "credentials rejected",
+      "no_bucket": "bucket not found",
+      "cors_origin": "APP_URL is not an allowed origin",
+      "cors_method": "PUT/GET not allowed",
+      "domain_missing": "sender domain not added",
+      "domain_unverified": "sender domain not verified",
+      "too_short": "shorter than 32 characters",
+      "not_https": "not https",
+      "not_origin": "must be scheme + host only, no trailing slash",
+      "error": "check failed"
+    },
+    "fix": {
+      "db": "Check DATABASE_URL in Vercel (docs/SETUP, step 2).",
+      "r2": "Check R2_ACCOUNT_ID, R2_BUCKET and the API token (Object Read & Write on this bucket) (docs/SETUP, step 3).",
+      "r2Cors": "Add the bucket CORS policy with your exact APP_URL and PUT, GET, HEAD (docs/SETUP, step 3.7).",
+      "email": "Check RESEND_API_KEY, EMAIL_FROM and that its domain is verified in Resend (docs/SETUP, step 4).",
+      "turnstile": "Check TURNSTILE_SECRET_KEY (docs/SETUP, step 5).",
+      "cronSecret": "Set CRON_SECRET to a random value of at least 32 characters, then redeploy (docs/SETUP, step 0).",
+      "appUrl": "Set APP_URL to your https address, no trailing slash (docs/SETUP, step 7)."
+    },
+    "cron": {
+      "title": "Daily job",
+      "last": "last run {at}: {sent} sent, {failed} failed, {deferred} deferred",
+      "flags": {
+        "never": "has not run yet. Check that the Vercel cron is enabled.",
+        "stale": "No run in the last 36 hours. Check Vercel → Cron Jobs.",
+        "error": "The last run stopped with an error ({code}). Check the Vercel function logs.",
+        "failed": "Some reminder emails failed. They are retried on the next run; check Resend.",
+        "deferred": "Some reminders were deferred by the daily email cap. They are sent on the next runs."
+      }
     }
   }
 }

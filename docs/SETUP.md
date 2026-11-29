@@ -129,6 +129,8 @@ Resend sends invitations and reminder emails.
 
 Important: without a verified domain, Resend only delivers email to your own account address. Invitations to other people will then fail.
 
+Email must work **before anyone signs up**, including you. Sign-up sends a verification link that is valid for 1 hour. Accepting an invitation requires a verified email (error `EMAIL_UNVERIFIED`). Reminders are not sent to unverified accounts. You can resend the verification link from **Settings**.
+
 The free tier allows 3,000 emails per month and 100 per day.
 
 ## 5. Cloudflare Turnstile (anti-bot)
@@ -190,7 +192,8 @@ The **first account that signs up becomes the owner** of the whole instance.
 
 1. Open your app address right after the deploy finishes.
 2. Click the sign-up page and create your account. Do this **before** you share the link with anyone.
-3. Afterward, sign-up is by invitation only. New people need an invitation from a family admin.
+3. Open the verification email and click the link within 1 hour. If it expired or never arrived, resend it from **Settings** (Resend from step 4 must work first).
+4. Afterward, sign-up is by invitation only. New people need an invitation from a family admin.
 
 ## 10. Vault and recovery kit
 
@@ -225,6 +228,9 @@ Important: nobody can recover your data if you lose **both** the passphrase and 
 | Upload fails with a CORS error | The R2 CORS origin does not match your address exactly | Check scheme, host, and no trailing slash in the R2 CORS JSON |
 | Captcha fails | Your domain is not in the Turnstile hostname list | Add the production domain to the Turnstile widget |
 | Invitation email does not arrive | The sender domain is not verified in Resend | Finish the DNS verification in step 4 |
+| Verification email does not arrive, or the link expired | Resend is not set up, or more than 1 hour passed | Fix Resend (step 4), then resend the link from **Settings** |
+| Accepting an invitation shows `EMAIL_UNVERIFIED` | The invited account has not verified its email | Verify the email (resend from **Settings**), then open the invitation link again |
+| No reminder emails | The account email is unverified, or email is turned off in Settings | Verify the email and check notifications in **Settings** |
 | Passkey fails after changing the domain | `APP_URL` changed, so the passkey domain changed | Change `APP_URL` back. Existing passkeys work only with the original domain |
 | Cannot unlock vault | Wrong passphrase | Use the recovery key to set a new passphrase |
 

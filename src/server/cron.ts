@@ -1,4 +1,6 @@
 import "server-only";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { getEnv } from "@/env";
 import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, notExists, or, sql } from "drizzle-orm";
 import type { Category } from "@/lib/docs";
 import { addDays, daysLeft, DEFAULT_REMINDER_DAYS, digestEmail, EMAIL_CAP, MAX_REMINDER_DAY, threshold, utcToday } from "@/lib/reminders";
@@ -6,6 +8,15 @@ import { getDb } from "@/server/db";
 import { auditLogs, documentFiles, documents, families, memberships, notificationPrefs, persons, reminderLogs, users } from "@/server/db/schema";
 import { sendEmail } from "@/server/email";
 import { deleteObjects } from "@/server/storage";
+
+const digest = (s: string) => createHash("sha256").update(s).digest();
+
+/** `Authorization: Bearer $CRON_SECRET` (Vercel Cron). Hashing first makes the compare length-independent; empty secret fails closed. */
+export function cronAuthorized(req: Request) {
+  const secret = getEnv().CRON_SECRET;
+  if (!secret) return false;
+  return timingSafeEqual(digest(req.headers.get("authorization") ?? ""), digest(`Bearer ${secret}`));
+}
 
 const BATCH = 200; // SPEC §6: keyset pagination, batch 200
 const PENDING_TTL_MS = 86_400_000;

@@ -139,6 +139,8 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
       <nav className="flex gap-2">
         <Button asChild><Link href={`/${locale}/family/${family.id}/documents`}>{f.t("nav.documents")}</Link></Button>
         <Button asChild variant="outline"><Link href={`/${locale}/family/${family.id}/people`}>{f.t("nav.people")}</Link></Button>
+        <Button asChild variant="outline"><Link href={`/${locale}/family/${family.id}/dashboard`}>{f.t("nav.dashboard")}</Link></Button>
+        {can(me.role, "audit.read") && <Button asChild variant="outline"><Link href={`/${locale}/family/${family.id}/audit`}>{f.t("nav.audit")}</Link></Button>}
       </nav>
       {can(me.role, "member.grant") && pending.length > 0 && (
         <Section title={f.t("grant.title")}>

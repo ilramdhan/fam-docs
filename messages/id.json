@@ -224,7 +224,9 @@
     },
     "nav": {
       "documents": "Dokumen",
-      "people": "Orang"
+      "people": "Orang",
+      "dashboard": "Dasbor",
+      "audit": "Log audit"
     }
   },
   "Docs": {
@@ -347,6 +349,83 @@
       "GENERIC": "Terjadi kesalahan. Coba lagi.",
       "INVALID": "Pengaturan tidak valid.",
       "REAUTH": "Sesi berakhir. Silakan masuk lagi."
+    }
+  },
+  "Audit": {
+    "title": "Log audit",
+    "back": "Kembali ke keluarga",
+    "action": "Aksi",
+    "actor": "Pelaku",
+    "from": "Dari",
+    "to": "Sampai",
+    "all": "Semua",
+    "filter": "Filter",
+    "reset": "Reset",
+    "empty": "Tidak ada entri.",
+    "time": "Waktu",
+    "target": "Target",
+    "details": "Detail",
+    "deletedUser": "Pengguna terhapus",
+    "system": "Sistem",
+    "older": "Entri lebih lama"
+  },
+  "Dashboard": {
+    "title": "Dasbor",
+    "back": "Kembali ke keluarga",
+    "total": "Dokumen",
+    "soon": "Kedaluwarsa dalam 30 hari",
+    "expired": "Sudah kedaluwarsa",
+    "byCategory": "Dokumen per kategori",
+    "empty": "Belum ada dokumen.",
+    "storage": "Penyimpanan terpakai",
+    "recent": "Aktivitas terbaru",
+    "viewAll": "Lihat semua"
+  },
+  "Health": {
+    "title": "Status instalasi",
+    "ok": "OK",
+    "checks": {
+      "db": "Database",
+      "r2": "Penyimpanan R2",
+      "r2Cors": "CORS R2 (unggah dari browser)",
+      "email": "Email (Resend)",
+      "turnstile": "Turnstile (anti-bot)",
+      "cronSecret": "CRON_SECRET",
+      "appUrl": "APP_URL"
+    },
+    "codes": {
+      "missing": "belum diatur",
+      "unreachable": "tidak terjangkau atau timeout",
+      "auth": "kredensial ditolak",
+      "no_bucket": "bucket tidak ditemukan",
+      "cors_origin": "APP_URL bukan origin yang diizinkan",
+      "cors_method": "PUT/GET tidak diizinkan",
+      "domain_missing": "domain pengirim belum ditambahkan",
+      "domain_unverified": "domain pengirim belum terverifikasi",
+      "too_short": "kurang dari 32 karakter",
+      "not_https": "bukan https",
+      "not_origin": "harus skema + host saja, tanpa garis miring di akhir",
+      "error": "pemeriksaan gagal"
+    },
+    "fix": {
+      "db": "Periksa DATABASE_URL di Vercel (docs/SETUP, langkah 2).",
+      "r2": "Periksa R2_ACCOUNT_ID, R2_BUCKET dan token API (Object Read & Write untuk bucket ini) (docs/SETUP, langkah 3).",
+      "r2Cors": "Tambahkan kebijakan CORS bucket dengan APP_URL persis serta PUT, GET, HEAD (docs/SETUP, langkah 3.7).",
+      "email": "Periksa RESEND_API_KEY, EMAIL_FROM dan pastikan domainnya terverifikasi di Resend (docs/SETUP, langkah 4).",
+      "turnstile": "Periksa TURNSTILE_SECRET_KEY (docs/SETUP, langkah 5).",
+      "cronSecret": "Isi CRON_SECRET dengan nilai acak minimal 32 karakter, lalu deploy ulang (docs/SETUP, langkah 0).",
+      "appUrl": "Isi APP_URL dengan alamat https Anda, tanpa garis miring di akhir (docs/SETUP, langkah 7)."
+    },
+    "cron": {
+      "title": "Tugas harian",
+      "last": "terakhir {at}: {sent} terkirim, {failed} gagal, {deferred} ditunda",
+      "flags": {
+        "never": "belum pernah berjalan. Pastikan cron Vercel aktif.",
+        "stale": "Tidak ada run dalam 36 jam terakhir. Periksa Vercel → Cron Jobs.",
+        "error": "Run terakhir berhenti karena error ({code}). Periksa log fungsi Vercel.",
+        "failed": "Sebagian email pengingat gagal. Dicoba lagi pada run berikutnya; periksa Resend.",
+        "deferred": "Sebagian pengingat ditunda karena batas email harian. Dikirim pada run berikutnya."
+      }
     }
   }
 }
