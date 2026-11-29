@@ -65,5 +65,65 @@
       "ACCOUNT_TEMPORARILY_LOCKED": "Terlalu banyak kode salah. Coba lagi dalam 15 menit.",
       "EMAIL_NOT_VERIFIED": "Verifikasi email kamu terlebih dahulu."
     }
+  },
+  "Vault": {
+    "busy": "Memproses… bisa memakan beberapa detik",
+    "fields": {
+      "passphrase": "Frasa sandi vault",
+      "confirm": "Ulangi frasa sandi",
+      "recoveryKey": "Kunci pemulihan"
+    },
+    "strength": {
+      "hint": "Minimal {min} karakter. Beberapa kata acak sudah bagus. Bukan kata sandi login Anda.",
+      "weak": "Terlalu pendek",
+      "fair": "Cukup",
+      "strong": "Kuat"
+    },
+    "setup": {
+      "title": "Siapkan vault Anda",
+      "intro": "Dokumen Anda dienkripsi di browser ini dengan kunci yang hanya bisa Anda buka. Pilih frasa sandi vault — berbeda dari kata sandi login dan tidak pernah dikirim ke server.",
+      "warning": "Saya mengerti: jika frasa sandi dan kunci pemulihan sama-sama hilang, dokumen saya tidak dapat dipulihkan oleh siapa pun.",
+      "submit": "Buat vault"
+    },
+    "kit": {
+      "fileTitle": "Kit Pemulihan FamDocs",
+      "keyLabel": "Kunci pemulihan",
+      "instructions": "Simpan di tempat aman dan offline (dicetak, atau di pengelola kata sandi). Siapa pun yang memiliki kunci ini dan akses ke akun Anda dapat membuka vault. Gunakan di Buka vault → Lupa frasa sandi.",
+      "warning": "Kunci pemulihan hanya ditampilkan sekali ini. Unduh atau cetak sekarang.",
+      "download": "Unduh",
+      "print": "Cetak",
+      "ack": "Saya sudah menyimpan kit pemulihan di tempat aman.",
+      "continue": "Lanjut"
+    },
+    "unlock": {
+      "title": "Buka vault",
+      "submit": "Buka",
+      "forgot": "Lupa frasa sandi? Pakai kunci pemulihan"
+    },
+    "recover": {
+      "title": "Pulihkan vault",
+      "intro": "Masukkan kunci pemulihan, lalu pilih frasa sandi vault baru. Kunci pemulihan Anda tetap berlaku.",
+      "submit": "Simpan frasa sandi baru",
+      "back": "Kembali ke buka vault"
+    },
+    "status": {
+      "locked": "Terkunci",
+      "unlocked": "Terbuka",
+      "lockNow": "Vault terbuka — kunci sekarang",
+      "lockedGoUnlock": "Vault terkunci — buka"
+    },
+    "home": {
+      "unlocked": "Vault Anda terbuka. Dokumen hadir di pembaruan berikutnya."
+    },
+    "errors": {
+      "GENERIC": "Terjadi kesalahan. Silakan coba lagi.",
+      "MISMATCH": "Frasa sandi tidak sama.",
+      "WRONG_PASSPHRASE": "Frasa sandi salah.",
+      "WRONG_RECOVERY_KEY": "Kunci pemulihan itu tidak membuka vault ini.",
+      "INVALID": "Data vault ditolak. Muat ulang halaman lalu coba lagi.",
+      "EXISTS": "Akun ini sudah memiliki vault. Gunakan buka vault atau pemulihan.",
+      "NO_KEYS": "Vault untuk akun ini tidak ditemukan.",
+      "REAUTH": "Demi keamanan, masuk ulang di tab lain, lalu tekan tombol di sini lagi. Kunci pemulihan Anda masih ditampilkan."
+    }
   }
 }

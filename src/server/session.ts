@@ -8,13 +8,18 @@ import { getAuth, SESSION_FRESH_AGE } from "@/server/auth";
 
 /** For route handlers / API: null when signed out (caller returns 401). */
 export async function getSession() {
-  return getAuth().api.getSession({ headers: await headers() });
+  const h = await headers(); // first: bails out of prerender before getAuth() builds auth without env
+  return getAuth().api.getSession({ headers: h });
 }
+
+type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;
+/** Signed in within the last 10 min (SPEC §4.4 re-auth window). */
+export const isFresh = (s: Session) => Date.now() - new Date(s.session.createdAt).getTime() < SESSION_FRESH_AGE * 1000;
 
 /** For pages / server actions: redirects to sign-in when signed out (or when `fresh` and the session is older than 10 min). */
 export async function requireSession(locale = "id", opts: { fresh?: boolean } = {}) {
   const s = await getSession();
-  const stale = s && opts.fresh && Date.now() - new Date(s.session.createdAt).getTime() >= SESSION_FRESH_AGE * 1000;
+  const stale = s && opts.fresh && !isFresh(s);
   const l = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale; // never build a redirect from raw input
   if (!s || stale) redirect(`/${l}/sign-in${stale ? "?reauth=1" : ""}`);
   return s;

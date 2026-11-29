@@ -18,7 +18,7 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 | 1 | Scaffold: Next 16, TS strict, Tailwind 4, shadcn, theme dark/light, next-intl (id/en), struktur folder, env.ts, vitest, ESLint, CI, templates GitHub, LICENSE | sonnet | nextjs-app-router-patterns, tailwind-4-docs, shadcn, github-actions-hardening | ✅ done |
 | 2 | DB schema (drizzle) + migrasi + trigger audit append-only + seed dev | sonnet | supabase-postgres-best-practices, database-migration | ✅ done (seed ditunda → setelah Fase 4) |
 | 3 | Auth (better-auth: email/pw, 2FA, passkey, Google, Turnstile, rate limit, closed signup) + proxy.ts CSP/security headers | opus | security-review, code-review-security, find-docs | ✅ done |
-| 4 | Crypto core `lib/crypto` + tests + setup-vault/unlock/recover UI | opus | security-review, sharp-edges | ⬜ |
+| 4 | Crypto core `lib/crypto` + tests + setup-vault/unlock/recover UI | opus | security-review, sharp-edges | ✅ done |
 | 5 | Family, RBAC, invitations, key grant + fingerprint | opus | security-review | ⬜ |
 | 6 | Documents & persons: presign R2, upload/download terenkripsi, renew, kuota | opus | security-review, vercel-react-best-practices | ⬜ |
 | 7 | Reminders: cron harian, email Resend, prefs | sonnet | — | ⬜ |
@@ -35,6 +35,7 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 - 2026-11-29 — Fase 2 selesai (sonnet). Diverifikasi orchestrator: lint/typecheck/test/build hijau; migrasi diuji ulang di Docker postgres:17 (18 tabel, migrate 2x idempoten, UPDATE/DELETE audit_logs ditolak, `purge_audit_logs()` hanya hapus baris >365 hari). Seed dev ditunda (data E2E butuh crypto Fase 4). Belum di-commit.
 - 2026-11-29 — Fase 0–2 di-commit & push (baseline).
 - 2026-11-29 — Fase 3 selesai (opus). Diverifikasi orchestrator: lint/typecheck/test(6)/build hijau. Uji nyata di Docker postgres:17 + prod build oleh sub-agent: owner pertama, signup ke-2 403, undangan butuh token+email, 6 signup paralel → 1 owner, rate limit sign-in 429 setelah 5, reset password cabut sesi, TOTP OK. Passkey & Google hanya typecheck.
+- 2026-11-29 — Fase 4 selesai (opus). Diverifikasi orchestrator: lint/typecheck/test(21)/build hijau. Sub-agent uji alur penuh di browser (Chromium) + prod build + postgres:17: setup→kit→unlock→lock→salah passphrase ditolak→recover→passphrase lama ditolak; POST langsung ke action dengan iterasi rendah/kdf_alg salah/envelope 0x02 → INVALID, setup ulang → EXISTS, tanpa sesi → REAUTH. Belum diuji: print layout, timer auto-lock, Safari/Firefox. Deps: hanya typescript & @types/node outdated (pengecualian, typescript-eslint 8.74.0 masih `<6.1.0`).
 
 ## Catatan teknis (wajib dibaca fase berikut)
 - Versi: next 16.4.6, react 19.3.1, typescript 5.9.3 (bukan 7), tailwind 4.3.5, zod 4.6.7, next-intl 4.16.2, next-themes 0.4.6, vitest 5.1.2, eslint 10.16.0, drizzle-kit 0.31.11.
@@ -60,6 +61,13 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 
 - **Pengecualian versi latest** (dicek 2026-11-29): `typescript` tetap 5.9.3 — TS 7.0.2 lolos typecheck/test/build tapi `typescript-eslint@8.74.0` (dipakai eslint-config-next) peer `typescript <6.1.0` dan lint gagal ("does not support TS 7.0"). Coba lagi saat typescript-eslint rilis dukungan TS 7 (`npm view typescript-eslint peerDependencies`). `@types/node` tetap 22.x mengikuti runtime Node 22 (`.nvmrc`/engines/Vercel); naikkan bersama Node.
 
+- **Crypto (Fase 4)** `src/lib/crypto/` (client only): `codec` (base64/base32 ketat), `kdf` (PBKDF2-SHA256 600k, salt 16B, NFKC → KEK non-extractable; recovery 32B → HKDF info `famdocs/rkek/v1` → RKEK), `keys` (RSA-OAEP-3072/SHA-256; `newVaultKey`, `grantVaultKey`, `unwrapVaultKey`, `fingerprint` = SHA-256→160 bit base32 8×4), `vault` (setup/unlock/recover), `file` (`newDek`, `encryptFile`, `encryptJson`), `session` (kunci di memori, auto-lock 10 mnt idle / manual / reload).
+- Envelope: `0x01 | iv12 | ct+tag`, AAD `0x01|"famdocs|"+purpose` (purpose kosong ditolak). Purpose: `privkey|kek|<sha256(spki)>`, `privkey|rkek|…`, `dek|<docId>`, `file|<docId>|<fileId>`, `meta|<docId>`, `person|<personId>`. OAEP label grant: `famdocs|vault-key|<familyId>|<keyVersion>` → key_version harus cocok.
+- Recovery key tampil **13 grup × 4** base32 (SPEC "24 grup" tak pas untuk 32B).
+- Server: `src/server/vault.ts` (`getVaultKeys`, `vaultPage()` validasi locale), `src/server/actions/vault.ts` (`saveVaultSetup` insert on-conflict-do-nothing → `EXISTS`; `saveVaultRecovery` hanya ganti wrapped_private_key+KDF; zod ketat; wajib sesi fresh → return `REAUTH`, bukan redirect; audit `vault.setup`/`vault.recover`). `session.ts`: `isFresh()`, `getSession` await `headers()` dulu.
+- UI: `(vault)/{setup-vault,unlock,recover}`, `src/components/vault-forms.tsx` (`<VaultStatus>`, `<VaultGate>` untuk membungkus halaman (app)). **Navigasi setelah unlock wajib pakai router Next** — `window.location` = reload = vault terkunci.
+- Risiko terbuka: (g) recover tanpa proof-of-possession recovery key → lockout DoS oleh penyerang bersesi fresh (upgrade: challenge nonce terenkripsi ke public key); (h) Fase 5: `grantVaultKey` percaya public key penerima → UI wajib verifikasi fingerprint; (i) Fase 6: ID dokumen/person harus ada sebelum enkripsi (UUID dari client atau reserve dulu), file ke R2 sebagai bytes mentah; (j) strength hint heuristik, bukan zxcvbn.
+
 ## Catatan / keputusan terbuka
 - Lisensi default AGPL-3.0 (ganti ke MIT jika user minta).
 
@@ -67,8 +75,8 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 
 ```
 Lanjutkan proyek FamDocs di /Users/ilhamramadhan/WebstormProjects/fam-docs.
-Baca docs/STATE.md (aturan eksekusi, catatan teknis Fase 2–3, pengecualian versi) lalu bagian relevan docs/SPEC.md (crypto/E2E zero-knowledge, vault, recovery).
+Baca docs/STATE.md (aturan eksekusi, catatan teknis Fase 2–4 termasuk Crypto, risiko terbuka c/g/h, pengecualian versi) lalu bagian relevan docs/SPEC.md (4.2 berbagi keluarga, 5 RBAC, 6 ERD families/memberships/invitations/family_key_grants, 7 halaman).
 Sebelum mulai: `pnpm outdated` — upgrade semua deps ke latest (kecuali pengecualian yang tercatat; cek ulang apakah typescript-eslint sudah mendukung TS 7).
-Kerjakan Fase 4 — Crypto core: src/lib/crypto (WebCrypto saja, tanpa dep baru bila bisa) + unit test, lalu UI setup-vault / unlock / recover (ID+EN), integrasi requireSession dari src/server/session.ts.
-Eksekusi via sub-agent model opus dengan skill security-review, sharp-edges (+ find-docs bila perlu API eksternal). Orchestrator verifikasi (pnpm lint && pnpm typecheck && pnpm test && SKIP_ENV_VALIDATION=1 pnpm build), update docs/STATE.md, commit + push ke origin main, lalu berikan prompt handoff Fase 5.
+Kerjakan Fase 5 — Family, RBAC, invitations, key grant + fingerprint: buat keluarga (vault key baru via newVaultKey/grantVaultKey dari src/lib/crypto), undang member (token sha256 seperti Fase 3), status pending_key, auto-grant oleh owner/admin saat vault terbuka dengan verifikasi fingerprint manual, hapus member, tegakkan RBAC di server + families.require_2fa (risiko c). UI ID+EN, bungkus halaman (app) dengan <VaultGate>.
+Eksekusi via sub-agent model opus dengan skill security-review (+ find-docs bila perlu API eksternal). Orchestrator verifikasi (pnpm lint && pnpm typecheck && pnpm test && SKIP_ENV_VALIDATION=1 pnpm build), update docs/STATE.md, commit + push ke origin main, lalu berikan prompt handoff Fase 6.
 ```

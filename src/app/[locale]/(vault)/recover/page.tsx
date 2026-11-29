@@ -1,0 +1,16 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { RecoverForm } from "@/components/vault-forms";
+import { vaultPage } from "@/server/vault";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const t = await getTranslations({ locale: (await params).locale, namespace: "Vault" });
+  return { title: `${t("recover.title")} · FamDocs` };
+}
+
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const v = await vaultPage((await params).locale, { fresh: true });
+  setRequestLocale(v.locale);
+  if (!v.keys) return v.toSetup();
+  return <RecoverForm keys={v.keys} />;
+}

@@ -65,5 +65,65 @@
       "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
       "EMAIL_NOT_VERIFIED": "Please verify your email first."
     }
+  },
+  "Vault": {
+    "busy": "Working… this can take a few seconds",
+    "fields": {
+      "passphrase": "Vault passphrase",
+      "confirm": "Confirm passphrase",
+      "recoveryKey": "Recovery key"
+    },
+    "strength": {
+      "hint": "At least {min} characters. A few random words works well. Not your login password.",
+      "weak": "Too short",
+      "fair": "Fair",
+      "strong": "Strong"
+    },
+    "setup": {
+      "title": "Set up your vault",
+      "intro": "Your documents are encrypted in this browser with a key only you can open. Choose a vault passphrase — it is different from your login password and is never sent to the server.",
+      "warning": "I understand: if I lose both my passphrase and my recovery key, my documents cannot be recovered by anyone.",
+      "submit": "Create vault"
+    },
+    "kit": {
+      "fileTitle": "FamDocs Recovery Kit",
+      "keyLabel": "Recovery key",
+      "instructions": "Keep this somewhere safe and offline (printed, or in a password manager). Anyone with this key and access to your account can open your vault. Use it at Unlock → Forgot passphrase.",
+      "warning": "This is the only time the recovery key is shown. Download or print it now.",
+      "download": "Download",
+      "print": "Print",
+      "ack": "I saved my recovery kit somewhere safe.",
+      "continue": "Continue"
+    },
+    "unlock": {
+      "title": "Unlock vault",
+      "submit": "Unlock",
+      "forgot": "Forgot passphrase? Use your recovery key"
+    },
+    "recover": {
+      "title": "Recover vault",
+      "intro": "Enter your recovery key, then choose a new vault passphrase. Your recovery key stays valid.",
+      "submit": "Set new passphrase",
+      "back": "Back to unlock"
+    },
+    "status": {
+      "locked": "Locked",
+      "unlocked": "Unlocked",
+      "lockNow": "Vault unlocked — lock now",
+      "lockedGoUnlock": "Vault locked — unlock"
+    },
+    "home": {
+      "unlocked": "Your vault is unlocked. Documents arrive in a later update."
+    },
+    "errors": {
+      "GENERIC": "Something went wrong. Please try again.",
+      "MISMATCH": "Passphrases do not match.",
+      "WRONG_PASSPHRASE": "Wrong passphrase.",
+      "WRONG_RECOVERY_KEY": "That recovery key does not open this vault.",
+      "INVALID": "The vault data was rejected. Please reload and try again.",
+      "EXISTS": "A vault already exists for this account. Use unlock or recovery instead.",
+      "NO_KEYS": "No vault found for this account.",
+      "REAUTH": "For your security, sign in again in another tab, then press the button here again. Your recovery key is still shown."
+    }
   }
 }
