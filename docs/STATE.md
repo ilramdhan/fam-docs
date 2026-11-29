@@ -58,6 +58,8 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 - Passkey rpID dari `APP_URL` → mengganti APP_URL merusak passkey lama.
 - Terbuka: (a) enumerasi email di sign-up ("user already exists") → pertimbangkan respons generik; (b) belum ada verifikasi email (penting bila public signup) → Fase 7; (c) `families.require_2fa` belum ditegakkan, passkey melewati TOTP → Fase 5; (d) Turnstile `allowedHostnames` off → nyalakan di prod; (e) CSP R2 wildcard → persempit Fase 6; (f) halaman /privacy /terms → Fase 10.
 
+- **Pengecualian versi latest** (dicek 2026-11-29): `typescript` tetap 5.9.3 — TS 7.0.2 lolos typecheck/test/build tapi `typescript-eslint@8.74.0` (dipakai eslint-config-next) peer `typescript <6.1.0` dan lint gagal ("does not support TS 7.0"). Coba lagi saat typescript-eslint rilis dukungan TS 7 (`npm view typescript-eslint peerDependencies`). `@types/node` tetap 22.x mengikuti runtime Node 22 (`.nvmrc`/engines/Vercel); naikkan bersama Node.
+
 ## Catatan / keputusan terbuka
 - Lisensi default AGPL-3.0 (ganti ke MIT jika user minta).
 
@@ -65,7 +67,8 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 
 ```
 Lanjutkan proyek FamDocs di /Users/ilhamramadhan/WebstormProjects/fam-docs.
-Baca docs/STATE.md (progres, aturan eksekusi, catatan teknis — terutama catatan better-auth dari Fase 2) lalu bagian relevan docs/SPEC.md (§2, §4.4, §9, §11).
-Kerjakan Fase 3 — Auth: src/server/auth.ts (better-auth + drizzleAdapter sesuai catatan STATE: email/password, plugin twoFactor (TOTP), passkey (@better-auth/passkey), Google OAuth opsional bila env ada, captcha Turnstile di sign-up/sign-in/forgot-password, rate limit storage database (login 5/menit/IP), signup tertutup: user pertama = instanceRole owner, selanjutnya hanya via undangan kecuali ALLOW_PUBLIC_SIGNUP, cookie __Secure- 7 hari, freshAge 10 menit), route src/app/api/auth/[...all]/route.ts, auth client, halaman (auth) sign-in/sign-up (checkbox consent PDP + versi)/forgot/reset/2FA ID+EN minimal, helper requireSession; review src/proxy.ts CSP/security headers (tambah Turnstile + R2 origin di connect-src). Update .env.example bila perlu.
-Eksekusi via sub-agent model opus dengan skill security-review, code-review-security, find-docs (cek API better-auth 1.7 yang terpasang di node_modules). Orchestrator verifikasi (pnpm lint && pnpm typecheck && pnpm test && SKIP_ENV_VALIDATION=1 pnpm build; uji alur sign-up/sign-in nyata ke Postgres Docker bila memungkinkan), update docs/STATE.md, lalu berikan prompt handoff Fase 4. Jangan commit kecuali saya minta.
+Baca docs/STATE.md (aturan eksekusi, catatan teknis Fase 2–3, pengecualian versi) lalu bagian relevan docs/SPEC.md (crypto/E2E zero-knowledge, vault, recovery).
+Sebelum mulai: `pnpm outdated` — upgrade semua deps ke latest (kecuali pengecualian yang tercatat; cek ulang apakah typescript-eslint sudah mendukung TS 7).
+Kerjakan Fase 4 — Crypto core: src/lib/crypto (WebCrypto saja, tanpa dep baru bila bisa) + unit test, lalu UI setup-vault / unlock / recover (ID+EN), integrasi requireSession dari src/server/session.ts.
+Eksekusi via sub-agent model opus dengan skill security-review, sharp-edges (+ find-docs bila perlu API eksternal). Orchestrator verifikasi (pnpm lint && pnpm typecheck && pnpm test && SKIP_ENV_VALIDATION=1 pnpm build), update docs/STATE.md, commit + push ke origin main, lalu berikan prompt handoff Fase 5.
 ```
