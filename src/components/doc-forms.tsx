@@ -72,11 +72,11 @@ function useRun() {
 
 const Alert = ({ msg }: { msg: string }) => <p role="alert" aria-live="assertive" className="min-h-5 text-sm text-destructive">{msg}</p>;
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-3 rounded-2xl border p-4"><h2 className="font-medium">{title}</h2>{children}</section>
+  <section className="flex flex-col gap-3 rounded-xl border p-4"><h2 className="font-medium">{title}</h2>{children}</section>
 );
 const val = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const opt = (s: string) => s || undefined;
-const selectCls = "h-9 rounded-md border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
+const selectCls = "h-11 rounded-xl border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
 const personName = (p: { p: Profile | null }, t: (k: string) => string) => p.p?.name ?? t("list.locked");
 
 function Field({ id, label, ...p }: { id: string; label: string } & React.ComponentProps<typeof Input>) {
@@ -126,7 +126,7 @@ export function PeopleManager({ ctx, rows, role }: { ctx: Ctx; rows: PersonRow[]
     <div className="flex flex-col gap-6">
       <p className="text-sm text-muted-foreground">{f.t("people.intro")}</p>
       {people.length === 0 ? <p className="text-sm text-muted-foreground">{f.t("people.empty")}</p> : (
-        <ul className="flex flex-col divide-y rounded-2xl border px-4">
+        <ul className="flex flex-col divide-y rounded-xl border px-4">
           {people.map((p) => (
             <li key={p.id} className="flex flex-col gap-2 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -288,7 +288,7 @@ export function DocumentForm({ ctx, people: rows, renew }: { ctx: Ctx; people: P
   };
   if (failed) return <Alert msg={f.t("errors.DECRYPT")} />;
   if (decrypted && people.length === 0) {
-    return <p className="text-sm">{f.t("new.needPerson")} <Link className="underline" href={`/${locale}/family/${ctx.familyId}/people`}>{f.t("people.add")}</Link></p>;
+    return <p className="text-sm">{f.t("new.needPerson")} <Link className="tap underline" href={`/${locale}/family/${ctx.familyId}/people`}>{f.t("people.add")}</Link></p>;
   }
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
@@ -418,8 +418,8 @@ export function DocumentDetail({ ctx, doc, people: rows, links, role, userId }: 
       </Section>
       {(links.renewedFrom || links.renewedInto.length > 0) && (
         <Section title={f.t("detail.history")}>
-          {links.renewedFrom && <Link className="text-sm underline" href={`${base}/${links.renewedFrom.id}`}>{f.t("detail.renewedFrom")}</Link>}
-          {links.renewedInto.map((l) => <Link key={l.id} className="text-sm underline" href={`${base}/${l.id}`}>{f.t("detail.renewedInto")}</Link>)}
+          {links.renewedFrom && <Link className="tap text-sm underline" href={`${base}/${links.renewedFrom.id}`}>{f.t("detail.renewedFrom")}</Link>}
+          {links.renewedInto.map((l) => <Link key={l.id} className="tap text-sm underline" href={`${base}/${l.id}`}>{f.t("detail.renewedInto")}</Link>)}
         </Section>
       )}
       {edit && meta && (

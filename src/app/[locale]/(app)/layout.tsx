@@ -1,22 +1,28 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { AppNav } from "@/components/app-nav";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { VaultStatus } from "@/components/vault-forms";
 
 export default async function AppLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params; // validated by the [locale] layout (notFound otherwise)
-  const t = await getTranslations({ locale, namespace: "Settings" });
+  const t = await getTranslations({ locale, namespace: "Nav" });
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4">
-      <header className="flex items-center justify-between gap-2 py-4">
-        <Link href={`/${locale}`} className="font-semibold">FamDocs</Link>
-        <div className="flex items-center gap-2">
-          <Link href={`/${locale}/settings`} className="text-sm underline-offset-4 hover:underline">{t("title")}</Link>
-          <VaultStatus /><LocaleSwitcher /><ThemeToggle /></div>
+    <div className="flex min-h-dvh flex-col">
+      <a href="#main" className="sr-only z-50 rounded-xl bg-background p-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{t("skip")}</a>
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b bg-background/80 px-4 backdrop-blur-xl">
+        <Link href={`/${locale}/dashboard`} className="tap font-semibold">FamDocs</Link>
+        <div className="flex items-center gap-1"><VaultStatus /><LocaleSwitcher /><ThemeToggle /></div>
       </header>
-      <main className="flex-1 pb-12">{children}</main>
+      <div className="mx-auto flex w-full max-w-6xl flex-1">
+        <AppNav variant="side" />
+        <main id="main" className="min-w-0 flex-1 px-4 py-6 pb-28 md:pb-12 xl:px-8">
+          <div className="mx-auto w-full max-w-3xl">{children}</div>
+        </main>
+      </div>
+      <AppNav variant="bar" />
     </div>
   );
 }

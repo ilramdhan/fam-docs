@@ -2,7 +2,9 @@
   "Home": {
     "title": "Family documents, private and encrypted.",
     "subtitle": "Keep IDs, licenses, passports and other important documents. Only you and your family can open them.",
-    "cta": "Coming soon"
+    "cta": "Coming soon",
+    "signUp": "Create account",
+    "signIn": "Sign in"
   },
   "Theme": {
     "toggle": "Toggle theme",
@@ -193,16 +195,6 @@
       "signUp": "Create an account",
       "signIn": "Sign in"
     },
-    "twoFactor": {
-      "title": "Two-factor authentication",
-      "intro": "Families can require an authenticator app. Set it up here.",
-      "password": "Login password",
-      "start": "Set up",
-      "secret": "Add this key to your authenticator app:",
-      "backup": "Backup codes (save them somewhere safe):",
-      "code": "6-digit code",
-      "verify": "Verify and enable"
-    },
     "errors": {
       "GENERIC": "Something went wrong. Please try again.",
       "INVALID": "The request was rejected. Please reload and try again.",
@@ -227,14 +219,15 @@
       "people": "People",
       "dashboard": "Dashboard",
       "audit": "Audit log"
-    }
+    },
+    "twoFactorLink": "Set up two-factor in Settings"
   },
   "Docs": {
     "busy": "Working…",
     "documents": "Documents",
     "people": {
       "title": "People",
-      "intro": "Family members whose documents are stored here, including children without an account.",
+      "intro": "The family members your documents belong to.",
       "empty": "No people yet.",
       "add": "Add person",
       "save": "Save",
@@ -322,7 +315,8 @@
       "STORAGE": "File storage is unavailable. Try again later.",
       "TOO_BIG": "Each file must be 10 MB or smaller (max 10 files).",
       "DECRYPT": "This file could not be decrypted."
-    }
+    },
+    "documentsIntro": "Encrypted documents for this family, sorted by what needs attention first."
   },
   "Settings": {
     "title": "Settings",
@@ -349,6 +343,24 @@
       "GENERIC": "Something went wrong. Please try again.",
       "INVALID": "Invalid settings.",
       "REAUTH": "Your session ended. Sign in again."
+    },
+    "intro": "Your account, security and reminders.",
+    "security": {
+      "title": "Security",
+      "intro": "Two-factor authentication with an authenticator app. Some families require it.",
+      "enabled": "Two-factor authentication is on.",
+      "password": "Login password",
+      "start": "Set up",
+      "scan": "Scan this QR code with your authenticator app:",
+      "qrLabel": "QR code for your authenticator app",
+      "secret": "Can't scan? Enter this key manually:",
+      "copy": "Copy key",
+      "copied": "Copied",
+      "backup": "Backup codes (save them somewhere safe):",
+      "code": "6-digit code",
+      "verify": "Verify and enable",
+      "wrong": "Wrong password or code.",
+      "generic": "Something went wrong. Please try again."
     }
   },
   "Audit": {
@@ -367,7 +379,8 @@
     "details": "Details",
     "deletedUser": "Deleted user",
     "system": "System",
-    "older": "Older entries"
+    "older": "Older entries",
+    "intro": "Who did what and when. Entries cannot be edited or deleted."
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -427,5 +440,17 @@
         "deferred": "Some reminders were deferred by the daily email cap. They are sent on the next runs."
       }
     }
+  },
+  "Nav": {
+    "label": "Main",
+    "dashboard": "Home",
+    "documents": "Documents",
+    "add": "Add",
+    "family": "Family",
+    "settings": "Settings",
+    "pick": "Choose a family",
+    "none": "You are not in a family yet.",
+    "create": "Create or join a family",
+    "skip": "Skip to content"
   }
 }

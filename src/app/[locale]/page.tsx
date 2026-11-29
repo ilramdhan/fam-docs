@@ -29,11 +29,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <p className="max-w-md text-lg text-muted-foreground text-balance">{t("subtitle")}</p>
         {signedIn ? (
           <VaultGate>
-            <p role="status">{(await getTranslations("Vault"))("home.unlocked")}</p>
-            <Button asChild><Link href={`/${locale}/family`}>{(await getTranslations("Family"))("list.open")}</Link></Button>
+            <p role="status" aria-live="polite">{(await getTranslations("Vault"))("home.unlocked")}</p>
+            <Button asChild><Link href={`/${locale}/dashboard`}>{(await getTranslations("Family"))("list.open")}</Link></Button>
           </VaultGate>
         ) : (
-          <Button size="lg" disabled>{t("cta")}</Button>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg"><Link href={`/${locale}/sign-up`}>{t("signUp")}</Link></Button>
+            <Button asChild size="lg" variant="outline"><Link href={`/${locale}/sign-in`}>{t("signIn")}</Link></Button>
+          </div>
         )}
       </section>
     </main>

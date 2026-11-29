@@ -16,6 +16,7 @@ export function LocaleSwitcher() {
     <Button
       variant="ghost"
       size="sm"
+      className="min-w-11"
       aria-label={`${t("label")}: ${next.toUpperCase()}`}
       onClick={() => router.push(pathname.replace(new RegExp(`^/${locale}(?=/|$)`), `/${next}`))}
     >

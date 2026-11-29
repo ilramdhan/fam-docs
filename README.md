@@ -4,7 +4,7 @@
 
 End-to-end encrypted (zero-knowledge) vault for personal and family documents: ID cards, driver's licenses, passports, certificates and more. It reminds you before documents expire and lets family members share them with role-based access.
 
-> Status: early development. Sign-up, the vault and family sharing work. Documents, reminders, dashboard and PWA are in progress. See [docs/SPEC.md](docs/SPEC.md).
+> Status: early development. Sign-up, the vault, family sharing, documents, reminders, audit, dashboard and PWA work. Privacy (UU PDP) tooling and a final security review are in progress. See [docs/SPEC.md](docs/SPEC.md).
 
 ## Features
 
@@ -13,7 +13,7 @@ End-to-end encrypted (zero-knowledge) vault for personal and family documents: I
 - Family sharing with roles: owner, admin, editor, viewer.
 - Audit trail of important actions, kept for 365 days.
 - Login with email and password, two-factor (TOTP), passkeys, and optional Google login.
-- Indonesian and English UI. Installable web app (PWA) is planned.
+- Indonesian and English UI. Installable web app (PWA); the service worker never caches API responses or documents.
 
 ## Security model
 

@@ -7,7 +7,6 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authClient } from "@/lib/auth-client";
 import { fromBase64, toBase64 } from "@/lib/crypto/codec";
 import { fingerprint, grantVaultKey, newVaultKey } from "@/lib/crypto/keys";
 import { getVault } from "@/lib/crypto/session";
@@ -38,7 +37,7 @@ function useRun() {
 
 const Alert = ({ msg }: { msg: string }) => <p role="alert" aria-live="assertive" className="min-h-5 text-sm text-destructive">{msg}</p>;
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-3 rounded-2xl border p-4">
+  <section className="flex flex-col gap-3 rounded-xl border p-4">
     <h2 className="font-medium">{title}</h2>
     {children}
   </section>
@@ -50,7 +49,7 @@ function RoleSelect({ id, roles, defaultValue }: { id: string; roles: readonly R
   const t = useTranslations("Family");
   return (
     <select id={id} name={id} defaultValue={defaultValue ?? roles.at(-1)}
-      className="h-9 rounded-md border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      className="h-11 rounded-xl border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50">
       {roles.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
     </select>
   );
@@ -59,8 +58,8 @@ function RoleSelect({ id, roles, defaultValue }: { id: string; roles: readonly R
 function Check({ id, label, ...p }: { id: string; label: string } & React.ComponentProps<"input">) {
   return (
     <div className="flex items-start gap-2">
-      <input id={id} name={id} type="checkbox" className="mt-0.5 size-4" {...p} />
-      <Label htmlFor={id} className="leading-snug font-normal">{label}</Label>
+      <input id={id} name={id} type="checkbox" className="mt-3 size-5 shrink-0" {...p} />
+      <Label htmlFor={id} className="min-h-11 flex-1 py-2.5 leading-snug font-normal">{label}</Label>
     </div>
   );
 }
@@ -86,7 +85,7 @@ export function FamilyList({ items }: { items: { id: string; name: string; role:
         <ul className="flex flex-col gap-2">
           {items.map((x) => (
             <li key={x.id}>
-              <Link href={`/${locale}/family/${x.id}`} className="flex justify-between rounded-xl border p-3 hover:bg-accent">
+              <Link href={`/${locale}/family/${x.id}`} className="flex justify-between min-h-11 items-center rounded-xl border p-3 transition-colors duration-150 hover:bg-accent">
                 <span className="font-medium">{x.name}</span>
                 <span className="text-sm text-muted-foreground">{f.t(`roles.${x.role}`)}{x.status === "pending_key" ? ` · ${f.t("status.pending_key")}` : ""}</span>
               </Link>
@@ -134,7 +133,7 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">{family.name}</h1>
-        <Link className="text-sm underline" href={`/${locale}/family`}>{f.t("list.back")}</Link>
+        <Link className="tap text-sm underline" href={`/${locale}/family`}>{f.t("list.back")}</Link>
       </div>
       <nav className="flex gap-2">
         <Button asChild><Link href={`/${locale}/family/${family.id}/documents`}>{f.t("nav.documents")}</Link></Button>
@@ -303,64 +302,5 @@ export function AcceptInvite({ token, email }: { token: string; email: string })
       <Alert msg={f.error} />
       {unverified && <ResendVerification email={email} />}
     </div>
-  );
-}
-
-/**
- * Minimal TOTP enrolment so require_2fa is satisfiable before the /settings page exists (Phase 9/10 can move it).
- * ponytail: shows the secret as text (no QR dependency); add a QR renderer when settings get polished.
- */
-export function TwoFactorSetup() {
-  const t = useTranslations("Family");
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [setup, setSetup] = useState<{ secret: string; backupCodes: string[] } | null>(null);
-  const go = async (fn: () => Promise<boolean>) => {
-    setBusy(true); setError("");
-    try { if (!(await fn())) setError(t("errors.TWO_FACTOR")); } catch { setError(t("errors.GENERIC")); } finally { setBusy(false); }
-  };
-  const start = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const password = val(e, "tf-password");
-    void go(async () => {
-      const { data } = await authClient.twoFactor.enable({ password });
-      if (!data || !("totpURI" in data)) return false;
-      setSetup({ secret: new URL(data.totpURI).searchParams.get("secret") ?? "", backupCodes: data.backupCodes });
-      return true;
-    });
-  };
-  const verify = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const code = val(e, "tf-code").replace(/\s/g, "");
-    void go(async () => {
-      const { error } = await authClient.twoFactor.verifyTotp({ code });
-      if (error) return false;
-      router.refresh();
-      return true;
-    });
-  };
-  return (
-    <Section title={t("twoFactor.title")}>
-      <p className="text-sm text-muted-foreground">{t("twoFactor.intro")}</p>
-      {setup ? (
-        <form onSubmit={verify} className="flex flex-col gap-3">
-          <p className="text-sm">{t("twoFactor.secret")}</p>
-          <code className="font-mono text-sm break-all select-all">{setup.secret}</code>
-          <p className="text-sm">{t("twoFactor.backup")}</p>
-          <code className="font-mono text-xs break-all select-all">{setup.backupCodes.join(" ")}</code>
-          <Label htmlFor="tf-code">{t("twoFactor.code")}</Label>
-          <Input id="tf-code" name="tf-code" required inputMode="numeric" autoComplete="one-time-code" maxLength={7} />
-          <Button type="submit" className="self-start" disabled={busy}>{t("twoFactor.verify")}</Button>
-        </form>
-      ) : (
-        <form onSubmit={start} className="flex flex-col gap-3">
-          <Label htmlFor="tf-password">{t("twoFactor.password")}</Label>
-          <Input id="tf-password" name="tf-password" type="password" required autoComplete="current-password" />
-          <Button type="submit" className="self-start" disabled={busy}>{t("twoFactor.start")}</Button>
-        </form>
-      )}
-      <Alert msg={error} />
-    </Section>
   );
 }

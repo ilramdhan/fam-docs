@@ -21,8 +21,9 @@ export default async function Page({ params }: P) {
     <VaultGate>
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("people.title")} · {g.familyName}</h1>
-          <Link className="text-sm underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
+          <div><h1 className="text-2xl font-semibold tracking-tight">{t("people.title")} · {g.familyName}</h1>
+            <p className="text-sm text-muted-foreground">{t("people.intro")}</p></div>
+          <Link className="tap text-sm underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
         </div>
         <PeopleManager ctx={{ familyId: id, grant: g.grant }} rows={rows} role={g.role} />
       </div>

@@ -26,7 +26,7 @@ export default async function Page({ params, searchParams }: P) {
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-2xl font-semibold tracking-tight">{t(prev ? "new.renewTitle" : "new.title")}</h1>
-          <Link className="text-sm underline" href={`/${g.locale}/family/${id}/documents`}>{t("documents")}</Link>
+          <Link className="tap text-sm underline" href={`/${g.locale}/family/${id}/documents`}>{t("documents")}</Link>
         </div>
         <DocumentForm ctx={{ familyId: id, grant: g.grant }} people={people} renew={prev?.doc} />
       </div>

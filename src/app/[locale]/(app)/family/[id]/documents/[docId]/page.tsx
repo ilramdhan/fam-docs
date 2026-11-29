@@ -24,7 +24,7 @@ export default async function Page({ params }: P) {
   return (
     <VaultGate>
       <div className="flex flex-col gap-6">
-        <Link className="self-end text-sm underline" href={`/${g.locale}/family/${id}/documents`}>{t("documents")}</Link>
+        <Link className="tap self-end text-sm underline" href={`/${g.locale}/family/${id}/documents`}>{t("documents")}</Link>
         <DocumentDetail ctx={{ familyId: id, grant: g.grant }} doc={found.doc} people={people} role={g.role} userId={g.userId}
           links={{ renewedFrom: found.renewedFrom, renewedInto: found.renewedInto }} />
       </div>

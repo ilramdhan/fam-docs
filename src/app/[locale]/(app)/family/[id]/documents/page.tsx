@@ -21,10 +21,11 @@ export default async function Page({ params }: P) {
     <VaultGate>
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("documents")} · {g.familyName}</h1>
+          <div><h1 className="text-2xl font-semibold tracking-tight">{t("documents")} · {g.familyName}</h1>
+            <p className="text-sm text-muted-foreground">{t("documentsIntro")}</p></div>
           <span className="flex gap-3 text-sm">
-            <Link className="underline" href={`/${g.locale}/family/${id}/people`}>{t("people.title")}</Link>
-            <Link className="underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
+            <Link className="tap min-w-11 justify-center underline" href={`/${g.locale}/family/${id}/people`}>{t("people.title")}</Link>
+            <Link className="tap underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
           </span>
         </div>
         <DocumentList ctx={{ familyId: id, grant: g.grant }} docs={docs} people={people} quota={quota} role={g.role} />

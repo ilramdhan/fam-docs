@@ -23,8 +23,8 @@ async function lastCron() {
 export async function InstallStatus() {
   const [t, format, report, { last, m, r, flags }] = await Promise.all([getTranslations("Health"), getFormatter(), healthReport(), lastCron()]);
   const ok = (on: boolean) => on
-    ? <CircleCheck aria-hidden className="size-4 shrink-0 text-green-700 dark:text-green-500" />
-    : <CircleX aria-hidden className="size-4 shrink-0 text-destructive" />;
+    ? <CircleCheck strokeWidth={1.5} aria-hidden className="size-4 shrink-0 text-green-700 dark:text-green-500" />
+    : <CircleX strokeWidth={1.5} aria-hidden className="size-4 shrink-0 text-destructive" />;
 
   return (
     <section aria-labelledby="install-status" className="flex flex-col gap-3 rounded-xl border p-4">
@@ -44,7 +44,7 @@ export async function InstallStatus() {
           );
         })}
         <li className="flex gap-2">
-          <span className="mt-0.5">{flags.length ? <TriangleAlert aria-hidden className="size-4 shrink-0 text-destructive" /> : ok(true)}</span>
+          <span className="mt-0.5">{flags.length ? <TriangleAlert strokeWidth={1.5} aria-hidden className="size-4 shrink-0 text-destructive" /> : ok(true)}</span>
           <div>
             <span className="font-medium">{t("cron.title")}</span>
             {" · "}{last

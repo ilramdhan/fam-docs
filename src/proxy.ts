@@ -19,6 +19,8 @@ function csp(nonce: string) {
     "img-src 'self' blob: data:",
     "font-src 'self'",
     `connect-src 'self' ${storage} https://challenges.cloudflare.com`.replace("  ", " "),
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "frame-src https://challenges.cloudflare.com",
     "frame-ancestors 'none'",
     "object-src 'none'",

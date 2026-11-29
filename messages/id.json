@@ -2,7 +2,9 @@
   "Home": {
     "title": "Dokumen keluarga, aman dan terenkripsi.",
     "subtitle": "Simpan KTP, SIM, paspor, dan dokumen penting lainnya. Hanya kamu dan keluargamu yang bisa membukanya.",
-    "cta": "Segera hadir"
+    "cta": "Segera hadir",
+    "signUp": "Buat akun",
+    "signIn": "Masuk"
   },
   "Theme": {
     "toggle": "Ganti tema",
@@ -193,16 +195,6 @@
       "signUp": "Buat akun",
       "signIn": "Masuk"
     },
-    "twoFactor": {
-      "title": "Autentikasi dua faktor",
-      "intro": "Keluarga dapat mewajibkan aplikasi autentikator. Siapkan di sini.",
-      "password": "Password login",
-      "start": "Siapkan",
-      "secret": "Tambahkan kunci ini ke aplikasi autentikator:",
-      "backup": "Kode cadangan (simpan di tempat aman):",
-      "code": "Kode 6 digit",
-      "verify": "Verifikasi dan aktifkan"
-    },
     "errors": {
       "GENERIC": "Terjadi kesalahan. Coba lagi.",
       "INVALID": "Permintaan ditolak. Muat ulang lalu coba lagi.",
@@ -227,14 +219,15 @@
       "people": "Orang",
       "dashboard": "Dasbor",
       "audit": "Log audit"
-    }
+    },
+    "twoFactorLink": "Siapkan dua faktor di Pengaturan"
   },
   "Docs": {
     "busy": "Memproses…",
     "documents": "Dokumen",
     "people": {
       "title": "Orang",
-      "intro": "Anggota keluarga yang dokumennya disimpan di sini, termasuk anak tanpa akun.",
+      "intro": "Anggota keluarga pemilik dokumen.",
       "empty": "Belum ada orang.",
       "add": "Tambah orang",
       "save": "Simpan",
@@ -322,7 +315,8 @@
       "STORAGE": "Penyimpanan file sedang tidak tersedia. Coba lagi nanti.",
       "TOO_BIG": "Setiap file maksimal 10 MB (maks 10 file).",
       "DECRYPT": "File ini tidak bisa didekripsi."
-    }
+    },
+    "documentsIntro": "Dokumen terenkripsi keluarga ini, diurutkan dari yang perlu perhatian."
   },
   "Settings": {
     "title": "Pengaturan",
@@ -349,6 +343,24 @@
       "GENERIC": "Terjadi kesalahan. Coba lagi.",
       "INVALID": "Pengaturan tidak valid.",
       "REAUTH": "Sesi berakhir. Silakan masuk lagi."
+    },
+    "intro": "Akun, keamanan, dan pengingat Anda.",
+    "security": {
+      "title": "Keamanan",
+      "intro": "Autentikasi dua faktor dengan aplikasi authenticator. Sebagian keluarga mewajibkannya.",
+      "enabled": "Autentikasi dua faktor aktif.",
+      "password": "Kata sandi login",
+      "start": "Siapkan",
+      "scan": "Pindai kode QR ini dengan aplikasi authenticator:",
+      "qrLabel": "Kode QR untuk aplikasi authenticator",
+      "secret": "Tidak bisa memindai? Masukkan kunci ini secara manual:",
+      "copy": "Salin kunci",
+      "copied": "Tersalin",
+      "backup": "Kode cadangan (simpan di tempat aman):",
+      "code": "Kode 6 digit",
+      "verify": "Verifikasi dan aktifkan",
+      "wrong": "Kata sandi atau kode salah.",
+      "generic": "Terjadi kesalahan. Coba lagi."
     }
   },
   "Audit": {
@@ -367,7 +379,8 @@
     "details": "Detail",
     "deletedUser": "Pengguna terhapus",
     "system": "Sistem",
-    "older": "Entri lebih lama"
+    "older": "Entri lebih lama",
+    "intro": "Siapa melakukan apa dan kapan. Catatan tidak bisa diubah atau dihapus."
   },
   "Dashboard": {
     "title": "Dasbor",
@@ -427,5 +440,17 @@
         "deferred": "Sebagian pengingat ditunda karena batas email harian. Dikirim pada run berikutnya."
       }
     }
+  },
+  "Nav": {
+    "label": "Utama",
+    "dashboard": "Beranda",
+    "documents": "Dokumen",
+    "add": "Tambah",
+    "family": "Keluarga",
+    "settings": "Pengaturan",
+    "pick": "Pilih keluarga",
+    "none": "Anda belum tergabung dalam keluarga.",
+    "create": "Buat atau gabung keluarga",
+    "skip": "Lewati ke konten"
   }
 }

@@ -76,22 +76,22 @@ export function SignInForm({ captcha, google }: { captcha: Captcha; google: bool
       const { data, error } = await authClient.signIn.email({ email, password, fetchOptions: { headers: f.headers } });
       if (error) return f.fail(error);
       if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) return; // twoFactorClient navigates
-      go(`/${locale}`);
+      go(`/${locale}/dashboard`);
     });
   };
   const passkey = () => f.run(async () => {
     const res = await authClient.signIn.passkey();
     if (res?.error) return f.fail(res.error);
-    go(`/${locale}`);
+    go(`/${locale}/dashboard`);
   });
   return (
     <Shell
       title={f.t("signIn.title")}
       error={f.error}
       footer={<>
-        <Link className="underline" href={`/${locale}/forgot-password`}>{f.t("signIn.forgot")}</Link>
+        <Link className="tap underline" href={`/${locale}/forgot-password`}>{f.t("signIn.forgot")}</Link>
         {" · "}
-        <Link className="underline" href={`/${locale}/sign-up`}>{f.t("signIn.toSignUp")}</Link>
+        <Link className="tap underline" href={`/${locale}/sign-up`}>{f.t("signIn.toSignUp")}</Link>
       </>}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate={false}>
@@ -107,7 +107,7 @@ export function SignInForm({ captcha, google }: { captcha: Captcha; google: bool
             type="button"
             variant="outline"
             disabled={f.busy}
-            onClick={() => authClient.signIn.social({ provider: "google", callbackURL: `/${locale}`, errorCallbackURL: `/${locale}/sign-in` })}
+            onClick={() => authClient.signIn.social({ provider: "google", callbackURL: `/${locale}/dashboard`, errorCallbackURL: `/${locale}/sign-in` })}
           >
             {f.t("google")}
           </Button>
@@ -131,14 +131,14 @@ export function SignUpForm({ captcha, google, inviteToken }: { captcha: Captcha;
       const { error } = await authClient.signUp.email({ ...body, fetchOptions: { headers: f.headers } });
       if (error) return f.fail(error);
       // Signing up only passes the gate; joining the family is the explicit accept step on the invite page.
-      go(inviteToken ? `/${locale}/invite/${encodeURIComponent(inviteToken)}` : `/${locale}`);
+      go(inviteToken ? `/${locale}/invite/${encodeURIComponent(inviteToken)}` : `/${locale}/dashboard`);
     });
   };
   return (
     <Shell
       title={f.t("signUp.title")}
       error={f.error}
-      footer={<Link className="underline" href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link>}
+      footer={<Link className="tap underline" href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link>}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <Field id="name" label={f.t("fields.name")} autoComplete="name" maxLength={100} />
@@ -146,8 +146,8 @@ export function SignUpForm({ captcha, google, inviteToken }: { captcha: Captcha;
         <Field id="password" label={f.t("fields.password")} type="password" autoComplete="new-password" minLength={10} aria-describedby="pw-hint" />
         <p id="pw-hint" className="-mt-2 text-xs text-muted-foreground">{f.t("signUp.passwordHint")}</p>
         <div className="flex items-start gap-2">
-          <input id="consent" type="checkbox" required className="mt-0.5 size-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-          <Label htmlFor="consent" className="leading-snug font-normal">{f.t("signUp.consent", { version: PDP_CONSENT_VERSION })}</Label>
+          <input id="consent" type="checkbox" required className="mt-3 size-5 shrink-0" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <Label htmlFor="consent" className="min-h-11 flex-1 py-2.5 leading-snug font-normal">{f.t("signUp.consent", { version: PDP_CONSENT_VERSION })}</Label>
         </div>
         <Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} />
         <Button type="submit" disabled={f.busy || !f.token || !consent}>{f.t("signUp.submit")}</Button>
@@ -157,7 +157,7 @@ export function SignUpForm({ captcha, google, inviteToken }: { captcha: Captcha;
           type="button"
           variant="outline"
           disabled={f.busy || !consent}
-          onClick={() => authClient.signIn.social({ provider: "google", callbackURL: `/${locale}`, errorCallbackURL: `/${locale}/sign-up`, additionalData: extra })}
+          onClick={() => authClient.signIn.social({ provider: "google", callbackURL: `/${locale}/dashboard`, errorCallbackURL: `/${locale}/sign-up`, additionalData: extra })}
         >
           {f.t("google")}
         </Button>
@@ -180,7 +180,7 @@ export function ForgotPasswordForm({ captcha }: { captcha: Captcha }) {
     });
   };
   return (
-    <Shell title={f.t("forgot.title")} error={f.error} footer={<Link className="underline" href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link>}>
+    <Shell title={f.t("forgot.title")} error={f.error} footer={<Link className="tap underline" href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link>}>
       {sent ? (
         <p role="status">{f.t("forgot.sent")}</p>
       ) : (
@@ -229,7 +229,7 @@ export function TwoFactorForm() {
     void f.run(async () => {
       const { error } = await authClient.twoFactor.verifyTotp({ code, trustDevice });
       if (error) return f.fail(error);
-      go(`/${locale}`);
+      go(`/${locale}/dashboard`);
     });
   };
   return (
@@ -237,8 +237,8 @@ export function TwoFactorForm() {
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <Field id="code" label={f.t("twoFactor.code")} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} />
         <div className="flex items-center gap-2">
-          <input id="trust" name="trust" type="checkbox" className="size-4" />
-          <Label htmlFor="trust" className="font-normal">{f.t("twoFactor.trust")}</Label>
+          <input id="trust" name="trust" type="checkbox" className="size-5 shrink-0" />
+          <Label htmlFor="trust" className="min-h-11 flex-1 py-2.5 font-normal">{f.t("twoFactor.trust")}</Label>
         </div>
         <Button type="submit" disabled={f.busy}>{f.t("twoFactor.submit")}</Button>
       </form>

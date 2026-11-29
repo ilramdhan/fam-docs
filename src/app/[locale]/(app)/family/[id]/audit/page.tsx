@@ -56,36 +56,37 @@ export default async function Page({ params, searchParams }: P) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")} · {g.familyName}</h1>
-        <Link className="text-sm underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
+        <div><h1 className="text-2xl font-semibold tracking-tight">{t("title")} · {g.familyName}</h1>
+        <p className="text-sm text-muted-foreground">{t("intro")}</p></div>
+        <Link className="tap text-sm underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
       </div>
       <form method="get" className="grid gap-3 sm:grid-cols-5 items-end">
         <label className="flex flex-col gap-1 text-sm">{t("action")}
-          <select name="action" defaultValue={f.action ?? ""} className="h-9 rounded-md border bg-background px-2">
+          <select name="action" defaultValue={f.action ?? ""} className="h-11 rounded-xl border bg-background px-2">
             <option value="">{t("all")}</option>
             {[...new Set(actions.flatMap(({ a }) => (a.includes(".") ? [a.split(".")[0] + ".", a] : [a])))].sort()
               .map((a) => <option key={a} value={a}>{a.endsWith(".") ? `${a}*` : a}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">{t("actor")}
-          <select name="actor" defaultValue={f.actor ?? ""} className="h-9 rounded-md border bg-background px-2">
+          <select name="actor" defaultValue={f.actor ?? ""} className="h-11 rounded-xl border bg-background px-2">
             <option value="">{t("all")}</option>
             {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">{t("from")}
-          <input type="date" name="from" defaultValue={f.from ?? ""} className="h-9 rounded-md border bg-background px-2" />
+          <input type="date" name="from" defaultValue={f.from ?? ""} className="h-11 rounded-xl border bg-background px-2" />
         </label>
         <label className="flex flex-col gap-1 text-sm">{t("to")}
-          <input type="date" name="to" defaultValue={f.to ?? ""} className="h-9 rounded-md border bg-background px-2" />
+          <input type="date" name="to" defaultValue={f.to ?? ""} className="h-11 rounded-xl border bg-background px-2" />
         </label>
         <span className="flex gap-3 items-center">
-          <button type="submit" className="h-9 rounded-md bg-primary px-3 text-sm text-primary-foreground">{t("filter")}</button>
-          <Link className="text-sm underline" href={base}>{t("reset")}</Link>
+          <button type="submit" className="h-11 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">{t("filter")}</button>
+          <Link className="tap min-w-11 justify-center text-sm underline" href={base}>{t("reset")}</Link>
         </span>
       </form>
       {page.length === 0 ? <p className="text-sm text-muted-foreground">{t("empty")}</p> : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("title")}>
           <table className="w-full text-sm">
             <caption className="sr-only">{t("title")}</caption>
             <thead><tr className="border-b text-left">
@@ -109,7 +110,7 @@ export default async function Page({ params, searchParams }: P) {
           </table>
         </div>
       )}
-      {next && <Link className="text-sm underline self-start" href={next}>{t("older")}</Link>}
+      {next && <Link className="tap text-sm underline self-start" href={next}>{t("older")}</Link>}
     </div>
   );
 }

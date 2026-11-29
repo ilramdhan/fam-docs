@@ -46,7 +46,7 @@ export default async function Page({ params }: P) {
   const pct = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 0;
   const fmt = new Intl.DateTimeFormat(g.locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
   const tile = (label: string, n: number, warn = false) => (
-    <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">{label}</p>
+    <div className="rounded-xl border p-4"><p className="text-sm text-muted-foreground">{label}</p>
       <p className={`text-3xl font-semibold tabular-nums ${warn && n > 0 ? "text-destructive" : ""}`}>{n}</p></div>
   );
 
@@ -54,7 +54,7 @@ export default async function Page({ params }: P) {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")} · {g.familyName}</h1>
-        <Link className="text-sm underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
+        <Link className="tap text-sm underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {tile(t("total"), exp!.total)}{tile(t("soon"), exp!.soon, true)}{tile(t("expired"), exp!.expired, true)}
@@ -83,7 +83,7 @@ export default async function Page({ params }: P) {
       {recent && (
         <section aria-labelledby="act-h" className="flex flex-col gap-2">
           <div className="flex items-center justify-between"><h2 id="act-h" className="font-medium">{t("recent")}</h2>
-            <Link className="text-sm underline" href={`/${g.locale}/family/${id}/audit`}>{t("viewAll")}</Link></div>
+            <Link className="tap text-sm underline" href={`/${g.locale}/family/${id}/audit`}>{t("viewAll")}</Link></div>
           <ul className="text-sm flex flex-col gap-1">
             {recent.map((r) => <li key={r.id}><time dateTime={r.at.toISOString()}>{fmt.format(r.at)}</time> · <span className="font-mono">{r.action}</span></li>)}
           </ul>

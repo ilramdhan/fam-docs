@@ -113,8 +113,8 @@ function RecoveryKit({ recoveryKey, onSaved }: { recoveryKey: string; onSaved: (
         <Button type="button" variant="outline" onClick={print}>{t("kit.print")}</Button>
       </div>
       <div className="flex items-start gap-2 print:hidden">
-        <input id="kit-ack" type="checkbox" className="mt-0.5 size-4" disabled={!saved} checked={ack} onChange={(e) => setAck(e.target.checked)} />
-        <Label htmlFor="kit-ack" className="leading-snug font-normal">{t("kit.ack")}</Label>
+        <input id="kit-ack" type="checkbox" className="mt-3 size-5 shrink-0" disabled={!saved} checked={ack} onChange={(e) => setAck(e.target.checked)} />
+        <Label htmlFor="kit-ack" className="min-h-11 flex-1 py-2.5 leading-snug font-normal">{t("kit.ack")}</Label>
       </div>
       <Button type="button" className="print:hidden" disabled={!saved || !ack} onClick={onSaved}>{t("kit.continue")}</Button>
     </div>
@@ -145,7 +145,7 @@ export function SetupVaultForm() {
     if ("error" in r) return r.error;
     vault.unlock({ privateKey: setup.privateKey, publicKey: setup.publicKey });
     setSetup(null);
-    router.push(`/${locale}`); // client navigation keeps the in-memory session
+    router.push(`/${locale}/dashboard`); // client navigation keeps the in-memory session
   });
 
   return (
@@ -157,8 +157,8 @@ export function SetupVaultForm() {
           <p className="text-sm text-muted-foreground">{f.t("setup.intro")}</p>
           <NewPassphrase busy={f.busy} submit={f.t("setup.submit")} onValid={(p) => warned && create(p)} extra={
             <div className="flex items-start gap-2">
-              <input id="warned" type="checkbox" required className="mt-0.5 size-4" checked={warned} onChange={(e) => setWarned(e.target.checked)} />
-              <Label htmlFor="warned" className="leading-snug font-normal">{f.t("setup.warning")}</Label>
+              <input id="warned" type="checkbox" required className="mt-3 size-5 shrink-0" checked={warned} onChange={(e) => setWarned(e.target.checked)} />
+              <Label htmlFor="warned" className="min-h-11 flex-1 py-2.5 leading-snug font-normal">{f.t("setup.warning")}</Label>
             </div>
           } />
         </>
@@ -181,12 +181,12 @@ export function UnlockForm({ keys }: { keys: VaultKeysB64 }) {
         privateKey = await unlockWithPassphrase(passphrase, { publicKey, wrappedPrivateKey: fromBase64(keys.wrappedPrivateKey), kdf: kdfOf(keys) });
       } catch { return "WRONG_PASSPHRASE"; }
       vault.unlock({ privateKey, publicKey });
-      router.push(`/${locale}`);
+      router.push(`/${locale}/dashboard`);
     });
   };
   return (
     <Shell title={f.t("unlock.title")} error={f.error}
-      footer={<Link className="underline" href={`/${locale}/recover`}>{f.t("unlock.forgot")}</Link>}>
+      footer={<Link className="tap underline" href={`/${locale}/recover`}>{f.t("unlock.forgot")}</Link>}>
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <Field id="passphrase" label={f.t("fields.passphrase")} type="password" autoComplete="current-password" autoFocus />
         <Button type="submit" disabled={f.busy}>{f.busy ? f.t("busy") : f.t("unlock.submit")}</Button>
@@ -209,11 +209,11 @@ export function RecoverForm({ keys }: { keys: VaultKeysB64 }) {
     const res = await saveVaultRecovery({ wrappedPrivateKey: toBase64(r.wrappedPrivateKey), ...kdfB64(r.kdf) });
     if ("error" in res) return res.error;
     vault.unlock({ privateKey: r.privateKey, publicKey });
-    router.push(`/${locale}`);
+    router.push(`/${locale}/dashboard`);
   });
   return (
     <Shell title={f.t("recover.title")} error={f.error}
-      footer={<Link className="underline" href={`/${locale}/unlock`}>{f.t("recover.back")}</Link>}>
+      footer={<Link className="tap underline" href={`/${locale}/unlock`}>{f.t("recover.back")}</Link>}>
       <p className="text-sm text-muted-foreground">{f.t("recover.intro")}</p>
       <div className="flex flex-col gap-2">
         <Label htmlFor="recovery-key">{f.t("fields.recoveryKey")}</Label>
@@ -232,13 +232,13 @@ export function VaultStatus() {
   const locale = useLocale();
   const unlocked = useUnlocked();
   return unlocked ? (
-    <Button variant="ghost" size="sm" onClick={vault.lock} aria-label={t("status.lockNow")}>
-      <LockOpen aria-hidden /> <span className="sr-only sm:not-sr-only">{t("status.unlocked")}</span>
+    <Button variant="ghost" size="sm" className="min-w-11" onClick={vault.lock} aria-label={t("status.lockNow")}>
+      <LockOpen strokeWidth={1.5} aria-hidden /> <span className="sr-only sm:not-sr-only">{t("status.unlocked")}</span>
     </Button>
   ) : (
-    <Button variant="ghost" size="sm" asChild>
+    <Button variant="ghost" size="sm" className="min-w-11" asChild>
       <Link href={`/${locale}/unlock`} aria-label={t("status.lockedGoUnlock")}>
-        <Lock aria-hidden /> <span className="sr-only sm:not-sr-only">{t("status.locked")}</span>
+        <Lock strokeWidth={1.5} aria-hidden /> <span className="sr-only sm:not-sr-only">{t("status.locked")}</span>
       </Link>
     </Button>
   );

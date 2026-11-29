@@ -4,7 +4,7 @@
 
 Brankas dokumen pribadi dan keluarga dengan enkripsi end-to-end (zero-knowledge): KTP, SIM, paspor, akta, dan lainnya. Aplikasi mengingatkan sebelum dokumen kedaluwarsa dan memungkinkan anggota keluarga berbagi dokumen dengan hak akses berbasis peran.
 
-> Status: tahap pengembangan awal. Daftar/masuk, brankas, dan berbagi keluarga sudah berjalan. Dokumen, pengingat, dasbor, dan PWA sedang dikerjakan. Lihat [docs/SPEC.md](docs/SPEC.md).
+> Status: tahap pengembangan awal. Daftar/masuk, brankas, berbagi keluarga, dokumen, pengingat, audit, dasbor, dan PWA sudah berjalan. Fitur privasi (UU PDP) dan review keamanan akhir sedang dikerjakan. Lihat [docs/SPEC.md](docs/SPEC.md).
 
 ## Fitur
 
@@ -13,7 +13,7 @@ Brankas dokumen pribadi dan keluarga dengan enkripsi end-to-end (zero-knowledge)
 - Berbagi keluarga dengan peran: owner, admin, editor, viewer.
 - Jejak audit untuk aksi penting, disimpan 365 hari.
 - Masuk dengan email dan kata sandi, verifikasi dua langkah (TOTP), passkey, dan login Google opsional.
-- Antarmuka Bahasa Indonesia dan Inggris. Aplikasi web yang bisa dipasang (PWA) direncanakan.
+- Antarmuka Bahasa Indonesia dan Inggris. Aplikasi web yang bisa dipasang (PWA); service worker tidak pernah menyimpan respons API atau dokumen.
 
 ## Model keamanan
 
