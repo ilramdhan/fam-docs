@@ -11,9 +11,10 @@ import { fromBase64, toBase64 } from "@/lib/crypto/codec";
 import { fingerprint, grantVaultKey, newVaultKey } from "@/lib/crypto/keys";
 import { getVault } from "@/lib/crypto/session";
 import { ResendVerification } from "@/components/settings-forms";
-import { can, canAssignRole, ROLES, type Role } from "@/lib/rbac";
+import { can, canAssignRole, roleChangeError, ROLES, transferError, type Role } from "@/lib/rbac";
 import {
-  acceptInvitation, createFamily, createInvitation, grantFamilyKey, removeMember, revokeInvitation, updateFamily,
+  acceptInvitation, changeRole, createFamily, createInvitation, grantFamilyKey, removeMember, revokeInvitation, transferOwnership,
+  updateFamily,
 } from "@/server/actions/family";
 
 type Res = { ok: true } | { error: string };
@@ -129,6 +130,16 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
       return r;
     });
   };
+  const assignable = (m: Member) => ROLES.filter((r) => !roleChangeError(me.role, m.role, r, m.userId === me.userId));
+  const setRole = (e: FormEvent<HTMLFormElement>, userId: string) => {
+    e.preventDefault();
+    const role = val(e, `role-${userId}`);
+    void f.run(() => changeRole({ familyId: family.id, userId, role }));
+  };
+  const transfer = (m: Member) => {
+    if (!window.confirm(f.t("members.transferConfirm", { name: m.name }))) return;
+    void f.run(() => transferOwnership({ familyId: family.id, userId: m.userId }));
+  };
   const pending = members.filter((m) => m.status === "pending_key");
   return (
     <div className="flex flex-col gap-6">
@@ -156,7 +167,17 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
                 <span className="font-medium">{m.name}{m.userId === me.userId ? ` (${f.t("members.you")})` : ""}</span>
                 <span className="text-xs text-muted-foreground">{m.email} · {f.t(`roles.${m.role}`)} · {f.t(`status.${m.status}`)}</span>
               </span>
-              {removable(m) && <Button size="sm" variant="outline" disabled={f.busy} onClick={() => remove(m.userId)}>{f.t("members.remove")}</Button>}
+              <span className="flex flex-wrap items-center gap-2">
+                {assignable(m).length > 0 && (
+                  <form onSubmit={(e) => setRole(e, m.userId)} className="flex items-center gap-2">
+                    <Label htmlFor={`role-${m.userId}`} className="sr-only">{f.t("members.roleLabel", { name: m.name })}</Label>
+                    <RoleSelect id={`role-${m.userId}`} roles={assignable(m)} defaultValue={m.role} />
+                    <Button type="submit" size="sm" variant="outline" disabled={f.busy}>{f.t("members.changeRole")}</Button>
+                  </form>
+                )}
+                {!transferError(me.role, m, m.userId === me.userId) && <Button size="sm" variant="outline" disabled={f.busy} onClick={() => transfer(m)}>{f.t("members.transfer")}</Button>}
+                {removable(m) && <Button size="sm" variant="outline" disabled={f.busy} onClick={() => remove(m.userId)}>{f.t("members.remove")}</Button>}
+              </span>
             </li>
           ))}
         </ul>

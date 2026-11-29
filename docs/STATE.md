@@ -27,6 +27,9 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 | 10 | UU PDP: consent, privacy/terms ID/EN, export, hapus akun, retensi cron | opus+sonnet | security-review, supabase-postgres-best-practices, accessibility | ✅ done |
 | 11 | README ID/EN, SETUP guide non-coder, Deploy button, vercel.json | haiku | — | ✅ done |
 | 12 | Security review akhir + fix | opus | security-review, code-review-security, gha-security-review, supply-chain-risk-auditor | ✅ done |
+| 13 | Ubah role + transfer owner keluarga + suksesi instance owner (risiko k/gg) | opus | security-review | ✅ done |
+| 14 | Grant vault key bertanda tangan (risiko ii) | opus | security-review, sharp-edges | ⏳ next |
+| 15 | Deploy produksi nyata + smoke test live (risiko y) | sonnet | — | ⏳ butuh kredensial user |
 
 ## Log
 - 2026-11-29 — Fase 0 selesai: SPEC.md disetujui (E2E zero-knowledge, Neon+R2+Resend, login email/2FA/passkey/Google, ID+EN, MVP lengkap).
@@ -146,6 +149,11 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
   - (nn) GUC bypass trigger audit bisa di-set sesi mana pun → relevan hanya bila ada SQL injection; upgrade = role app non-owner tanpa DELETE/TRUNCATE.
   - Risiko (a) sebagian, (d), (bb), (hh) → tertangani.
 
+- **Fase 13 (2026-11-30, opus)** — `changeRole` / `transferOwnership` di `src/server/actions/family.ts` (fresh session, zod strict, lock semua membership FOR UPDATE, role aktor dari DB via `requireFamily`), aturan murni `roleChangeError`/`transferError` di `src/lib/rbac.ts` (+ matriks 4×4×4). changeRole: bukan diri sendiri, tidak ke/dari owner, ≤ role aktor, target harus di bawah aktor. Transfer: owner saja, target aktif (bukan pending_key) → owner, lama → admin. Instance owner: tanpa UI transfer — saat `deleteAccount` akun tertua tersisa mewarisi role (audit `instance.transfer`), `INSTANCE_OWNER` dihapus. UI role select + "Jadikan owner" (confirm), i18n id/en, SETUP 9.5.
+  - Diverifikasi orchestrator: lint/typecheck/test(88)/build hijau + review diff. Sub-agent uji nyata postgres:17 + next dev + Playwright: semua eskalasi via POST langsung ditolak (editor→admin diri, admin→owner, ubah role sendiri, demote admin sejajar, IDOR lintas keluarga → NOT_FOUND/FORBIDDEN, sesi >10 menit → REAUTH), 2 transfer paralel → satu ok, tetap 1 owner; UI en/id, axe 0 pelanggaran; suksesi instance owner. Hanya dinalar: lebar ponsel/dark mode kontrol baru, successor dihapus bersamaan.
+  - Risiko terbuka baru: (oo) instance owner pengganti = akun tertua, tidak dipilih (role hanya baca status; upgrade = transfer eksplisit); (pp) co-owner (2 owner) hanya bisa dihapus, tidak di-demote; (qq) baris member hingga 4 kontrol, belum dicek di lebar ponsel. Risiko (k) & (gg) → tertangani.
+  - Deps: hanya typescript 7 & @types/node outdated (typescript-eslint 8.74.0 masih `<6.1.0`), pengecualian tetap.
+
 ## Catatan / keputusan terbuka
 - Lisensi default AGPL-3.0 (ganti ke MIT jika user minta).
 
@@ -153,8 +161,8 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 
 ```
 Lanjutkan proyek FamDocs di /Users/ilhamramadhan/WebstormProjects/fam-docs.
-Baca docs/STATE.md (aturan eksekusi, catatan Fase 12, risiko terbuka (ii)–(nn), pengecualian versi) lalu docs/SPEC.md §4.
-MVP Fase 0–12 selesai. Sebelum mulai: `pnpm outdated` (cek typescript-eslint dukung TS 7).
-Pilihan berikut (tanya user): (1) Fase 13 — tanda tangan grant vault key (risiko ii, opus, security-review + sharp-edges) atau interim pin hash vault key; (2) deploy produksi nyata (Vercel + Neon + R2 + Resend) + smoke test live (risiko y, https cookies, passkey/Google); (3) ubah role / transfer owner (risiko k/gg).
+Baca docs/STATE.md (aturan eksekusi, catatan Fase 12–13, risiko terbuka (ii)–(qq), pengecualian versi) lalu docs/SPEC.md §4.
+Fase 0–13 selesai. Sebelum mulai: `pnpm outdated` (cek typescript-eslint dukung TS 7).
+Berikutnya: Fase 14 — grant vault key bertanda tangan (risiko ii; opus, security-review + sharp-edges), lalu Fase 15 deploy produksi (Vercel + Neon + R2 + Resend, butuh kredensial user; risiko y, https cookies, passkey/Google).
 Eksekusi via sub-agent sesuai aturan, uji nyata postgres:17 + Playwright, verifikasi orchestrator (pnpm lint && pnpm typecheck && pnpm test && SKIP_ENV_VALIDATION=1 pnpm build), update STATE.md, commit + push origin main.
 ```

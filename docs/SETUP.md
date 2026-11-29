@@ -195,7 +195,7 @@ The **first account that signs up becomes the owner** of the whole instance.
 2. Click the sign-up page and create your account. Do this **before** you share the link with anyone.
 3. Open the verification email and click the link within 1 hour. If it expired or never arrived, resend it from **Settings** (Resend from step 4 must work first).
 4. Afterward, sign-up is by invitation only. New people need an invitation from a family admin.
-5. The instance owner cannot delete their account while other users exist.
+5. If the instance owner deletes their account, the oldest remaining account becomes the instance owner.
 
 ## 10. Vault and recovery kit
 

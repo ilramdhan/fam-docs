@@ -169,7 +169,11 @@
       "remove": "Remove",
       "removeConfirm": "Remove this member? They lose access to this family's documents.",
       "leave": "Leave family",
-      "leaveConfirm": "Leave this family? You will need a new invitation to come back."
+      "leaveConfirm": "Leave this family? You will need a new invitation to come back.",
+      "roleLabel": "Role for {name}",
+      "changeRole": "Change role",
+      "transfer": "Make owner",
+      "transferConfirm": "Make {name} the owner of this family? You become an admin and cannot undo this yourself."
     },
     "grant": {
       "title": "Waiting for a key",
@@ -387,7 +391,7 @@
         "irreversible": "This cannot be undone.",
         "families": "Families where you are the only member are deleted with all their documents.",
         "lastOwner": "If you are the last owner of a family that has other members, hand over ownership or remove the members first.",
-        "instanceOwner": "The instance owner cannot delete their account while other users exist.",
+        "instanceOwner": "If you are the instance owner, the oldest remaining account becomes the instance owner.",
         "open": "Delete my account",
         "confirmLabel": "Type your email ({email}) to confirm",
         "submit": "Permanently delete account",
@@ -397,8 +401,7 @@
         "GENERIC": "Something went wrong. Please try again.",
         "INVALID": "The email does not match your account.",
         "REAUTH": "For your security, sign in again in another tab, then try again.",
-        "LAST_OWNER": "You are the last owner of {n, plural, one {# family} other {# families}} with other members. Hand over ownership or remove the members first.",
-        "INSTANCE_OWNER": "The instance owner cannot be deleted while other users exist."
+        "LAST_OWNER": "You are the last owner of {n, plural, one {# family} other {# families}} with other members. Hand over ownership or remove the members first."
       }
     }
   },

@@ -20,6 +20,23 @@ const rank = (r: Role) => ROLES.length - ROLES.indexOf(r);
 /** Invite / assign a role: needs member.invite and the target role must be ≤ the actor's own. */
 export const canAssignRole = (actor: Role, target: Role) => can(actor, "member.invite") && rank(target) <= rank(actor);
 
+/**
+ * changeRole: never yourself, never to/from owner (only transferOwnership moves that), new role ≤ actor's own, and the
+ * target must rank strictly below the actor (an admin can't touch another admin).
+ */
+export const roleChangeError = (actor: Role, target: Role, to: Role, self: boolean): "FORBIDDEN" | null =>
+  !self && target !== "owner" && to !== "owner" && canAssignRole(actor, to) && rank(target) < rank(actor) ? null : "FORBIDDEN";
+
+/** transferOwnership target: another active (vault key granted) member that isn't already an owner. Actor must be owner (family.settings). */
+export function transferError(
+  actor: Role, target: { role: Role; status: "pending_key" | "active" } | undefined, self: boolean,
+): "FORBIDDEN" | "NOT_FOUND" | "INVALID" | "PENDING_KEY" | null {
+  if (!can(actor, "family.settings")) return "FORBIDDEN";
+  if (!target) return "NOT_FOUND";
+  if (self || target.role === "owner") return "INVALID";
+  return target.status === "active" ? null : "PENDING_KEY";
+}
+
 /** Admins remove non-owners; owners remove anyone; `self`: anyone may leave. A family always keeps ≥ 1 owner. */
 export function removeError(actor: Role, target: Role, ownerCount: number, self = false): "FORBIDDEN" | "LAST_OWNER" | null {
   if (!self && !can(actor, "member.remove")) return "FORBIDDEN";

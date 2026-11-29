@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { accessError, can, canAssignRole, inviteError, PERMISSIONS, removeError, ROLES, type Perm } from "./rbac";
+import {
+  accessError, can, canAssignRole, inviteError, PERMISSIONS, removeError, roleChangeError, ROLES, transferError, type Perm,
+} from "./rbac";
 
 describe("PERMISSIONS matrix (SPEC §5)", () => {
   const M: Record<Perm, string> = {
@@ -21,6 +23,50 @@ describe("canAssignRole", () => {
     expect(canAssignRole("admin", "admin")).toBe(true);
     expect(canAssignRole("admin", "viewer")).toBe(true);
     expect(canAssignRole("editor", "viewer")).toBe(false);
+  });
+});
+
+describe("roleChangeError", () => {
+  // [actor, target, to, self, allowed]
+  const cases: [string, string, string, boolean, boolean][] = [
+    ["owner", "admin", "viewer", false, true],
+    ["owner", "viewer", "admin", false, true],
+    ["owner", "owner", "admin", false, false], // co-owner: only via transfer/leave
+    ["owner", "admin", "owner", false, false], // owner only via transferOwnership
+    ["owner", "owner", "viewer", true, false], // own role
+    ["admin", "editor", "admin", false, true], // ≤ own role
+    ["admin", "viewer", "editor", false, true],
+    ["admin", "editor", "owner", false, false], // above own role
+    ["admin", "admin", "viewer", false, false], // peer admin
+    ["admin", "owner", "viewer", false, false],
+    ["admin", "admin", "editor", true, false], // self-demote via changeRole
+    ["editor", "viewer", "editor", false, false],
+    ["editor", "editor", "admin", true, false], // self-escalation
+    ["viewer", "viewer", "admin", true, false],
+  ];
+  it.each(cases)("%s changes %s → %s (self=%s): %s", (a, t, to, self, ok) =>
+    expect(roleChangeError(a as never, t as never, to as never, self)).toBe(ok ? null : "FORBIDDEN"));
+  it("full matrix never allows reaching owner or a role above the actor", () => {
+    for (const a of ROLES) for (const t of ROLES) for (const to of ROLES) {
+      if (roleChangeError(a, t, to, false) === null) {
+        expect(to).not.toBe("owner");
+        expect(canAssignRole(a, to)).toBe(true);
+        expect(ROLES.indexOf(t)).toBeGreaterThan(ROLES.indexOf(a));
+      }
+    }
+  });
+});
+
+describe("transferError", () => {
+  const active = { role: "admin" as const, status: "active" as const };
+  it("owner → another active non-owner member only", () => {
+    expect(transferError("owner", active, false)).toBeNull();
+    expect(transferError("owner", { role: "viewer", status: "active" }, false)).toBeNull();
+    expect(transferError("admin", active, false)).toBe("FORBIDDEN");
+    expect(transferError("owner", undefined, false)).toBe("NOT_FOUND");
+    expect(transferError("owner", { role: "owner", status: "active" }, true)).toBe("INVALID");
+    expect(transferError("owner", { role: "owner", status: "active" }, false)).toBe("INVALID");
+    expect(transferError("owner", { ...active, status: "pending_key" }, false)).toBe("PENDING_KEY");
   });
 });
 

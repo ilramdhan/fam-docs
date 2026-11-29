@@ -195,7 +195,7 @@ Jika build gagal, lihat tabel pemecahan masalah di langkah 12.
 2. Buka halaman daftar (sign-up) lalu buat akun Anda. Lakukan ini **sebelum** Anda membagikan link kepada siapa pun.
 3. Buka email verifikasi dan klik link-nya dalam 1 jam. Jika kedaluwarsa atau tidak sampai, kirim ulang dari **Pengaturan** (Resend di langkah 4 harus sudah berfungsi).
 4. Setelah itu, pendaftaran hanya lewat undangan. Orang baru memerlukan undangan dari admin keluarga.
-5. Owner instance tidak dapat menghapus akunnya selama masih ada pengguna lain.
+5. Bila owner instance menghapus akunnya, akun tertua yang tersisa menjadi owner instance.
 
 ## 10. Brankas dan kit pemulihan
 

@@ -169,7 +169,11 @@
       "remove": "Hapus",
       "removeConfirm": "Hapus anggota ini? Aksesnya ke dokumen keluarga ini akan dicabut.",
       "leave": "Keluar dari keluarga",
-      "leaveConfirm": "Keluar dari keluarga ini? Kamu perlu undangan baru untuk kembali."
+      "leaveConfirm": "Keluar dari keluarga ini? Kamu perlu undangan baru untuk kembali.",
+      "roleLabel": "Peran untuk {name}",
+      "changeRole": "Ubah peran",
+      "transfer": "Jadikan pemilik",
+      "transferConfirm": "Jadikan {name} pemilik keluarga ini? Kamu menjadi admin dan tidak bisa membatalkannya sendiri."
     },
     "grant": {
       "title": "Menunggu kunci",
@@ -387,7 +391,7 @@
         "irreversible": "Tindakan ini tidak bisa dibatalkan.",
         "families": "Keluarga yang hanya beranggotakan Anda akan dihapus beserta seluruh dokumennya.",
         "lastOwner": "Jika Anda pemilik terakhir keluarga yang punya anggota lain, serahkan kepemilikan atau keluarkan anggota terlebih dahulu.",
-        "instanceOwner": "Pemilik instance tidak dapat menghapus akun selama masih ada pengguna lain.",
+        "instanceOwner": "Bila kamu pemilik instance, akun tertua yang tersisa menjadi pemilik instance.",
         "open": "Hapus akun saya",
         "confirmLabel": "Ketik email Anda ({email}) untuk konfirmasi",
         "submit": "Hapus akun secara permanen",
@@ -397,8 +401,7 @@
         "GENERIC": "Terjadi kesalahan. Silakan coba lagi.",
         "INVALID": "Email tidak cocok dengan akun Anda.",
         "REAUTH": "Demi keamanan, masuk lagi di tab lain lalu coba lagi.",
-        "LAST_OWNER": "Anda pemilik terakhir {n} keluarga yang punya anggota lain. Serahkan kepemilikan atau keluarkan anggota terlebih dahulu.",
-        "INSTANCE_OWNER": "Pemilik instance tidak dapat dihapus selama masih ada pengguna lain."
+        "LAST_OWNER": "Anda pemilik terakhir {n} keluarga yang punya anggota lain. Serahkan kepemilikan atau keluarkan anggota terlebih dahulu."
       }
     }
   },

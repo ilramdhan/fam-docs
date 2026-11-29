@@ -1,6 +1,6 @@
 "use server";
 
-import { asc, eq, inArray, ne } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { deletionPlan } from "@/lib/privacy";
 import { PDP_CONSENT_VERSION } from "@/lib/signup";
@@ -9,7 +9,7 @@ import { auditLogs, documentFiles, families, invitations, memberships, users } f
 import { getSession, isFresh } from "@/server/session";
 import { deleteObjects } from "@/server/storage";
 
-type Code = "INVALID" | "REAUTH" | "LAST_OWNER" | "INSTANCE_OWNER";
+type Code = "INVALID" | "REAUTH" | "LAST_OWNER";
 type Result<T = object> = ({ ok: true } & T) | { error: Code; families?: string[] };
 const fail = (error: Code) => ({ error }) as const;
 
@@ -36,7 +36,10 @@ export async function acceptConsent(input: unknown): Promise<Result> {
  * Deleting the user cascades memberships, grants, sessions, accounts, two_factors, passkeys, user_keys, prefs,
  * reminder_logs; persons.linked_user_id / created_by / invited_by / granted_by become NULL. Audit rows have no FK, so
  * they're written first and survive (actor id only, no PII).
- * ponytail: the instance owner can only delete when alone (no instance-owner transfer yet).
+ * Instance owner (risk gg): the role only unlocks the read-only install status (SPEC §11), so instead of a transfer UI
+ * the oldest remaining account inherits it in the same tx (users_single_owner_idx: promote after the delete).
+ * ponytail: if that successor is deleted concurrently the role stays vacant (signup stays closed; CRON_SECRET still
+ * reads /api/health). Upgrade: explicit "transfer instance owner" in settings.
  */
 export async function deleteAccount(input: unknown): Promise<Result> {
   const s = await getSession();
@@ -48,10 +51,6 @@ export async function deleteAccount(input: unknown): Promise<Result> {
   const r = await getDb().transaction(async (tx): Promise<Result> => {
     const [me] = await tx.select({ role: users.instanceRole, email: users.email }).from(users).where(eq(users.id, uid)).for("update");
     if (!me) return fail("REAUTH");
-    if (me.role === "owner") {
-      const [other] = await tx.select({ id: users.id }).from(users).where(ne(users.id, uid)).limit(1);
-      if (other) return fail("INSTANCE_OWNER");
-    }
     const mine = (await tx.select({ familyId: memberships.familyId }).from(memberships)
       .where(eq(memberships.userId, uid)).orderBy(asc(memberships.familyId))).map((m) => m.familyId);
     for (const familyId of mine) { // same per-family lock as removeMember, in a fixed order across families
@@ -77,6 +76,13 @@ export async function deleteAccount(input: unknown): Promise<Result> {
     if (plan.purge.length) await tx.delete(families).where(inArray(families.id, plan.purge));
     await tx.delete(invitations).where(eq(invitations.email, me.email)); // invites addressed to this email are their PII
     await tx.delete(users).where(eq(users.id, uid));
+    if (me.role === "owner") {
+      const [next] = await tx.select({ id: users.id }).from(users).orderBy(asc(users.createdAt), asc(users.id)).limit(1).for("update");
+      if (next) {
+        await tx.update(users).set({ instanceRole: "owner" }).where(eq(users.id, next.id));
+        await tx.insert(auditLogs).values({ actorUserId: uid, action: "instance.transfer", targetType: "user", targetId: next.id });
+      }
+    }
     return { ok: true };
   });
   await deleteObjects(keys).catch(() => {}); // after commit, best effort: a failure only leaves orphan ciphertext

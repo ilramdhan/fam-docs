@@ -5,7 +5,7 @@ import { accessError, can, type AccessError, type Perm, type Role } from "@/lib/
 import { getDb } from "@/server/db";
 import { families, familyKeyGrants, invitations, memberships, userKeys, users } from "@/server/db/schema";
 
-type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+export type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 type Db = ReturnType<typeof getDb> | Tx;
 type Member = { role: Role; status: "pending_key" | "active"; name: string; require2fa: boolean; twoFactorEnabled: boolean | null };
 

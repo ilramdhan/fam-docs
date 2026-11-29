@@ -8,12 +8,12 @@ import { z } from "zod";
 import { getEnv } from "@/env";
 import { routing } from "@/i18n/routing";
 import { fromBase64, type Bytes } from "@/lib/crypto/codec";
-import { canAssignRole, INVITE_TOKEN, INVITE_TTL_MS, inviteError, removeError, ROLES } from "@/lib/rbac";
+import { canAssignRole, INVITE_TOKEN, INVITE_TTL_MS, inviteError, removeError, roleChangeError, ROLES, transferError } from "@/lib/rbac";
 import { hashToken } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { auditLogs, families, familyKeyGrants, invitations, memberships, userKeys, users } from "@/server/db/schema";
 import { sendEmail } from "@/server/email";
-import { requireFamily } from "@/server/family";
+import { requireFamily, type Tx } from "@/server/family";
 import { getSession, isFresh } from "@/server/session";
 
 type Code =
@@ -237,6 +237,57 @@ export async function removeMember(input: unknown): Promise<Result> {
     await tx.delete(familyKeyGrants).where(and(eq(familyKeyGrants.familyId, d.familyId), eq(familyKeyGrants.userId, d.userId)));
     await tx.delete(memberships).where(and(eq(memberships.familyId, d.familyId), eq(memberships.userId, d.userId)));
     await tx.insert(auditLogs).values(audit(d.familyId, s.user.id, self ? "member.leave" : "member.remove", d.userId, { role: target.role }));
+    return { ok: true } as const;
+  });
+}
+
+/** All membership rows of the family, locked (same lock as removeMember: concurrent role/owner changes serialize). */
+const lockMembers = (tx: Tx, familyId: string) =>
+  tx.select({ userId: memberships.userId, role: memberships.role, status: memberships.status })
+    .from(memberships).where(eq(memberships.familyId, familyId)).for("update");
+
+const setRole = (tx: Tx, familyId: string, userId: string, r: (typeof ROLES)[number]) =>
+  tx.update(memberships).set({ role: r }).where(and(eq(memberships.familyId, familyId), eq(memberships.userId, userId)));
+
+/** Change another member's role (SPEC §5 "change role ≤ own role"). Fresh session. Never touches owner (see transferOwnership). */
+export async function changeRole(input: unknown): Promise<Result> {
+  const s = await session(true);
+  if (!s) return fail("REAUTH");
+  const p = z.strictObject({ familyId, userId: z.uuid(), role }).safeParse(input);
+  if (!p.success) return fail("INVALID");
+  const d = p.data;
+  return getDb().transaction(async (tx) => {
+    const rows = await lockMembers(tx, d.familyId);
+    const g = await requireFamily(s.user.id, d.familyId, "member.invite", tx); // 2FA + active + perm; role read from DB
+    if ("error" in g) return fail(g.error);
+    const target = rows.find((r) => r.userId === d.userId);
+    if (!target) return fail("NOT_FOUND");
+    const e = roleChangeError(g.m.role, target.role, d.role, d.userId === s.user.id);
+    if (e) return fail(e);
+    if (target.role === d.role) return { ok: true } as const;
+    await setRole(tx, d.familyId, d.userId, d.role);
+    await tx.insert(auditLogs).values(audit(d.familyId, s.user.id, "member.role", d.userId, { from: target.role, to: d.role }));
+    return { ok: true } as const;
+  });
+}
+
+/** Owner hands ownership to an active (key granted) member: target → owner, actor → admin. Owner count is unchanged. */
+export async function transferOwnership(input: unknown): Promise<Result> {
+  const s = await session(true);
+  if (!s) return fail("REAUTH");
+  const p = z.strictObject({ familyId, userId: z.uuid() }).safeParse(input);
+  if (!p.success) return fail("INVALID");
+  const d = p.data;
+  return getDb().transaction(async (tx) => {
+    const rows = await lockMembers(tx, d.familyId);
+    const g = await requireFamily(s.user.id, d.familyId, "family.settings", tx);
+    if ("error" in g) return fail(g.error);
+    const target = rows.find((r) => r.userId === d.userId);
+    const e = transferError(g.m.role, target, d.userId === s.user.id);
+    if (e) return fail(e);
+    await setRole(tx, d.familyId, d.userId, "owner");
+    await setRole(tx, d.familyId, s.user.id, "admin");
+    await tx.insert(auditLogs).values(audit(d.familyId, s.user.id, "family.transfer", d.userId, { from: target!.role }));
     return { ok: true } as const;
   });
 }
