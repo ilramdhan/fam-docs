@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { CalendarClock, FilePlus2, FileText, TriangleAlert } from "lucide-react";
+import { PageHeader, Panel } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
 import { can } from "@/lib/rbac";
+import { cn } from "@/lib/utils";
 import { getDb } from "@/server/db";
 import { auditLogs, documents, families } from "@/server/db/schema";
 import { familyPage } from "@/server/documents";
@@ -45,50 +49,80 @@ export default async function Page({ params }: P) {
   const used = Number(quota!.used), cap = Number(quota!.quota);
   const pct = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 0;
   const fmt = new Intl.DateTimeFormat(g.locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
-  const tile = (label: string, n: number, warn = false) => (
-    <div className="rounded-xl border p-4"><p className="text-sm text-muted-foreground">{label}</p>
-      <p className={`text-3xl font-semibold tabular-nums ${warn && n > 0 ? "text-destructive" : ""}`}>{n}</p></div>
-  );
+  const base = `/${g.locale}/family/${id}`;
+  const tiles = [
+    { label: t("total"), n: exp!.total, Icon: FileText, href: `${base}/documents`, warn: false },
+    { label: t("soon"), n: exp!.soon, Icon: CalendarClock, href: `${base}/documents`, warn: exp!.soon > 0 },
+    { label: t("expired"), n: exp!.expired, Icon: TriangleAlert, href: `${base}/documents`, warn: exp!.expired > 0 },
+  ];
+  const attention = exp!.soon + exp!.expired;
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")} · {g.familyName}</h1>
-        <Link className="tap text-sm underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {tile(t("total"), exp!.total)}{tile(t("soon"), exp!.soon, true)}{tile(t("expired"), exp!.expired, true)}
-      </div>
-      <section aria-labelledby="cat-h" className="flex flex-col gap-2">
-        <h2 id="cat-h" className="font-medium">{t("byCategory")}</h2>
-        {cats.length === 0 ? <p className="text-sm text-muted-foreground">{t("empty")}</p> : (
-          <ul className="flex flex-col gap-2">
-            {cats.map((c) => (
-              <li key={c.category} className="grid grid-cols-[minmax(0,10rem)_1fr_2rem] items-center gap-3 text-sm">
-                <span className="truncate">{td(`categories.${c.category}`)}</span>
-                <span className="h-2 rounded-r bg-muted"><span className="block h-2 rounded-r bg-primary" style={{ width: `${(c.n / max) * 100}%` }} /></span>
-                <span className="text-right tabular-nums">{c.n}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section aria-labelledby="st-h" className="flex flex-col gap-2">
-        <h2 id="st-h" className="font-medium">{t("storage")}</h2>
-        <div role="meter" aria-valuemin={0} aria-valuemax={cap} aria-valuenow={Math.min(used, cap)} aria-label={t("storage")} className="h-2 rounded bg-muted">
-          <div className="h-2 rounded bg-primary" style={{ width: `${pct}%` }} />
+      <PageHeader
+        title={g.familyName}
+        description={attention > 0 ? t("attention", { n: attention }) : exp!.total > 0 ? t("allGood") : t("emptyIntro")}
+        back={{ href: base, label: t("back") }}
+        actions={<>
+          {can(g.role, "doc.create") && <Button asChild><Link href={`${base}/documents/new`}><FilePlus2 data-icon="inline-start" aria-hidden />{t("add")}</Link></Button>}
+          <Button asChild variant="outline"><Link href={`${base}/documents`}>{t("open")}</Link></Button>
+        </>}
+      />
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {tiles.map(({ label, n, Icon, href, warn }) => (
+          <li key={label}>
+            <Link href={href} className={cn("flex h-full flex-col gap-3 rounded-xl border bg-card p-4 transition-colors duration-150 hover:bg-accent",
+              warn && "border-destructive/40")}>
+              <span className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+                {label}<Icon className={cn("size-4 shrink-0", warn && "text-destructive")} strokeWidth={1.5} aria-hidden />
+              </span>
+              <span className={cn("text-3xl font-semibold tracking-tight tabular-nums", warn && "text-destructive")}>{n}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel id="cat" title={t("byCategory")}>
+          {cats.length === 0 ? (
+            <div className="flex flex-col items-start gap-3">
+              <p className="text-sm text-muted-foreground">{t("empty")}</p>
+              {can(g.role, "doc.create") && <Button asChild variant="outline" size="sm"><Link href={`${base}/documents/new`}>{t("add")}</Link></Button>}
+            </div>
+          ) : (
+            <ul className="flex flex-col gap-2.5">
+              {cats.map((c) => (
+                <li key={c.category} className="grid grid-cols-[minmax(0,8rem)_1fr_2rem] items-center gap-3 text-sm sm:grid-cols-[minmax(0,10rem)_1fr_2rem]">
+                  <span className="truncate">{td(`categories.${c.category}`)}</span>
+                  <span className="h-2 rounded-full bg-muted"><span className="block h-2 rounded-full bg-primary" style={{ width: `${(c.n / max) * 100}%` }} /></span>
+                  <span className="text-right tabular-nums">{c.n}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+        <div className="flex flex-col gap-6">
+          <Panel id="st" title={t("storage")}>
+            <div role="meter" aria-valuemin={0} aria-valuemax={cap} aria-valuenow={Math.min(used, cap)} aria-label={t("storage")} aria-valuetext={`${size(used)} / ${size(cap)}`} className="h-2 rounded-full bg-muted">
+              <div className={cn("h-2 rounded-full", pct >= 90 ? "bg-destructive" : "bg-primary")} style={{ width: `${pct}%` }} />
+            </div>
+            <p className="text-sm text-muted-foreground tabular-nums">{size(used)} / {size(cap)} ({pct}%)</p>
+          </Panel>
+          {recent && (
+            <Panel id="act" title={t("recent")} action={<Link className="tap text-sm text-primary underline-offset-4 hover:underline" href={`${base}/audit`}>{t("viewAll")}</Link>}>
+              {recent.length === 0 ? <p className="text-sm text-muted-foreground">{t("noActivity")}</p> : (
+                <ul className="flex flex-col divide-y text-sm">
+                  {recent.map((r) => (
+                    <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2 first:pt-0 last:pb-0">
+                      <span className="font-mono text-xs break-all">{r.action}</span>
+                      <time className="text-xs text-muted-foreground tabular-nums" dateTime={r.at.toISOString()}>{fmt.format(r.at)}</time>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          )}
         </div>
-        <p className="text-sm tabular-nums">{size(used)} / {size(cap)} ({pct}%)</p>
-      </section>
-      {recent && (
-        <section aria-labelledby="act-h" className="flex flex-col gap-2">
-          <div className="flex items-center justify-between"><h2 id="act-h" className="font-medium">{t("recent")}</h2>
-            <Link className="tap text-sm underline" href={`/${g.locale}/family/${id}/audit`}>{t("viewAll")}</Link></div>
-          <ul className="text-sm flex flex-col gap-1">
-            {recent.map((r) => <li key={r.id}><time dateTime={r.at.toISOString()}>{fmt.format(r.at)}</time> · <span className="font-mono">{r.action}</span></li>)}
-          </ul>
-        </section>
-      )}
+      </div>
     </div>
   );
 }

@@ -53,7 +53,27 @@
     "motionPause": "Pause motion",
     "factAesNote": "bit keys encrypt every file and field in your browser, before upload",
     "factIterNote": "PBKDF2 iterations on every passphrase attempt",
-    "factCatNote": "document categories, from KTP to insurance"
+    "factCatNote": "document categories, from KTP to insurance",
+    "faq1Q": "What if I forget my vault passphrase?",
+    "faq1A": "Use the recovery kit you printed when you set up the vault. It is the only way back in. The operator cannot reset or recover your passphrase, because your documents are encrypted with keys only you hold.",
+    "faq2Q": "Who can see my documents?",
+    "faq2A": "Only members of your family vault, according to their role: owners and admins manage members, editors add documents, viewers can only open them. Files are encrypted in your browser, so the server and the operator only store ciphertext.",
+    "faq3Q": "How do I get access?",
+    "faq3A": "FamDocs on this instance is invite-only. A family owner or admin sends you an invitation by email; you create your account from that link.",
+    "faq4Q": "What reminders will I get?",
+    "faq4A": "Emails 90, 30, 7 and 1 day before a document expires, and on the day itself. You can change the days in Settings. The email names only the category and date, never names or document numbers.",
+    "faq5Q": "Where is my data stored?",
+    "faq5A": "The database runs on Neon in Singapore, encrypted files on Cloudflare R2, and the app on Vercel. Every provider and region is listed in the Privacy Policy.",
+    "faq6Q": "Can I export or delete my data?",
+    "faq6A": "Yes. Settings > Privacy downloads a JSON export of your account, and deletes your account and its data. Documents themselves you download and decrypt from the app.",
+    "faq7Q": "Does it cost anything?",
+    "faq7A": "No. This instance is free to use, with 1 GB of storage per family.",
+    "faq8Q": "Is FamDocs open source?",
+    "faq8A": "Yes, under the AGPL-3.0 licence. You can read the code or run your own instance.",
+    "faqTitle": "FamDocs questions, answered",
+    "ctaTitle": "Put your family's papers in one safe place",
+    "ctaBody": "Sign in to open your vault, or use the invitation your family sent you.",
+    "faqAria": "Frequently asked questions"
   },
   "Theme": {
     "toggle": "Toggle theme",
@@ -77,7 +97,9 @@
       "submit": "Sign in",
       "passkey": "Sign in with a passkey",
       "forgot": "Forgot password?",
-      "toSignUp": "Create an account"
+      "toSignUp": "Create an account",
+      "description": "Welcome back. Sign in to open your family vault.",
+      "noAccount": "New to FamDocs?"
     },
     "signUp": {
       "privacyLink": "Read the Privacy Policy",
@@ -88,12 +110,17 @@
       "done": "If this email can sign up, your account is ready. Sign in to continue, and check your inbox to verify your email.",
       "doneSignIn": "Sign in",
       "passwordHint": "At least 10 characters.",
-      "consent": "I agree to the Privacy Policy (version {version}) and consent to FamDocs processing my personal data as described there."
+      "consent": "I agree to the Privacy Policy (version {version}) and consent to FamDocs processing my personal data as described there.",
+      "description": "Start a private, encrypted vault for your family's documents.",
+      "haveAccount": "Already have an account?",
+      "doneTitle": "Check your inbox",
+      "googleNeedsConsent": "Accept the privacy policy above to continue with Google."
     },
     "forgot": {
       "title": "Reset password",
       "submit": "Send reset link",
-      "sent": "If that email is registered, a reset link is on its way."
+      "sent": "If that email is registered, a reset link is on its way.",
+      "description": "Enter your account email and we'll send you a link to choose a new password."
     },
     "reset": {
       "title": "Choose a new password",
@@ -103,13 +130,15 @@
       "title": "Two-factor verification",
       "code": "6-digit code from your authenticator app",
       "trust": "Trust this device for 30 days",
-      "submit": "Verify"
+      "submit": "Verify",
+      "description": "Open your authenticator app and enter the current code."
     },
     "errors": {
       "GENERIC": "Something went wrong. Please try again.",
       "RATE_LIMITED": "Too many attempts. Wait a minute and try again.",
       "INVALID_EMAIL_OR_PASSWORD": "Wrong email or password.",
       "SIGNUP_CLOSED": "Sign-up is by invitation only.",
+      "GOOGLE_NO_ACCOUNT": "This Google account has no FamDocs account yet. Sign up first and accept the privacy policy.",
       "PDP_CONSENT_REQUIRED": "Please accept the privacy policy to continue.",
       "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "An account with this email already exists.",
       "PASSWORD_TOO_SHORT": "Password is too short.",
@@ -119,6 +148,17 @@
       "MISSING_RESPONSE": "Please complete the bot check.",
       "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
       "EMAIL_NOT_VERIFIED": "Please verify your email first."
+    },
+    "or": "or",
+    "shell": {
+      "tagline": "Your family's important papers, encrypted before they leave your device.",
+      "home": "FamDocs home",
+      "privacy": "Privacy",
+      "terms": "Terms"
+    },
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password"
     }
   },
   "Vault": {
@@ -153,7 +193,8 @@
     "unlock": {
       "title": "Unlock vault",
       "submit": "Unlock",
-      "forgot": "Forgot passphrase? Use your recovery key"
+      "forgot": "Forgot passphrase? Use your recovery key",
+      "description": "Enter your vault passphrase. It never leaves this browser."
     },
     "recover": {
       "title": "Recover vault",
@@ -497,7 +538,13 @@
     "empty": "No documents yet.",
     "storage": "Storage used",
     "recent": "Recent activity",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "attention": "{n, plural, one {# document needs} other {# documents need}} attention: expiring soon or expired.",
+    "allGood": "Nothing is expiring in the next 30 days.",
+    "emptyIntro": "Add your first document to start tracking expiry dates.",
+    "add": "Add document",
+    "open": "All documents",
+    "noActivity": "No activity yet."
   },
   "Health": {
     "title": "Installation status",
@@ -556,7 +603,10 @@
     "pick": "Choose a family",
     "none": "You are not in a family yet.",
     "create": "Create or join a family",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "pickIntro": "You belong to more than one family. Pick one to open.",
+    "manage": "Manage families",
+    "noneIntro": "Create a family to start storing documents, or open the invitation link someone sent you."
   },
   "Legal": {
     "privacy": "Privacy Policy",

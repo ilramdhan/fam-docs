@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PeopleManager } from "@/components/doc-forms";
+import { PageHeader } from "@/components/page-header";
 import { VaultGate } from "@/components/vault-forms";
 import { familyPage, personsOf } from "@/server/documents";
 
@@ -20,11 +20,7 @@ export default async function Page({ params }: P) {
   return (
     <VaultGate>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between gap-2">
-          <div><h1 className="text-2xl font-semibold tracking-tight">{t("people.title")} · {g.familyName}</h1>
-            <p className="text-sm text-muted-foreground">{t("people.intro")}</p></div>
-          <Link className="tap text-sm underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
-        </div>
+        <PageHeader title={t("people.title")} description={t("people.intro")} back={{ href: `/${g.locale}/family/${id}`, label: g.familyName }} />
         <PeopleManager ctx={{ familyId: id, grant: g.grant }} rows={rows} role={g.role} />
       </div>
     </VaultGate>

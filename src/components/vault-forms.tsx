@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
-import { Lock, LockOpen } from "lucide-react";
+import { Download, Lock, LockOpen, Printer } from "lucide-react";
+import { AuthCard, CheckField, FormError, SubmitButton, TextField } from "@/components/auth-ui";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/field";
 import { fromBase64, toBase64 } from "@/lib/crypto/codec";
 import { KDF_ALG } from "@/lib/crypto/kdf";
 import * as vault from "@/lib/crypto/session";
@@ -54,25 +54,7 @@ function useRun() {
   return { t, busy, error, run };
 }
 
-function Shell({ title, error, children, footer }: { title: string; error: string; children: ReactNode; footer?: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight print:hidden">{title}</h1>
-      {children}
-      <p role="alert" aria-live="assertive" className="min-h-5 text-sm text-destructive print:hidden">{error}</p>
-      {footer && <div className="text-sm text-muted-foreground print:hidden">{footer}</div>}
-    </div>
-  );
-}
-
-function Field({ id, label, ...props }: { id: string; label: string } & React.ComponentProps<typeof Input>) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} name={id} required {...props} />
-    </div>
-  );
-}
+const linkCls = "tap px-1 font-medium text-foreground underline-offset-4 hover:underline";
 
 /** Rough hint only (no zxcvbn dep). ponytail: swap for a real estimator if users pick weak phrases. */
 function strength(p: string): "weak" | "fair" | "strong" {
@@ -89,17 +71,14 @@ function NewPassphrase({ busy, submit, onValid, extra }: { busy: boolean; submit
   const s = strength(p);
   const mismatch = c.length > 0 && c !== p;
   return (
-    <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (p.length >= MIN && p === c) onValid(p); }}>
-      <Field id="passphrase" label={t("fields.passphrase")} type="password" autoComplete="new-password" minLength={MIN}
-        value={p} onChange={(e) => setP(e.target.value)} aria-describedby="pp-hint" />
-      <p id="pp-hint" aria-live="polite" className="-mt-2 text-xs text-muted-foreground">
-        {t("strength.hint", { min: MIN })} {p && <strong>{t(`strength.${s}`)}</strong>}
-      </p>
-      <Field id="confirm" label={t("fields.confirm")} type="password" autoComplete="new-password"
-        value={c} onChange={(e) => setC(e.target.value)} aria-invalid={mismatch} aria-describedby="pp-match" />
-      <p id="pp-match" aria-live="polite" className="-mt-2 min-h-4 text-xs text-destructive">{mismatch ? t("errors.MISMATCH") : ""}</p>
+    <form className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); if (p.length >= MIN && p === c) onValid(p); }}>
+      <TextField id="passphrase" label={t("fields.passphrase")} password autoComplete="new-password" minLength={MIN}
+        value={p} onChange={(e) => setP(e.target.value)}
+        hint={<span aria-live="polite">{t("strength.hint", { min: MIN })} {p && <strong className="text-foreground">{t(`strength.${s}`)}</strong>}</span>} />
+      <TextField id="confirm" label={t("fields.confirm")} password autoComplete="new-password"
+        value={c} onChange={(e) => setC(e.target.value)} error={mismatch ? t("errors.MISMATCH") : undefined} />
       {extra}
-      <Button type="submit" disabled={busy || p.length < MIN || p !== c}>{busy ? t("busy") : submit}</Button>
+      <SubmitButton busy={busy} disabled={busy || p.length < MIN || p !== c}>{busy ? t("busy") : submit}</SubmitButton>
     </form>
   );
 }
@@ -119,22 +98,21 @@ function RecoveryKit({ recoveryKey, onSaved }: { recoveryKey: string; onSaved: (
   const print = () => { window.print(); setSaved(true); };
   return (
     <div className="flex flex-col gap-4">
-      <section aria-labelledby="kit-title" className="rounded-xl border p-4">
+      <section aria-labelledby="kit-title" className="rounded-xl border bg-muted/50 p-4">
         <h2 id="kit-title" className="font-medium">{t("kit.fileTitle")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t("kit.keyLabel")}</p>
         <code className="mt-2 block font-mono text-sm leading-relaxed break-all select-all">{recoveryKey}</code>
         <p className="mt-3 text-xs text-muted-foreground">{t("kit.instructions")}</p>
       </section>
       <p className="text-sm font-medium text-destructive print:hidden">{t("kit.warning")}</p>
-      <div className="flex gap-2 print:hidden">
-        <Button type="button" variant="outline" onClick={download}>{t("kit.download")}</Button>
-        <Button type="button" variant="outline" onClick={print}>{t("kit.print")}</Button>
+      <div className="grid grid-cols-2 gap-2 print:hidden">
+        <Button type="button" variant="outline" onClick={download}><Download data-icon="inline-start" aria-hidden />{t("kit.download")}</Button>
+        <Button type="button" variant="outline" onClick={print}><Printer data-icon="inline-start" aria-hidden />{t("kit.print")}</Button>
       </div>
-      <div className="flex items-start gap-2 print:hidden">
-        <input id="kit-ack" type="checkbox" className="mt-3 size-5 shrink-0" disabled={!saved} checked={ack} onChange={(e) => setAck(e.target.checked)} />
-        <Label htmlFor="kit-ack" className="min-h-11 flex-1 py-2.5 leading-snug font-normal">{t("kit.ack")}</Label>
+      <div className="print:hidden">
+        <CheckField id="kit-ack" disabled={!saved} checked={ack} onChange={(e) => setAck(e.target.checked)} label={t("kit.ack")} />
       </div>
-      <Button type="button" className="print:hidden" disabled={!saved || !ack} onClick={onSaved}>{t("kit.continue")}</Button>
+      <Button type="button" className="w-full print:hidden" disabled={!saved || !ack} onClick={onSaved}>{t("kit.continue")}</Button>
     </div>
   );
 }
@@ -169,21 +147,16 @@ export function SetupVaultForm({ userId }: { userId: string }) {
   });
 
   return (
-    <Shell title={f.t("setup.title")} error={f.error}>
+    <AuthCard title={setup ? f.t("kit.fileTitle") : f.t("setup.title")} description={setup ? undefined : f.t("setup.intro")}>
       {setup ? (
         <RecoveryKit recoveryKey={setup.recoveryKey} onSaved={finish} />
       ) : (
-        <>
-          <p className="text-sm text-muted-foreground">{f.t("setup.intro")}</p>
-          <NewPassphrase busy={f.busy} submit={f.t("setup.submit")} onValid={(p) => warned && create(p)} extra={
-            <div className="flex items-start gap-2">
-              <input id="warned" type="checkbox" required className="mt-3 size-5 shrink-0" checked={warned} onChange={(e) => setWarned(e.target.checked)} />
-              <Label htmlFor="warned" className="min-h-11 flex-1 py-2.5 leading-snug font-normal">{f.t("setup.warning")}</Label>
-            </div>
-          } />
-        </>
+        <NewPassphrase busy={f.busy} submit={f.t("setup.submit")} onValid={(p) => warned && create(p)} extra={
+          <CheckField id="warned" required checked={warned} onChange={(e) => setWarned(e.target.checked)} label={f.t("setup.warning")} />
+        } />
       )}
-    </Shell>
+      <FormError msg={f.error} />
+    </AuthCard>
   );
 }
 
@@ -207,13 +180,15 @@ export function UnlockForm({ keys, userId }: { keys: VaultKeysB64; userId: strin
     });
   };
   return (
-    <Shell title={f.t("unlock.title")} error={f.error}
-      footer={<Link className="tap underline" href={`/${locale}/recover`}>{f.t("unlock.forgot")}</Link>}>
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <Field id="passphrase" label={f.t("fields.passphrase")} type="password" autoComplete="current-password" autoFocus />
-        <Button type="submit" disabled={f.busy}>{f.busy ? f.t("busy") : f.t("unlock.submit")}</Button>
+    <AuthCard title={f.t("unlock.title")} description={f.t("unlock.description")}
+      footer={<Link className={linkCls} href={`/${locale}/recover`}>{f.t("unlock.forgot")}</Link>}>
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <TextField id="passphrase" label={f.t("fields.passphrase")} password autoComplete="current-password" autoFocus
+          error={f.error === f.t("errors.WRONG_PASSPHRASE") ? f.error : undefined} />
+        <FormError msg={f.error === f.t("errors.WRONG_PASSPHRASE") ? "" : f.error} />
+        <SubmitButton busy={f.busy} disabled={f.busy}>{f.busy ? f.t("busy") : f.t("unlock.submit")}</SubmitButton>
       </form>
-    </Shell>
+    </AuthCard>
   );
 }
 
@@ -236,17 +211,18 @@ export function RecoverForm({ keys, userId }: { keys: VaultKeysB64; userId: stri
     router.push(`/${locale}/dashboard`);
   });
   return (
-    <Shell title={f.t("recover.title")} error={f.error}
-      footer={<Link className="tap underline" href={`/${locale}/unlock`}>{f.t("recover.back")}</Link>}>
-      <p className="text-sm text-muted-foreground">{f.t("recover.intro")}</p>
+    <AuthCard title={f.t("recover.title")} description={f.t("recover.intro")}
+      footer={<Link className={linkCls} href={`/${locale}/unlock`}>{f.t("recover.back")}</Link>}>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="recovery-key">{f.t("fields.recoveryKey")}</Label>
+        <FieldLabel htmlFor="recovery-key">{f.t("fields.recoveryKey")}</FieldLabel>
         <textarea id="recovery-key" rows={3} required spellCheck={false} autoCapitalize="characters" autoComplete="off"
-          className="rounded-md border bg-transparent px-3 py-2 font-mono text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          aria-invalid={f.error === f.t("errors.WRONG_RECOVERY_KEY") || undefined}
+          className="w-full rounded-xl border border-input bg-transparent px-3 py-2 font-mono text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm dark:bg-input/30"
           value={rk} onChange={(e) => setRk(e.target.value)} />
       </div>
       <NewPassphrase busy={f.busy} submit={f.t("recover.submit")} onValid={recover} />
-    </Shell>
+      <FormError msg={f.error} />
+    </AuthCard>
   );
 }
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DeleteAccount, ExportData, NotificationForm, ResendVerification, TwoFactorSetup } from "@/components/settings-forms";
+import { PageHeader } from "@/components/page-header";
 import { routing } from "@/i18n/routing";
 import { DEFAULT_REMINDER_DAYS } from "@/lib/reminders";
 import { getDb } from "@/server/db";
@@ -32,37 +33,34 @@ export default async function Page({ params }: P) {
   };
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("intro")}</p>
-      </header>
-      <section className="flex flex-col gap-3 rounded-xl border p-4">
-        <h2 className="font-medium">{t("verify.title")}</h2>
+      <PageHeader title={t("title")} description={t("intro")} />
+      <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5">
+        <h2 className="font-semibold tracking-tight">{t("verify.title")}</h2>
         <p className="text-sm text-muted-foreground">
           {s.user.emailVerified ? t("verify.ok", { email: s.user.email }) : t("verify.pending", { email: s.user.email })}
         </p>
         {!s.user.emailVerified && <ResendVerification email={s.user.email} />}
       </section>
-      <section className="flex flex-col gap-3 rounded-xl border p-4">
-        <h2 className="font-medium">{t("security.title")}</h2>
+      <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5">
+        <h2 className="font-semibold tracking-tight">{t("security.title")}</h2>
         <p className="text-sm text-muted-foreground">{s.user.twoFactorEnabled ? t("security.enabled") : t("security.intro")}</p>
         {!s.user.twoFactorEnabled && <TwoFactorSetup />}
       </section>
-      <section className="flex flex-col gap-3 rounded-xl border p-4">
-        <h2 className="font-medium">{t("notifications.title")}</h2>
+      <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5">
+        <h2 className="font-semibold tracking-tight">{t("notifications.title")}</h2>
         <p className="text-sm text-muted-foreground">{t("notifications.intro")}</p>
         <NotificationForm initial={initial} />
       </section>
-      <section aria-labelledby="privacy-h" className="flex flex-col gap-4 rounded-xl border p-4">
-        <h2 id="privacy-h" className="font-medium">{t("privacy.title")}</h2>
+      <section aria-labelledby="privacy-h" className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5">
+        <h2 id="privacy-h" className="font-semibold tracking-tight">{t("privacy.title")}</h2>
         <p className="text-sm text-muted-foreground">
           {s.user.pdpConsentVersion
             ? t("privacy.consent", { version: s.user.pdpConsentVersion, date: s.user.pdpConsentAt ? new Date(s.user.pdpConsentAt).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" }) : "-" })
             : t("privacy.noConsent")}
         </p>
         <p className="flex flex-wrap gap-x-4 text-sm">
-          <Link href={`/${locale}/privacy`} className="tap inline-flex items-center underline">{t("privacy.policy")}</Link>
-          <Link href={`/${locale}/terms`} className="tap inline-flex items-center underline">{t("privacy.terms")}</Link>
+          <Link href={`/${locale}/privacy`} className="tap inline-flex items-center text-primary underline-offset-4 hover:underline">{t("privacy.policy")}</Link>
+          <Link href={`/${locale}/terms`} className="tap inline-flex items-center text-primary underline-offset-4 hover:underline">{t("privacy.terms")}</Link>
         </p>
         <ExportData />
         <DeleteAccount email={s.user.email} />

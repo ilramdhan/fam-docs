@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { Panel } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -56,11 +57,11 @@ function useRun() {
 
 const Alert = ({ msg }: { msg: string }) => <p role="alert" aria-live="assertive" className="min-h-5 text-sm text-destructive">{msg}</p>;
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-3 rounded-xl border p-4"><h2 className="font-medium">{title}</h2>{children}</section>
+  <Panel title={title}>{children}</Panel>
 );
 const val = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const opt = (s: string) => s || undefined;
-const selectCls = "h-11 rounded-xl border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
+const selectCls = "h-11 min-w-0 rounded-xl border border-input bg-transparent dark:bg-input/30 px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
 const personName = (p: { p: Profile | null }, t: (k: string) => string) => p.p?.name ?? t("list.locked");
 
 function Field({ id, label, ...p }: { id: string; label: string } & React.ComponentProps<typeof Input>) {
@@ -108,9 +109,8 @@ export function PeopleManager({ ctx, rows, role }: { ctx: Ctx; rows: PersonRow[]
   if (gate) return gate;
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-muted-foreground">{f.t("people.intro")}</p>
-      {people.length === 0 ? <p className="text-sm text-muted-foreground">{f.t("people.empty")}</p> : (
-        <ul className="flex flex-col divide-y rounded-xl border px-4">
+      {people.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{f.t("people.empty")}</p> : (
+        <ul className="flex flex-col divide-y rounded-xl border bg-card px-4">
           {people.map((p) => (
             <li key={p.id} className="flex flex-col gap-2 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -179,11 +179,11 @@ export function DocumentList({ ctx, docs, people: rows, quota, role }: {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{t("list.storage", { used: bytes(quota.used, locale), quota: bytes(quota.quota, locale) })}</p>
-        {can(role, "doc.create") && <Button asChild size="sm"><Link href={`${base}/new`}>{t("list.new")}</Link></Button>}
+        <p className="text-sm text-muted-foreground tabular-nums">{t("list.storage", { used: bytes(quota.used, locale), quota: bytes(quota.quota, locale) })}</p>
+        {can(role, "doc.create") && <Button asChild className="max-sm:w-full"><Link href={`${base}/new`}>{t("list.new")}</Link></Button>}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Input aria-label={t("list.search")} placeholder={t("list.search")} value={q} onChange={(e) => setQ(e.target.value)} className="max-w-xs" />
+      <div role="search" className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <Input type="search" aria-label={t("list.search")} placeholder={t("list.search")} value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label={t("fields.person")} className={selectCls} value={person} onChange={(e) => setPerson(e.target.value)}>
           <option value="">{t("list.allPeople")}</option>
           {people.map((p) => <option key={p.id} value={p.id}>{personName(p, t)}</option>)}
@@ -193,12 +193,17 @@ export function DocumentList({ ctx, docs, people: rows, quota, role }: {
           {CATEGORIES.map((c) => <option key={c} value={c}>{t(`categories.${c}`)}</option>)}
         </select>
       </div>
-      {list && shown.length === 0 && <p className="text-sm text-muted-foreground">{t("list.empty")}</p>}
+      {list && shown.length === 0 && (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-8 text-center">
+          <p className="text-sm text-muted-foreground">{t("list.empty")}</p>
+          {can(role, "doc.create") && list.length === 0 && <Button asChild variant="outline"><Link href={`${base}/new`}>{t("list.new")}</Link></Button>}
+        </div>
+      )}
       <ul className="flex flex-col gap-2">
         {shown.map((d) => (
           <li key={d.id}>
-            <Link href={`${base}/${d.id}`} className="flex flex-col gap-1 rounded-xl border p-3 hover:bg-accent">
-              <span className="font-medium">{d.meta?.title ?? t("list.locked")}</span>
+            <Link href={`${base}/${d.id}`} className="flex flex-col gap-1 rounded-xl border bg-card p-4 transition-colors duration-150 hover:bg-accent">
+              <span className="font-medium break-words">{d.meta?.title ?? t("list.locked")}</span>
               <span className="text-xs text-muted-foreground">
                 {t(`categories.${d.category}`)} · {names.get(d.personId) ?? "…"} · <Expiry d={d.expiresAt} />
                 {d.files.some((x) => !x.ready) && <> · <span className="text-destructive">{t("list.incomplete")}</span></>}
@@ -383,8 +388,10 @@ export function DocumentDetail({ ctx, doc, people: rows, links, role, userId }: 
   if (bad) return <Alert msg={f.t("errors.DECRYPT")} />;
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{meta?.title ?? "…"}</h1>
+      <div className="flex flex-col gap-1">
+      <h1 className="text-2xl font-semibold tracking-tight text-balance break-words sm:text-3xl">{meta?.title ?? "…"}</h1>
       <p className="text-sm text-muted-foreground">{f.t(`categories.${doc.category}`)} · <Expiry d={doc.expiresAt} /></p>
+      </div>
       <Section title={f.t("fields.files")}>
         <ul className="flex flex-col gap-2">
           {doc.files.map((x, i) => (

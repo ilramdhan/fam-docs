@@ -9,8 +9,10 @@ import gsap from "gsap";
  * Without JS / under reduced motion it is a plain wrapped list (CSS in globals.css, keyed on data-live).
  * The duplicate group is aria-hidden + inert, so it is never read or focusable.
  */
-export function Marquee({ items, reverse = false, seconds = 50, label, pauseLabel }: {
+export function Marquee({ items, reverse = false, seconds = 50, label, pauseLabel, repeat = 1 }: {
   items: ReactNode[]; reverse?: boolean; seconds?: number; label: string; pauseLabel: string;
+  /** Times the list is repeated inside one group, so a short list still fills the row (extra copies are hidden from AT). */
+  repeat?: number;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -23,10 +25,10 @@ export function Marquee({ items, reverse = false, seconds = 50, label, pauseLabe
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const el = root.current!, t = track.current!;
       el.dataset.live = "1";
-      const a = t.animate(
-        { transform: reverse ? ["translateX(-50%)", "translateX(0)"] : ["translateX(0)", "translateX(-50%)"] },
-        { duration: seconds * 1000, iterations: Infinity, easing: "linear" },
-      );
+      // Track = two identical groups; sliding exactly one group (-50%) loops seamlessly. Both ends of the path
+      // show a whole group from the left edge, so the row starts full as long as one group is wider than the box.
+      const a = t.animate({ transform: ["translateX(0)", "translateX(-50%)"] },
+        { duration: seconds * 1000, iterations: Infinity, easing: "linear", direction: reverse ? "reverse" : "normal" });
       setAnim(a);
       let timer: number;
       const onScroll = () => { // a little faster while the page scrolls
@@ -49,11 +51,16 @@ export function Marquee({ items, reverse = false, seconds = 50, label, pauseLabe
     <div ref={root} className="marquee" onPointerEnter={hold(true)} onPointerLeave={hold(false)} onFocus={hold(true)} onBlur={hold(false)}>
       <div className="marquee-mask">
         <div ref={track} className="marquee-track">
-          <ul aria-label={label} className="marquee-group">{items.map((n, i) => <li key={i}>{n}</li>)}</ul>
-          <ul aria-hidden inert data-dup className="marquee-group">{items.map((n, i) => <li key={i}>{n}</li>)}</ul>
+          <ul aria-label={label} className="marquee-group">
+            {items.map((n, i) => <li key={i}>{n}</li>)}
+            {Array.from({ length: repeat - 1 }, (_, r) => items.map((n, i) => <li key={`${r}-${i}`} aria-hidden inert data-extra>{n}</li>))}
+          </ul>
+          <ul aria-hidden inert data-dup className="marquee-group">
+            {Array.from({ length: repeat }, (_, r) => items.map((n, i) => <li key={`${r}-${i}`}>{n}</li>))}
+          </ul>
         </div>
       </div>
-      <div className="wrap"><button type="button" aria-pressed={paused} onClick={toggle}
+      <div><button type="button" aria-pressed={paused} onClick={toggle}
         className="marquee-btn tap press mt-4 gap-2 rounded-full bg-secondary px-4 text-sm font-medium text-secondary-foreground">
         {paused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}
         {pauseLabel}

@@ -3,7 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { VaultGate } from "@/components/vault-forms";
+import { ChevronRight, Users } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { myFamilies } from "@/server/family";
 import { requireSession } from "@/server/session";
 import { vaultPage } from "@/server/vault";
@@ -26,20 +29,28 @@ export default async function Page({ params }: P) {
   return (
     <VaultGate>
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{items.length ? t("pick") : t("dashboard")}</h1>
+      <PageHeader title={items.length ? t("pick") : t("dashboard")} description={items.length ? t("pickIntro") : undefined}
+        actions={items.length ? <Button asChild variant="outline"><Link href={`/${v.locale}/family`}>{t("manage")}</Link></Button> : undefined} />
       {items.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 rounded-xl border p-6">
-          <p className="text-muted-foreground">{t("none")}</p>
-          <Button asChild><Link href={`/${v.locale}/family`}>{t("create")}</Link></Button>
-        </div>
+        <Empty className="border border-dashed">
+          <EmptyHeader>
+            <EmptyMedia variant="icon"><Users aria-hidden /></EmptyMedia>
+            <EmptyTitle>{t("none")}</EmptyTitle>
+            <EmptyDescription>{t("noneIntro")}</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent><Button asChild><Link href={`/${v.locale}/family`}>{t("create")}</Link></Button></EmptyContent>
+        </Empty>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {items.map((x) => (
             <li key={x.id}>
               <Link href={`/${v.locale}/family/${x.id}/dashboard`}
-                className="flex min-h-14 items-center justify-between gap-3 rounded-xl border p-4 transition-colors duration-150 hover:bg-accent">
-                <span className="font-medium">{x.name}</span>
-                <span className="text-sm text-muted-foreground">{tf(`roles.${x.role}`)}</span>
+                className="flex min-h-16 items-center justify-between gap-3 rounded-xl border bg-card p-4 transition-colors duration-150 hover:bg-accent">
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="truncate font-medium">{x.name}</span>
+                  <span className="text-sm text-muted-foreground">{tf(`roles.${x.role}`)}</span>
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </Link>
             </li>
           ))}

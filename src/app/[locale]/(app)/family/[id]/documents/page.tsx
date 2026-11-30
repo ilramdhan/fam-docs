@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DocumentList } from "@/components/doc-forms";
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
 import { VaultGate } from "@/components/vault-forms";
 import { documentsOf, familyPage, personsOf } from "@/server/documents";
 
@@ -20,14 +22,8 @@ export default async function Page({ params }: P) {
   return (
     <VaultGate>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between gap-2">
-          <div><h1 className="text-2xl font-semibold tracking-tight">{t("documents")} · {g.familyName}</h1>
-            <p className="text-sm text-muted-foreground">{t("documentsIntro")}</p></div>
-          <span className="flex gap-3 text-sm">
-            <Link className="tap min-w-11 justify-center underline" href={`/${g.locale}/family/${id}/people`}>{t("people.title")}</Link>
-            <Link className="tap underline" href={`/${g.locale}/family/${id}`}>{t("back")}</Link>
-          </span>
-        </div>
+        <PageHeader title={t("documents")} description={t("documentsIntro")} back={{ href: `/${g.locale}/family/${id}`, label: g.familyName }}
+          actions={<Button asChild variant="outline"><Link href={`/${g.locale}/family/${id}/people`}>{t("people.title")}</Link></Button>} />
         <DocumentList ctx={{ familyId: id, grant: g.grant }} docs={docs} people={people} quota={quota} role={g.role} />
       </div>
     </VaultGate>

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { z } from "zod";
 import { DocumentForm } from "@/components/doc-forms";
+import { PageHeader } from "@/components/page-header";
 import { VaultGate } from "@/components/vault-forms";
 import { documentOf, familyPage, personsOf } from "@/server/documents";
 
@@ -24,10 +24,8 @@ export default async function Page({ params, searchParams }: P) {
   return (
     <VaultGate>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{t(prev ? "new.renewTitle" : "new.title")}</h1>
-          <Link className="tap text-sm underline" href={`/${g.locale}/family/${id}/documents`}>{t("documents")}</Link>
-        </div>
+        <PageHeader title={t(prev ? "new.renewTitle" : "new.title")} description={prev ? t("new.renewIntro") : undefined}
+          back={{ href: `/${g.locale}/family/${id}/documents`, label: t("documents") }} />
         <DocumentForm ctx={{ familyId: id, grant: g.grant }} people={people} renew={prev?.doc} />
       </div>
     </VaultGate>
