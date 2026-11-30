@@ -131,7 +131,9 @@
       "INVALID": "Data vault ditolak. Muat ulang halaman lalu coba lagi.",
       "EXISTS": "Akun ini sudah memiliki vault. Gunakan buka vault atau pemulihan.",
       "NO_KEYS": "Vault untuk akun ini tidak ditemukan.",
-      "REAUTH": "Demi keamanan, masuk ulang di tab lain, lalu tekan tombol di sini lagi. Kunci pemulihan Anda masih ditampilkan."
+      "REAUTH": "Demi keamanan, masuk ulang di tab lain, lalu tekan tombol di sini lagi. Kunci pemulihan Anda masih ditampilkan.",
+      "SIGNING_RACE": "Kunci keamanan kamu baru saja diperbarui di tab lain. Muat ulang halaman ini lalu buka vault lagi.",
+      "SIGNING_MISSING": "Kunci tanda tangan vault kamu hilang dari server, padahal perangkat ini pernah melihatnya. Ini bisa berarti server dimanipulasi; buka vault dihentikan. Hubungi pemilik instance."
     }
   },
   "Family": {
@@ -173,7 +175,8 @@
       "roleLabel": "Peran untuk {name}",
       "changeRole": "Ubah peran",
       "transfer": "Jadikan pemilik",
-      "transferConfirm": "Jadikan {name} pemilik keluarga ini? Kamu menjadi admin dan tidak bisa membatalkannya sendiri."
+      "transferConfirm": "Jadikan {name} pemilik keluarga ini? Kamu menjadi admin dan tidak bisa membatalkannya sendiri.",
+      "myFingerprint": "Fingerprint kamu (bacakan saat seseorang memverifikasi kamu):"
     },
     "grant": {
       "title": "Menunggu kunci",
@@ -181,7 +184,8 @@
       "confirm": "{name} membacakan fingerprint ini persis dari perangkatnya sendiri.",
       "submit": "Beri akses vault",
       "noVault": "belum menyiapkan vault.",
-      "noOwnGrant": "akses kamu sendiri ke vault ini tidak ditemukan."
+      "noOwnGrant": "akses kamu sendiri ke vault ini tidak ditemukan.",
+      "noSigningKey": "harus membuka vault-nya sekali lagi (pembaruan keamanan) sebelum bisa diberi akses."
     },
     "pending": {
       "intro": "Kamu sudah bergabung. Pemilik atau admin harus memberi akses ke vault keluarga. Bacakan fingerprint ini agar mereka bisa memastikan itu benar kamu:"
@@ -231,7 +235,19 @@
       "dashboard": "Dasbor",
       "audit": "Log audit"
     },
-    "twoFactorLink": "Siapkan dua faktor di Pengaturan"
+    "twoFactorLink": "Siapkan dua faktor di Pengaturan",
+    "grantCheck": {
+      "title": "Konfirmasi siapa yang memberi akses",
+      "intro": "{name} memberimu kunci vault keluarga ini. Minta {name} membacakan fingerprint di bagian Anggota pada layarnya (langsung atau lewat telepon). Lanjutkan hanya jika sama persis dengan ini:",
+      "confirm": "{name} membacakan fingerprint ini persis dari perangkatnya sendiri.",
+      "legacyIntro": "Akses kamu ke keluarga ini diberikan sebelum grant ditandatangani, jadi tidak bisa diperiksa otomatis. Lanjutkan hanya jika kamu ditambahkan oleh orang yang kamu kenal dan tidak ada yang janggal di keluarga ini. Jika ragu, minta owner menghapus lalu mengundangmu ulang.",
+      "legacyConfirm": "Saya yakin akses ini diberikan oleh keluarga saya, bukan orang lain.",
+      "submit": "Konfirmasi dan buka vault",
+      "problemTitle": "Kunci keluarga ini ditolak",
+      "BAD": "Kunci yang ditawarkan untuk keluarga ini gagal pemeriksaan keamanan (tanda tangan salah, atau berbeda dari kunci yang pernah dipakai perangkat ini). Kunci TIDAK dipakai dan tidak ada yang didekripsi. Ini bisa berarti server dimanipulasi. Jangan tambah dokumen; beri tahu owner keluarga.",
+      "UNSIGNED": "Akses kamu ke keluarga ini tidak bertanda tangan dan tidak diterima lagi. Minta owner menghapus lalu mengundangmu ulang.",
+      "UNTRUSTED": "Konfirmasi dulu akses kamu sendiri ke keluarga ini, lalu coba lagi."
+    }
   },
   "Docs": {
     "busy": "Memproses…",

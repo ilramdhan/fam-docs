@@ -170,8 +170,11 @@ export const userKeys = pgTable("user_keys", {
   kdfSalt: bytea("kdf_salt").notNull(),
   kdfIterations: integer("kdf_iterations").notNull(),
   keyVersion: integer("key_version").notNull().default(1),
+  // Phase 14: ECDSA P-256 grant-signing key. NULL until the user's first unlock after upgrading (created client-side).
+  signingPublicKey: bytea("signing_public_key"),
+  wrappedSigningKey: bytea("wrapped_signing_key"),
   createdAt: createdAt(),
-});
+}, (t) => [check("user_keys_signing_pair", sql`(${t.signingPublicKey} IS NULL) = (${t.wrappedSigningKey} IS NULL)`)]);
 
 // ---- families ----
 export const families = pgTable("families", {
@@ -206,6 +209,8 @@ export const familyKeyGrants = pgTable(
     keyVersion: integer("key_version").notNull().default(1),
     wrappedVaultKey: bytea("wrapped_vault_key").notNull(),
     grantedBy: uuid("granted_by").references(() => users.id, { onDelete: "set null" }),
+    // Phase 14: ECDSA signature by granted_by, replaced by the recipient's own once they confirmed it. NULL = legacy.
+    signature: bytea("signature"),
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.familyId, t.userId, t.keyVersion] })],

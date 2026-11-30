@@ -5,8 +5,8 @@ import { z } from "zod";
 import { toBase64 } from "@/lib/crypto/codec";
 import type { Perm } from "@/lib/rbac";
 import { getDb } from "@/server/db";
-import { documentFiles, documents, families, familyKeyGrants, persons } from "@/server/db/schema";
-import { requireFamily } from "@/server/family";
+import { documentFiles, documents, families, persons } from "@/server/db/schema";
+import { myGrant, requireFamily } from "@/server/family";
 import { requireSession } from "@/server/session";
 import { vaultPage } from "@/server/vault";
 
@@ -24,13 +24,11 @@ export async function familyPage(rawLocale: string, familyId: string, perm: Perm
     if (g.error === "NEED_2FA" || g.error === "PENDING_KEY") redirect(`/${v.locale}/family/${familyId}`);
     notFound();
   }
-  const [grant] = await getDb().select({ wrapped: familyKeyGrants.wrappedVaultKey, keyVersion: familyKeyGrants.keyVersion })
-    .from(familyKeyGrants).where(and(eq(familyKeyGrants.familyId, familyId), eq(familyKeyGrants.userId, s.user.id)))
-    .orderBy(desc(familyKeyGrants.keyVersion)).limit(1);
+  const grant = await myGrant(s.user.id, familyId);
   if (!grant) notFound(); // active member without a grant can't decrypt anything
   return {
     locale: v.locale, userId: s.user.id, role: g.m.role, familyName: g.m.name,
-    grant: { wrapped: toBase64(grant.wrapped), keyVersion: grant.keyVersion },
+    grant,
   };
 }
 

@@ -12,6 +12,8 @@ import { requireSession } from "@/server/session";
 export type VaultKeysB64 = {
   publicKey: string; wrappedPrivateKey: string; recoveryWrappedPrivateKey: string;
   kdfAlg: string; kdfSalt: string; kdfIterations: number;
+  /** null until created on first unlock after Phase 14 (migration). */
+  signingPublicKey: string | null; wrappedSigningKey: string | null;
 };
 
 export async function getVaultKeys(userId: string): Promise<VaultKeysB64 | null> {
@@ -21,6 +23,8 @@ export async function getVaultKeys(userId: string): Promise<VaultKeysB64 | null>
     publicKey: toBase64(k.publicKey), wrappedPrivateKey: toBase64(k.wrappedPrivateKey),
     recoveryWrappedPrivateKey: toBase64(k.recoveryWrappedPrivateKey),
     kdfAlg: k.kdfAlg, kdfSalt: toBase64(k.kdfSalt), kdfIterations: k.kdfIterations,
+    signingPublicKey: k.signingPublicKey && toBase64(k.signingPublicKey),
+    wrappedSigningKey: k.wrappedSigningKey && toBase64(k.wrappedSigningKey),
   };
 }
 
@@ -34,5 +38,5 @@ export async function vaultPage(rawLocale: string, opts: { fresh?: boolean } = {
   const locale = rawLocale;
   const s = await requireSession(locale, opts);
   const keys = await getVaultKeys(s.user.id);
-  return { locale, keys, toSetup: () => redirect(`/${locale}/setup-vault`), toUnlock: () => redirect(`/${locale}/unlock`) };
+  return { locale, userId: s.user.id, keys, toSetup: () => redirect(`/${locale}/setup-vault`), toUnlock: () => redirect(`/${locale}/unlock`) };
 }

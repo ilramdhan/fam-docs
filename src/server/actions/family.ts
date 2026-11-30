@@ -35,6 +35,13 @@ const wrappedKey = z.string().length(512).transform((s, ctx): Bytes => {
   ctx.addIssue({ code: "custom", message: "bad wrapped key" });
   return z.NEVER;
 });
+// ECDSA P-256 signature, IEEE P1363 (r‖s) = 64 bytes. The server can't meaningfully verify it (it could fake the
+// signer's public key anyway); it only stores it. Recipients verify (lib/crypto/keys.ts openGrant).
+const signature = z.string().length(88).transform((s, ctx): Bytes => {
+  try { const b = fromBase64(s); if (b.length === 64) return b; } catch { /* fallthrough */ }
+  ctx.addIssue({ code: "custom", message: "bad signature" });
+  return z.NEVER;
+});
 const familyId = z.uuid();
 const name = z.string().trim().min(1).max(100);
 const role = z.enum(ROLES);
@@ -51,7 +58,7 @@ const audit = (familyId: string, actorUserId: string, action: string, targetId?:
 export async function createFamily(input: unknown): Promise<Result<{ id: string }>> {
   const s = await session();
   if (!s) return fail("REAUTH");
-  const p = z.strictObject({ id: familyId, name, require2fa: z.boolean(), wrappedVaultKey: wrappedKey }).safeParse(input);
+  const p = z.strictObject({ id: familyId, name, require2fa: z.boolean(), wrappedVaultKey: wrappedKey, signature }).safeParse(input);
   if (!p.success) return fail("INVALID");
   const d = p.data;
   return getDb().transaction(async (tx) => {
@@ -63,7 +70,7 @@ export async function createFamily(input: unknown): Promise<Result<{ id: string 
       .onConflictDoNothing().returning({ id: families.id });
     if (rows.length === 0) return fail("INVALID");
     await tx.insert(memberships).values({ familyId: d.id, userId: s.user.id, role: "owner", status: "active" });
-    await tx.insert(familyKeyGrants).values({ familyId: d.id, userId: s.user.id, keyVersion: 1, wrappedVaultKey: d.wrappedVaultKey, grantedBy: s.user.id });
+    await tx.insert(familyKeyGrants).values({ familyId: d.id, userId: s.user.id, keyVersion: 1, wrappedVaultKey: d.wrappedVaultKey, grantedBy: s.user.id, signature: d.signature });
     await tx.insert(auditLogs).values(audit(d.id, s.user.id, "family.create"));
     return { ok: true, id: d.id } as const;
   });
@@ -183,7 +190,8 @@ export async function grantFamilyKey(input: unknown): Promise<Result> {
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({
-    familyId, userId: z.uuid(), keyVersion: z.number().int().min(1), publicKey: z.string().max(1024), wrappedVaultKey: wrappedKey,
+    familyId, userId: z.uuid(), keyVersion: z.number().int().min(1), publicKey: z.string().max(1024),
+    signingPublicKey: z.string().max(256), wrappedVaultKey: wrappedKey, signature,
   }).safeParse(input);
   if (!p.success) return fail("INVALID");
   const d = p.data;
@@ -191,16 +199,43 @@ export async function grantFamilyKey(input: unknown): Promise<Result> {
     const g = await requireFamily(s.user.id, d.familyId, "member.grant", tx);
     if ("error" in g) return fail(g.error);
     const [cur] = await tx.select({ v: max(familyKeyGrants.keyVersion) }).from(familyKeyGrants).where(eq(familyKeyGrants.familyId, d.familyId));
-    const [target] = await tx.select({ status: memberships.status, publicKey: userKeys.publicKey }).from(memberships)
+    const [target] = await tx.select({ status: memberships.status, publicKey: userKeys.publicKey, signingPublicKey: userKeys.signingPublicKey }).from(memberships)
       .innerJoin(userKeys, eq(userKeys.userId, memberships.userId))
       .where(and(eq(memberships.familyId, d.familyId), eq(memberships.userId, d.userId))).for("update", { of: memberships });
     if (!target) return fail("NOT_FOUND");
-    if (target.status !== "pending_key" || cur?.v !== d.keyVersion || Buffer.from(target.publicKey).toString("base64") !== d.publicKey) {
+    // Both keys must be what the granter's fingerprint covered (v2 fingerprint = encryption + signing key).
+    const b64 = (b: Uint8Array | null) => (b ? Buffer.from(b).toString("base64") : null);
+    if (target.status !== "pending_key" || cur?.v !== d.keyVersion || b64(target.publicKey) !== d.publicKey
+      || b64(target.signingPublicKey) !== d.signingPublicKey) {
       return fail("STALE");
     }
-    await tx.insert(familyKeyGrants).values({ familyId: d.familyId, userId: d.userId, keyVersion: d.keyVersion, wrappedVaultKey: d.wrappedVaultKey, grantedBy: s.user.id });
+    await tx.insert(familyKeyGrants).values({ familyId: d.familyId, userId: d.userId, keyVersion: d.keyVersion, wrappedVaultKey: d.wrappedVaultKey, grantedBy: s.user.id, signature: d.signature });
     await tx.update(memberships).set({ status: "active" }).where(and(eq(memberships.familyId, d.familyId), eq(memberships.userId, d.userId)));
     await tx.insert(auditLogs).values(audit(d.familyId, s.user.id, "member.grant", d.userId, { keyVersion: d.keyVersion }));
+    return { ok: true } as const;
+  });
+}
+
+/**
+ * Recipient endorses their own grant after confirming the granter (or a legacy unsigned grant): the signature is
+ * replaced by their own. Only the exact row they checked (same wrapped key) is updated — if the server changed it
+ * meanwhile, nothing happens (STALE). The recipient's client is the only verifier, so no further server checks matter.
+ */
+export async function acceptGrant(input: unknown): Promise<Result> {
+  const s = await session();
+  if (!s) return fail("REAUTH");
+  const p = z.strictObject({ familyId, keyVersion: z.number().int().min(1), wrappedVaultKey: wrappedKey, signature }).safeParse(input);
+  if (!p.success) return fail("INVALID");
+  const d = p.data;
+  return getDb().transaction(async (tx) => {
+    const g = await requireFamily(s.user.id, d.familyId, null, tx);
+    if ("error" in g) return fail(g.error);
+    const k = familyKeyGrants;
+    const rows = await tx.update(k).set({ signature: d.signature })
+      .where(and(eq(k.familyId, d.familyId), eq(k.userId, s.user.id), eq(k.keyVersion, d.keyVersion), eq(k.wrappedVaultKey, d.wrappedVaultKey)))
+      .returning({ v: k.keyVersion });
+    if (rows.length === 0) return fail("STALE");
+    await tx.insert(auditLogs).values(audit(d.familyId, s.user.id, "member.grant_accept", s.user.id, { keyVersion: d.keyVersion }));
     return { ok: true } as const;
   });
 }

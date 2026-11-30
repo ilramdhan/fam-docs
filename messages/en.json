@@ -131,7 +131,9 @@
       "INVALID": "The vault data was rejected. Please reload and try again.",
       "EXISTS": "A vault already exists for this account. Use unlock or recovery instead.",
       "NO_KEYS": "No vault found for this account.",
-      "REAUTH": "For your security, sign in again in another tab, then press the button here again. Your recovery key is still shown."
+      "REAUTH": "For your security, sign in again in another tab, then press the button here again. Your recovery key is still shown.",
+      "SIGNING_RACE": "Your security keys were just updated in another tab. Reload this page and unlock again.",
+      "SIGNING_MISSING": "Your vault's signing key is missing on the server, although this device has seen it before. This can mean the server was tampered with; unlock was stopped. Contact the instance owner."
     }
   },
   "Family": {
@@ -173,7 +175,8 @@
       "roleLabel": "Role for {name}",
       "changeRole": "Change role",
       "transfer": "Make owner",
-      "transferConfirm": "Make {name} the owner of this family? You become an admin and cannot undo this yourself."
+      "transferConfirm": "Make {name} the owner of this family? You become an admin and cannot undo this yourself.",
+      "myFingerprint": "Your fingerprint (read it out when someone verifies you):"
     },
     "grant": {
       "title": "Waiting for a key",
@@ -181,7 +184,8 @@
       "confirm": "{name} read me this exact fingerprint from their own device.",
       "submit": "Give vault access",
       "noVault": "has not set up their vault yet.",
-      "noOwnGrant": "your own access to this vault is missing."
+      "noOwnGrant": "your own access to this vault is missing.",
+      "noSigningKey": "must unlock their vault once more (security update) before they can get access."
     },
     "pending": {
       "intro": "You joined this family. An owner or admin must give you access to the family vault. Read them this fingerprint so they can confirm it is really you:"
@@ -231,7 +235,19 @@
       "dashboard": "Dashboard",
       "audit": "Audit log"
     },
-    "twoFactorLink": "Set up two-factor in Settings"
+    "twoFactorLink": "Set up two-factor in Settings",
+    "grantCheck": {
+      "title": "Confirm who gave you access",
+      "intro": "{name} gave you the key to this family vault. Ask {name} to read out the fingerprint shown under Members on their screen (in person or by phone). Continue only if it matches this exactly:",
+      "confirm": "{name} read me this exact fingerprint from their own device.",
+      "legacyIntro": "Your access to this family was given before grants were signed, so it cannot be checked automatically. Continue only if you were added by someone you know and nothing about this family looks unexpected. If unsure, ask an owner to remove and re-invite you.",
+      "legacyConfirm": "I trust that this access was given by my family, not someone else.",
+      "submit": "Confirm and open the vault",
+      "problemTitle": "This family's key was rejected",
+      "BAD": "The key offered for this family failed its security check (wrong signature, or different from the key this device used before). It was NOT used, and nothing was decrypted. This can mean the server was tampered with. Do not add documents; tell the family owner.",
+      "UNSIGNED": "Your access to this family is unsigned and no longer accepted. Ask an owner to remove and re-invite you.",
+      "UNTRUSTED": "Confirm your own access to this family first, then try again."
+    }
   },
   "Docs": {
     "busy": "Working…",

@@ -66,10 +66,11 @@ export async function GET() {
     vault: k ? {
       publicKey: b64(k.publicKey), wrappedPrivateKey: b64(k.wrappedPrivateKey), recoveryWrappedPrivateKey: b64(k.recoveryWrappedPrivateKey),
       kdf: { alg: k.kdfAlg, salt: b64(k.kdfSalt), iterations: k.kdfIterations }, keyVersion: k.keyVersion, createdAt: k.createdAt,
+      signingPublicKey: b64(k.signingPublicKey), wrappedSigningKey: b64(k.wrappedSigningKey),
     } : null,
     families: ms.map((m) => ({
       id: m.id, name: m.name, role: m.role, status: m.status, joinedAt: m.joinedAt,
-      grants: grants.filter((g) => g.familyId === m.id).map((g) => ({ keyVersion: g.keyVersion, wrappedVaultKey: b64(g.wrappedVaultKey), createdAt: g.createdAt })),
+      grants: grants.filter((g) => g.familyId === m.id).map((g) => ({ keyVersion: g.keyVersion, wrappedVaultKey: b64(g.wrappedVaultKey), signature: b64(g.signature), createdAt: g.createdAt })),
       persons: readable.has(m.id) ? ps.filter((p) => p.familyId === m.id).map((p) => ({
         id: p.id, encryptedProfile: b64(p.encryptedProfile), linkedToMe: p.linkedUserId === uid,
         createdAt: p.createdAt, updatedAt: p.updatedAt, deletedAt: p.deletedAt,

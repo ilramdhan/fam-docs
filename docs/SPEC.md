@@ -66,8 +66,13 @@ User keypair RSA-OAEP-3072/SHA-256
    privateKey (pkcs8) dibungkus KEK  → user_keys.wrapped_private_key
    privateKey dibungkus RKEK         → user_keys.recovery_wrapped_private_key
    publicKey (spki)                  → user_keys.public_key (plaintext)
+User signing keypair ECDSA P-256/SHA-256 (Fase 14, hanya untuk menandatangani grant)
+   privateKey (pkcs8) dibungkus SKEK = HKDF(pkcs8 RSA, "famdocs/skek/v1"), AAD sha256(rsa spki)|sha256(sig spki)
+                                     → user_keys.wrapped_signing_key  (selamat dari recovery; dibuat saat unlock bila belum ada)
+   publicKey (spki)                  → user_keys.signing_public_key (plaintext)
 Vault key per keluarga (AES-256-GCM, random)
    dibungkus publicKey tiap member    → family_key_grants.wrapped_vault_key
+   tanda tangan ECDSA                 → family_key_grants.signature (granter, lalu diganti tanda tangan penerima sendiri)
 Per dokumen: DEK (AES-256-GCM, random)
    dibungkus vault key                → documents.wrapped_dek
    file  = AES-GCM(DEK, iv unik per file) → R2
@@ -82,7 +87,13 @@ Person (anggota keluarga yg dokumennya disimpan): nama dll terenkripsi dengan va
 ### 4.2 Berbagi keluarga
 1. Admin mengundang email → `invitations` (token random 32B, simpan **hash** SHA-256, kedaluwarsa 7 hari).
 2. Invitee daftar/login → setup vault pribadi (keypair) → terima undangan → status `pending_key`.
-3. Saat owner/admin berikutnya membuka vault, browser mereka otomatis membungkus vault key dengan public key invitee → `family_key_grants`. Tampilkan **fingerprint public key** (SHA-256, 8 grup) untuk verifikasi manual (anti-MITM server jahat).
+3. Owner/admin yang vault-nya terbuka membandingkan **fingerprint** invitee (dibacakan langsung/telepon), lalu browser membungkus vault key ke public key invitee dan **menandatanganinya** → `family_key_grants` (+ `signature`, `granted_by`). Fingerprint v2 = 160 bit pertama SHA-256(`"famdocs|fp|v2"` ‖ len‖spki RSA ‖ len‖spki ECDSA), base32 8×4 — satu pembacaan mengautentikasi kunci enkripsi **dan** kunci tanda tangan. Granter hanya boleh me-wrap dari grant yang ia tandatangani sendiri (tidak bisa "mencuci" kunci tanaman server).
+   - Pesan bertanda tangan (kanonik, length-prefixed): `"famdocs|grant|v1"` ‖ familyId ‖ u32 keyVersion ‖ sha256(spki RSA penerima) ‖ wrapped ‖ signerUserId. OAEP label juga mengikat familyId+keyVersion.
+   - Penerima (`openGrant`, satu-satunya jalan ke vault key): grant bertanda tangan **dirinya sendiri** → langsung dipakai. Bertanda tangan granter → **sekali** tampilkan fingerprint granter (nama/kunci granter disuplai server, tidak dipercaya); setelah dicocokkan manual, penerima menandatangani grant itu sendiri (`acceptGrant`, hanya baris dengan wrapped yang sama) → perangkat lain cukup cek tanda tangan sendiri. Gagal verifikasi = pesan error jelas, kunci **tidak** dipakai.
+   - Pin per perangkat: sha256(`famdocs|vk-pin|familyId|` ‖ vault key) per user+keluarga+versi di localStorage (TOFU); kunci berbeda selalu ditolak, juga yang bertanda tangan sendiri.
+   - Migrasi: user lama tanpa kunci tanda tangan → dibuat saat unlock/recover berikutnya (`saveSigningKey`, tidak pernah menimpa). Asal kunci (`setup`/`migrated`) terikat di AAD → server tak bisa melabel ulang; perangkat yang pernah melihat kunci tanda tangan menolak bila server menghapusnya.
+   - Grant lama tanpa tanda tangan: diterima **hanya** untuk user `migrated`, di perangkat tanpa pin keluarga itu, lewat konfirmasi eksplisit + peringatan, sampai 2027-02-01 (lalu ditandatangani penerima); selain itu ditolak (user baru: unsigned = serangan). Setelah batas → owner hapus + undang ulang. `ponytail:` jendela downgrade (server membuang tanda tangan untuk memaksa prompt di perangkat baru user lama) sengaja dibatasi waktu.
+   - Asumsi kepercayaan sisa: keamanan = perbandingan fingerprint manual (granter ↔ penerima). Bila pengguna mencentang tanpa membandingkan, server jahat tetap bisa menanam kunci (sama seperti TOFU); pin hanya melindungi perangkat yang pernah memegang kunci asli. Server masih bisa menahan/menghapus grant (DoS) dan melihat metadata §4.3.
 4. Hapus member: hapus grant + membership (server menolak presign). `ponytail:` tidak ada rotasi vault key otomatis; tambah "Rotate vault key" (re-wrap semua DEK) bila ada kebutuhan revoke kriptografis.
 
 ### 4.3 Data plaintext (sengaja, untuk fitur server) — minimisasi UU PDP

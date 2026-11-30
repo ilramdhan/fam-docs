@@ -9,36 +9,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { fromBase64, toBase64, type Bytes } from "@/lib/crypto/codec";
 import { decryptFile, decryptJson, encryptFile, encryptJson, newDek, unwrapDek } from "@/lib/crypto/file";
-import { unwrapVaultKey } from "@/lib/crypto/keys";
-import { getVault } from "@/lib/crypto/session";
 import { CATEGORIES, MAX_FILE_BYTES, MAX_FILES, MIME_TYPES, PREVIEWABLE, type Category } from "@/lib/docs";
 import { can, type Role } from "@/lib/rbac";
 import {
   confirmUpload, createDocument, createPerson, deleteDocument, deletePerson, downloadUrl, updateDocument, updatePerson, uploadUrl,
 } from "@/server/actions/documents";
 import type { DocView } from "@/server/documents";
+import type { GrantB64 } from "@/lib/crypto/keys";
+import { useFamilyKey } from "@/components/family-forms";
 
-type Grant = { wrapped: string; keyVersion: number };
-type Ctx = { familyId: string; grant: Grant };
+type Ctx = { familyId: string; grant: GrantB64 };
 type PersonRow = { id: string; profile: string; deleted: boolean };
 type Profile = { name: string; birthDate?: string; relation?: string };
 type Meta = { title: string; number?: string; issuer?: string; notes?: string };
 type Res = { ok: true } | { error: string };
-
-const vaultOrThrow = () => { const v = getVault(); if (!v) throw new Error("locked"); return v; };
-
-/** Family vault key, unwrapped once per mount from my grant (non-extractable, memory only). */
-function useVaultKey({ familyId, grant }: Ctx) {
-  const [key, setKey] = useState<CryptoKey | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let live = true;
-    unwrapVaultKey(vaultOrThrow().privateKey, fromBase64(grant.wrapped), familyId, grant.keyVersion)
-      .then((k) => { if (live) setKey(k); }, () => { if (live) setFailed(true); });
-    return () => { live = false; };
-  }, [familyId, grant.wrapped, grant.keyVersion]);
-  return { key, failed };
-}
 
 /** Decrypt person profiles (null until done); unreadable ones get `p: null` (shown as "cannot decrypt"). */
 function usePeople(key: CryptoKey | null, rows: PersonRow[]) {
@@ -93,7 +77,7 @@ export function bytes(n: number, locale: string) {
 
 export function PeopleManager({ ctx, rows, role }: { ctx: Ctx; rows: PersonRow[]; role: Role }) {
   const f = useRun();
-  const { key, failed } = useVaultKey(ctx);
+  const { key, gate } = useFamilyKey(ctx.familyId, ctx.grant);
   const people = (usePeople(key, rows) ?? []).filter((p) => !p.deleted);
   const [editing, setEditing] = useState<string | null>(null);
   const manage = can(role, "person.manage");
@@ -121,7 +105,7 @@ export function PeopleManager({ ctx, rows, role }: { ctx: Ctx; rows: PersonRow[]
       <Button type="submit" className="self-start" disabled={f.busy || !key}>{f.busy ? f.t("busy") : p ? f.t("people.save") : f.t("people.add")}</Button>
     </form>
   );
-  if (failed) return <Alert msg={f.t("errors.DECRYPT")} />;
+  if (gate) return gate;
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-muted-foreground">{f.t("people.intro")}</p>
@@ -179,7 +163,7 @@ export function DocumentList({ ctx, docs, people: rows, quota, role }: {
 }) {
   const t = useTranslations("Docs");
   const locale = useLocale();
-  const { key, failed } = useVaultKey(ctx);
+  const { key, gate } = useFamilyKey(ctx.familyId, ctx.grant);
   const people = usePeople(key, rows) ?? [];
   const list = useDocs(key, docs);
   const [q, setQ] = useState("");
@@ -191,7 +175,7 @@ export function DocumentList({ ctx, docs, people: rows, quota, role }: {
   const shown = (list ?? []).filter((d) => (!person || d.personId === person) && (!cat || d.category === cat) &&
     (!dq || [d.meta?.title, d.meta?.number, d.meta?.issuer, names.get(d.personId), t(`categories.${d.category}`)]
       .some((s) => s?.toLowerCase().includes(dq))));
-  if (failed) return <Alert msg={t("errors.DECRYPT")} />;
+  if (gate) return gate;
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -245,7 +229,7 @@ function Expiry({ d }: { d: string | null }) {
 export function DocumentForm({ ctx, people: rows, renew }: { ctx: Ctx; people: PersonRow[]; renew?: DocView }) {
   const f = useRun();
   const locale = useLocale();
-  const { key, failed } = useVaultKey(ctx);
+  const { key, gate } = useFamilyKey(ctx.familyId, ctx.grant);
   const decrypted = usePeople(key, rows);
   const people = (decrypted ?? []).filter((p) => !p.deleted && p.p);
   const renewList = useMemo(() => (renew ? [renew] : NONE), [renew]); // stable ref: useDocs re-runs on change
@@ -286,7 +270,7 @@ export function DocumentForm({ ctx, people: rows, renew }: { ctx: Ctx; people: P
       f.router.push(`/${locale}/family/${ctx.familyId}/documents/${id}`); // detail page shows any incomplete file
     }, false);
   };
-  if (failed) return <Alert msg={f.t("errors.DECRYPT")} />;
+  if (gate) return gate;
   if (decrypted && people.length === 0) {
     return <p className="text-sm">{f.t("new.needPerson")} <Link className="tap underline" href={`/${locale}/family/${ctx.familyId}/people`}>{f.t("people.add")}</Link></p>;
   }
@@ -338,7 +322,7 @@ export function DocumentDetail({ ctx, doc, people: rows, links, role, userId }: 
 }) {
   const f = useRun();
   const locale = useLocale();
-  const { key, failed } = useVaultKey(ctx);
+  const { key, gate } = useFamilyKey(ctx.familyId, ctx.grant);
   const people = usePeople(key, rows) ?? [];
   const [bad, setBad] = useState(false);
   const [dek, setDek] = useState<CryptoKey | null>(null);
@@ -395,7 +379,8 @@ export function DocumentDetail({ ctx, doc, people: rows, links, role, userId }: 
     }, false);
   };
   const edit = can(role, "doc.create");
-  if (failed || bad) return <Alert msg={f.t("errors.DECRYPT")} />;
+  if (gate) return gate;
+  if (bad) return <Alert msg={f.t("errors.DECRYPT")} />;
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">{meta?.title ?? "…"}</h1>

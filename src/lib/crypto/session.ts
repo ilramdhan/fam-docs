@@ -3,11 +3,11 @@
  * persisted; a full page load, lock() or 10 min without user activity drops them (SPEC §3).
  * Consequence: navigate with the Next router after unlocking — `window.location` reloads and re-locks.
  */
-import type { Bytes } from "./codec";
+import type { Me } from "./keys";
 
 export const IDLE_MS = 10 * 60 * 1000;
 
-type Unlocked = { privateKey: CryptoKey; publicKey: Bytes };
+type Unlocked = Me;
 let state: Unlocked | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();

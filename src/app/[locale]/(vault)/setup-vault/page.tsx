@@ -12,5 +12,5 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const v = await vaultPage((await params).locale, { fresh: true });
   setRequestLocale(v.locale);
   if (v.keys) v.toUnlock(); // setup never overwrites; recovery is the only rewrap path
-  return <SetupVaultForm />;
+  return <SetupVaultForm userId={v.userId} />;
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { fromBase64, type Bytes } from "@/lib/crypto/codec";
 import { KDF_ALG, KDF_ITERATIONS, SALT_BYTES } from "@/lib/crypto/kdf";
@@ -37,7 +37,10 @@ const kdf = {
   // Floor never lowered; cap keeps a hostile client from making its own unlock unusable (and us store junk).
   kdfIterations: z.number().int().min(KDF_ITERATIONS).max(10_000_000),
 };
-const SetupInput = z.strictObject({ publicKey: b64(300, 600), wrappedPrivateKey: wrapped, recoveryWrappedPrivateKey: wrapped, ...kdf });
+// Signing key: P-256 SPKI is 91 bytes; envelope = 1 + 12 + pkcs8(~138) + 16.
+const signing = { signingPublicKey: b64(91, 91), wrappedSigningKey: b64(150, 260).refine((b) => b[0] === 0x01, "envelope version") };
+const SetupInput = z.strictObject({ publicKey: b64(300, 600), wrappedPrivateKey: wrapped, recoveryWrappedPrivateKey: wrapped, ...kdf, ...signing });
+const SigningInput = z.strictObject(signing);
 const RecoverInput = z.strictObject({ wrappedPrivateKey: wrapped, ...kdf });
 
 /** The server can't check passphrases, but it can refuse anything that isn't an RSA-OAEP-3072/SHA-256 public key. */
@@ -46,6 +49,14 @@ async function isRsa3072(spki: Bytes) {
     const k = await crypto.subtle.importKey("spki", spki, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
     const a = k.algorithm as RsaHashedKeyAlgorithm;
     return a.modulusLength === 3072 && a.publicExponent.join() === "1,0,1";
+  } catch { return false; }
+}
+
+/** Refuse anything that isn't an ECDSA P-256 public key (the server can't check the wrapped private half). */
+async function isP256(spki: Bytes) {
+  try {
+    const k = await crypto.subtle.importKey("spki", spki, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    return (k.algorithm as EcKeyAlgorithm).namedCurve === "P-256";
   } catch { return false; }
 }
 
@@ -59,12 +70,13 @@ export async function saveVaultSetup(input: unknown): Promise<Result> {
   const s = await freshSession();
   if (!s) return { error: "REAUTH" };
   const p = SetupInput.safeParse(input);
-  if (!p.success || !(await isRsa3072(p.data.publicKey))) return { error: "INVALID" };
+  if (!p.success || !(await isRsa3072(p.data.publicKey)) || !(await isP256(p.data.signingPublicKey))) return { error: "INVALID" };
   const d = p.data;
   return getDb().transaction(async (tx) => {
     const rows = await tx.insert(userKeys).values({
       userId: s.user.id, publicKey: d.publicKey, wrappedPrivateKey: d.wrappedPrivateKey,
       recoveryWrappedPrivateKey: d.recoveryWrappedPrivateKey, kdfAlg: d.kdfAlg, kdfSalt: d.kdfSalt, kdfIterations: d.kdfIterations,
+      signingPublicKey: d.signingPublicKey, wrappedSigningKey: d.wrappedSigningKey,
     }).onConflictDoNothing().returning({ id: userKeys.userId });
     if (rows.length === 0) return { error: "EXISTS" } as const;
     await tx.insert(auditLogs).values({ actorUserId: s.user.id, action: "vault.setup", targetType: "user" });
@@ -96,3 +108,19 @@ export async function saveVaultRecovery(input: unknown): Promise<Result> {
 }
 
 
+
+/**
+ * Migration (Phase 14): a pre-existing user's client creates its signing key on unlock and stores it here, once.
+ * Never overwrites (WHERE signing_public_key IS NULL): replacing it would let a cookie thief swap the key that
+ * authenticates this user's grants. A planted bogus pair can't be used — it fails to open on the real client
+ * (GCM AAD binds it to both public keys) — so the worst case is a loud unlock error (DoS), not a key compromise.
+ */
+export async function saveSigningKey(input: unknown): Promise<Result> {
+  const s = await getSession();
+  if (!s) return { error: "REAUTH" };
+  const p = SigningInput.safeParse(input);
+  if (!p.success || !(await isP256(p.data.signingPublicKey))) return { error: "INVALID" };
+  const rows = await getDb().update(userKeys).set(p.data)
+    .where(and(eq(userKeys.userId, s.user.id), isNull(userKeys.signingPublicKey))).returning({ id: userKeys.userId });
+  return rows.length ? { ok: true } : { error: "EXISTS" };
+}

@@ -11,8 +11,8 @@ import { Label } from "@/components/ui/label";
 import { fromBase64, toBase64 } from "@/lib/crypto/codec";
 import { KDF_ALG } from "@/lib/crypto/kdf";
 import * as vault from "@/lib/crypto/session";
-import { recoverWithRecoveryKey, setupVault, unlockWithPassphrase, type VaultSetup } from "@/lib/crypto/vault";
-import { saveVaultRecovery, saveVaultSetup } from "@/server/actions/vault";
+import { recoverWithRecoveryKey, setupVault, unlockWithPassphrase, type Signing, type VaultSetup } from "@/lib/crypto/vault";
+import { saveSigningKey, saveVaultRecovery, saveVaultSetup } from "@/server/actions/vault";
 import type { VaultKeysB64 } from "@/server/vault";
 
 const MIN = 12;
@@ -23,6 +23,24 @@ const kdfOf = (k: VaultKeysB64) => {
   return { alg: KDF_ALG, salt: fromBase64(k.kdfSalt), iterations: k.kdfIterations } as const;
 };
 const kdfB64 = (k: VaultSetup["kdf"]) => ({ kdfAlg: k.alg, kdfSalt: toBase64(k.salt), kdfIterations: k.iterations });
+const signingOf = (k: VaultKeysB64) => ({
+  signingPublicKey: k.signingPublicKey === null ? null : fromBase64(k.signingPublicKey),
+  wrappedSigningKey: k.wrappedSigningKey === null ? null : fromBase64(k.wrappedSigningKey),
+});
+// ponytail: per-device marker "this user has a signing key". A server that deletes it (to re-trigger migration and
+// so the legacy-grant prompt) is refused on any device that saw it; a fresh device can't tell.
+const sigMark = (userId: string) => `famdocs:has-signing:${userId}`;
+const markSigning = (userId: string) => { try { localStorage.setItem(sigMark(userId), "1"); } catch { /* best effort */ } };
+const sawSigning = (userId: string) => { try { return localStorage.getItem(sigMark(userId)) === "1"; } catch { return false; } };
+
+/** Migration: a signing key created on this unlock must be stored before anything is signed with it. */
+async function storeCreated(s: Signing, userId: string): Promise<string | void> {
+  if (!s.created) return markSigning(userId);
+  if (sawSigning(userId)) return "SIGNING_MISSING";
+  const r = await saveSigningKey({ signingPublicKey: toBase64(s.created.signingPublicKey), wrappedSigningKey: toBase64(s.created.wrappedSigningKey) });
+  if ("error" in r) return r.error === "EXISTS" ? "SIGNING_RACE" : r.error;
+  markSigning(userId);
+}
 
 /** Busy flag + one translated error line. Crypto errors never carry detail to the UI (or the console). */
 function useRun() {
@@ -121,7 +139,7 @@ function RecoveryKit({ recoveryKey, onSaved }: { recoveryKey: string; onSaved: (
   );
 }
 
-export function SetupVaultForm() {
+export function SetupVaultForm({ userId }: { userId: string }) {
   const f = useRun();
   const locale = useLocale();
   const router = useRouter();
@@ -141,9 +159,11 @@ export function SetupVaultForm() {
     const r = await saveVaultSetup({
       publicKey: toBase64(setup.publicKey), wrappedPrivateKey: toBase64(setup.wrappedPrivateKey),
       recoveryWrappedPrivateKey: toBase64(setup.recoveryWrappedPrivateKey), ...kdfB64(setup.kdf),
+      signingPublicKey: toBase64(setup.signingPublicKey), wrappedSigningKey: toBase64(setup.wrappedSigningKey),
     });
     if ("error" in r) return r.error;
-    vault.unlock({ privateKey: setup.privateKey, publicKey: setup.publicKey });
+    markSigning(userId);
+    vault.unlock({ userId, privateKey: setup.privateKey, publicKey: setup.publicKey, signingKey: setup.signingKey, signingPublicKey: setup.signingPublicKey, legacyGrants: false });
     setSetup(null);
     router.push(`/${locale}/dashboard`); // client navigation keeps the in-memory session
   });
@@ -167,7 +187,7 @@ export function SetupVaultForm() {
   );
 }
 
-export function UnlockForm({ keys }: { keys: VaultKeysB64 }) {
+export function UnlockForm({ keys, userId }: { keys: VaultKeysB64; userId: string }) {
   const f = useRun();
   const locale = useLocale();
   const router = useRouter();
@@ -176,11 +196,13 @@ export function UnlockForm({ keys }: { keys: VaultKeysB64 }) {
     const passphrase = String(new FormData(e.currentTarget).get("passphrase") ?? "");
     void f.run(async () => {
       const publicKey = fromBase64(keys.publicKey);
-      let privateKey: CryptoKey;
+      let u: Awaited<ReturnType<typeof unlockWithPassphrase>>;
       try {
-        privateKey = await unlockWithPassphrase(passphrase, { publicKey, wrappedPrivateKey: fromBase64(keys.wrappedPrivateKey), kdf: kdfOf(keys) });
+        u = await unlockWithPassphrase(passphrase, { publicKey, wrappedPrivateKey: fromBase64(keys.wrappedPrivateKey), kdf: kdfOf(keys), ...signingOf(keys) });
       } catch { return "WRONG_PASSPHRASE"; }
-      vault.unlock({ privateKey, publicKey });
+      const e = await storeCreated(u, userId);
+      if (e) return e;
+      vault.unlock({ userId, privateKey: u.privateKey, publicKey, signingKey: u.signingKey, signingPublicKey: u.signingPublicKey, legacyGrants: u.legacyGrants });
       router.push(`/${locale}/dashboard`);
     });
   };
@@ -195,7 +217,7 @@ export function UnlockForm({ keys }: { keys: VaultKeysB64 }) {
   );
 }
 
-export function RecoverForm({ keys }: { keys: VaultKeysB64 }) {
+export function RecoverForm({ keys, userId }: { keys: VaultKeysB64; userId: string }) {
   const f = useRun();
   const locale = useLocale();
   const router = useRouter();
@@ -204,11 +226,13 @@ export function RecoverForm({ keys }: { keys: VaultKeysB64 }) {
     const publicKey = fromBase64(keys.publicKey);
     let r: Awaited<ReturnType<typeof recoverWithRecoveryKey>>;
     try {
-      r = await recoverWithRecoveryKey(rk, passphrase, { publicKey, recoveryWrappedPrivateKey: fromBase64(keys.recoveryWrappedPrivateKey) });
+      r = await recoverWithRecoveryKey(rk, passphrase, { publicKey, recoveryWrappedPrivateKey: fromBase64(keys.recoveryWrappedPrivateKey), ...signingOf(keys) });
     } catch { return "WRONG_RECOVERY_KEY"; }
     const res = await saveVaultRecovery({ wrappedPrivateKey: toBase64(r.wrappedPrivateKey), ...kdfB64(r.kdf) });
     if ("error" in res) return res.error;
-    vault.unlock({ privateKey: r.privateKey, publicKey });
+    const e = await storeCreated(r, userId);
+    if (e) return e;
+    vault.unlock({ userId, privateKey: r.privateKey, publicKey, signingKey: r.signingKey, signingPublicKey: r.signingPublicKey, legacyGrants: r.legacyGrants });
     router.push(`/${locale}/dashboard`);
   });
   return (

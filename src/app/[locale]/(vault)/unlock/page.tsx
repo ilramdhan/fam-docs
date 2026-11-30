@@ -12,5 +12,5 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const v = await vaultPage((await params).locale);
   setRequestLocale(v.locale);
   if (!v.keys) return v.toSetup();
-  return <UnlockForm keys={v.keys} />;
+  return <UnlockForm keys={v.keys} userId={v.userId} />;
 }

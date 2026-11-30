@@ -1,6 +1,8 @@
 import "server-only";
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { toBase64 } from "@/lib/crypto/codec";
+import type { GrantB64 } from "@/lib/crypto/keys";
 import { accessError, can, type AccessError, type Perm, type Role } from "@/lib/rbac";
 import { getDb } from "@/server/db";
 import { families, familyKeyGrants, invitations, memberships, userKeys, users } from "@/server/db/schema";
@@ -49,7 +51,7 @@ export async function familyView(userId: string, familyId: string, m: { role: Ro
   const members = await db
     .select({
       userId: memberships.userId, name: users.name, email: users.email, role: memberships.role,
-      status: memberships.status, publicKey: userKeys.publicKey,
+      status: memberships.status, publicKey: userKeys.publicKey, signingPublicKey: userKeys.signingPublicKey,
     })
     .from(memberships)
     .innerJoin(users, eq(users.id, memberships.userId))
@@ -61,17 +63,42 @@ export async function familyView(userId: string, familyId: string, m: { role: Ro
       .from(invitations).where(and(eq(invitations.familyId, familyId), isNull(invitations.acceptedAt)))
       .orderBy(desc(invitations.expiresAt))
     : [];
-  const [g] = await db.select({ wrapped: familyKeyGrants.wrappedVaultKey, keyVersion: familyKeyGrants.keyVersion })
-    .from(familyKeyGrants).where(and(eq(familyKeyGrants.familyId, familyId), eq(familyKeyGrants.userId, userId)))
-    .orderBy(desc(familyKeyGrants.keyVersion)).limit(1);
   const grant = can(m.role, "member.grant");
   return {
     // Public keys only go to people who may grant, and only for members still waiting for one.
-    members: members.map(({ publicKey, ...x }) => ({
-      ...x, hasKeys: Boolean(publicKey),
-      publicKey: grant && x.status === "pending_key" && publicKey ? toBase64(publicKey) : null,
-    })),
+    members: members.map(({ publicKey, signingPublicKey, ...x }) => {
+      const show = grant && x.status === "pending_key";
+      return {
+        ...x, hasKeys: Boolean(publicKey),
+        publicKey: show && publicKey ? toBase64(publicKey) : null,
+        signingPublicKey: show && signingPublicKey ? toBase64(signingPublicKey) : null,
+      };
+    }),
     invites: invites.map((i) => ({ ...i, expiresAt: i.expiresAt.toISOString(), expired: i.expiresAt <= new Date() })),
-    myGrant: g ? { wrapped: toBase64(g.wrapped), keyVersion: g.keyVersion } : null,
+    myGrant: await myGrant(userId, familyId),
+  };
+}
+
+const granterKeys = alias(userKeys, "granter_keys");
+/**
+ * My latest grant + who the server says granted it (their public keys, so the client can verify the signature and
+ * show their fingerprint). All of it is untrusted on the client: openGrant (lib/crypto/keys.ts) decides.
+ */
+export async function myGrant(userId: string, familyId: string): Promise<GrantB64 | null> {
+  const g = familyKeyGrants;
+  const [r] = await getDb().select({
+    wrapped: g.wrappedVaultKey, keyVersion: g.keyVersion, signature: g.signature,
+    granterId: g.grantedBy, granterName: users.name, granterPk: granterKeys.publicKey, granterSpk: granterKeys.signingPublicKey,
+  }).from(g)
+    .leftJoin(users, eq(users.id, g.grantedBy))
+    .leftJoin(granterKeys, eq(granterKeys.userId, g.grantedBy))
+    .where(and(eq(g.familyId, familyId), eq(g.userId, userId)))
+    .orderBy(desc(g.keyVersion)).limit(1);
+  if (!r) return null;
+  return {
+    wrapped: toBase64(r.wrapped), keyVersion: r.keyVersion, signature: r.signature && toBase64(r.signature),
+    granter: r.granterId && r.granterName !== null && r.granterPk && r.granterSpk
+      ? { userId: r.granterId, name: r.granterName, publicKey: toBase64(r.granterPk), signingPublicKey: toBase64(r.granterSpk) }
+      : null,
   };
 }

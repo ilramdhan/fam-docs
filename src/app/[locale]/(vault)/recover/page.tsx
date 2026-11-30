@@ -12,5 +12,5 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const v = await vaultPage((await params).locale, { fresh: true });
   setRequestLocale(v.locale);
   if (!v.keys) return v.toSetup();
-  return <RecoverForm keys={v.keys} />;
+  return <RecoverForm keys={v.keys} userId={v.userId} />;
 }

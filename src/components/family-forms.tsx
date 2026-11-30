@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { fromBase64, toBase64 } from "@/lib/crypto/codec";
-import { fingerprint, grantVaultKey, newVaultKey } from "@/lib/crypto/keys";
+import { endorseGrant, fingerprint, GrantError, grantVaultKey, newVaultKey, openGrant, type GrantB64, type Me } from "@/lib/crypto/keys";
 import { getVault } from "@/lib/crypto/session";
 import { ResendVerification } from "@/components/settings-forms";
 import { can, canAssignRole, roleChangeError, ROLES, transferError, type Role } from "@/lib/rbac";
 import {
-  acceptInvitation, changeRole, createFamily, createInvitation, grantFamilyKey, removeMember, revokeInvitation, transferOwnership,
+  acceptGrant, acceptInvitation, changeRole, createFamily, createInvitation, grantFamilyKey, removeMember, revokeInvitation, transferOwnership,
   updateFamily,
 } from "@/server/actions/family";
 
@@ -73,8 +73,8 @@ export function FamilyList({ items }: { items: { id: string; name: string; role:
     const name = val(e, "name"), require2fa = val(e, "require2fa") === "on";
     void f.run(async () => {
       const id = crypto.randomUUID(); // must exist before wrapping: it is bound into the OAEP label
-      const { wrapped } = await newVaultKey(vaultOrThrow().publicKey, id, 1);
-      const r = await createFamily({ id, name, require2fa, wrappedVaultKey: toBase64(wrapped) });
+      const { wrapped, signature } = await newVaultKey(vaultOrThrow(), id, 1);
+      const r = await createFamily({ id, name, require2fa, wrappedVaultKey: toBase64(wrapped), signature: toBase64(signature) });
       if ("error" in r) return r;
       f.router.push(`/${locale}/family/${r.id}`);
     });
@@ -108,18 +108,24 @@ export function FamilyList({ items }: { items: { id: string; name: string; role:
   );
 }
 
-type Member = { userId: string; name: string; email: string; role: Role; status: "pending_key" | "active"; hasKeys: boolean; publicKey: string | null };
+type Member = {
+  userId: string; name: string; email: string; role: Role; status: "pending_key" | "active"; hasKeys: boolean;
+  publicKey: string | null; signingPublicKey: string | null;
+};
 type Props = {
   family: { id: string; name: string; require2fa: boolean };
   me: { userId: string; role: Role; status: "pending_key" | "active" };
   members: Member[];
   invites: { id: string; email: string; role: Role; expiresAt: string; expired: boolean }[];
-  myGrant: { wrapped: string; keyVersion: number } | null;
+  myGrant: GrantB64 | null;
 };
 
 export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
   const f = useRun();
   const locale = useLocale();
+  const vk = useFamilyKey(family.id, me.status === "active" ? myGrant : null);
+  const [myFp, setMyFp] = useState("");
+  useEffect(() => { const v = getVault(); if (v) void fingerprint(v.publicKey, v.signingPublicKey).then(setMyFp); }, []);
   if (me.status === "pending_key") return <PendingKey name={family.name} familyId={family.id} userId={me.userId} />;
   const removable = (m: Member) => m.userId !== me.userId && can(me.role, "member.remove") && (m.role !== "owner" || me.role === "owner");
   const remove = (userId: string, self = false) => {
@@ -153,7 +159,8 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
         <Button asChild variant="outline"><Link href={`/${locale}/family/${family.id}/dashboard`}>{f.t("nav.dashboard")}</Link></Button>
         {can(me.role, "audit.read") && <Button asChild variant="outline"><Link href={`/${locale}/family/${family.id}/audit`}>{f.t("nav.audit")}</Link></Button>}
       </nav>
-      {can(me.role, "member.grant") && pending.length > 0 && (
+      {vk.gate}
+      {vk.key && can(me.role, "member.grant") && pending.length > 0 && (
         <Section title={f.t("grant.title")}>
           <p className="text-sm text-muted-foreground">{f.t("grant.intro")}</p>
           {pending.map((m) => <GrantRow key={m.userId} familyId={family.id} member={m} myGrant={myGrant} />)}
@@ -181,6 +188,7 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
             </li>
           ))}
         </ul>
+        <p className="text-sm text-muted-foreground">{f.t("members.myFingerprint")} <code className="font-mono tracking-wide break-all select-all">{myFp}</code></p>
         <Button size="sm" variant="ghost" className="self-start" disabled={f.busy} onClick={() => remove(me.userId, true)}>{f.t("members.leave")}</Button>
         <Alert msg={f.error} />
       </Section>
@@ -198,15 +206,22 @@ function GrantRow({ familyId, member, myGrant }: { familyId: string; member: Mem
   const f = useRun();
   const [fp, setFp] = useState("");
   const [ok, setOk] = useState(false);
-  useEffect(() => { if (member.publicKey) void fingerprint(fromBase64(member.publicKey)).then(setFp); }, [member.publicKey]);
-  if (!member.publicKey || !myGrant) {
-    return <p className="text-sm">{member.name}: <span className="text-muted-foreground">{f.t(member.publicKey ? "grant.noOwnGrant" : "grant.noVault")}</span></p>;
+  const { publicKey, signingPublicKey } = member;
+  useEffect(() => {
+    if (publicKey && signingPublicKey) void fingerprint(fromBase64(publicKey), fromBase64(signingPublicKey)).then(setFp);
+  }, [publicKey, signingPublicKey]);
+  if (!publicKey || !signingPublicKey || !myGrant) {
+    const why = !publicKey ? "grant.noVault" : !signingPublicKey ? "grant.noSigningKey" : "grant.noOwnGrant";
+    return <p className="text-sm">{member.name}: <span className="text-muted-foreground">{f.t(why)}</span></p>;
   }
   const grant = () => f.run(async () => {
-    const spki = fromBase64(member.publicKey!);
-    if ((await fingerprint(spki)) !== fp) throw new Error("key changed"); // what was shown is what gets wrapped to
-    const wrapped = await grantVaultKey(vaultOrThrow().privateKey, fromBase64(myGrant.wrapped), spki, familyId, myGrant.keyVersion);
-    return grantFamilyKey({ familyId, userId: member.userId, keyVersion: myGrant.keyVersion, publicKey: member.publicKey, wrappedVaultKey: toBase64(wrapped) });
+    const spki = fromBase64(publicKey), sspki = fromBase64(signingPublicKey);
+    if ((await fingerprint(spki, sspki)) !== fp) throw new Error("key changed"); // what was shown is what gets wrapped to
+    const g = await grantVaultKey(vaultOrThrow(), familyId, myGrant, spki);
+    return grantFamilyKey({
+      familyId, userId: member.userId, keyVersion: myGrant.keyVersion, publicKey, signingPublicKey,
+      wrappedVaultKey: toBase64(g.wrapped), signature: toBase64(g.signature),
+    });
   });
   const id = `fp-${member.userId}`;
   return (
@@ -225,7 +240,7 @@ function PendingKey({ name, familyId, userId }: { name: string; familyId: string
   const f = useRun();
   const locale = useLocale();
   const [fp, setFp] = useState("");
-  useEffect(() => { const v = getVault(); if (v) void fingerprint(v.publicKey).then(setFp); }, []);
+  useEffect(() => { const v = getVault(); if (v) void fingerprint(v.publicKey, v.signingPublicKey).then(setFp); }, []);
   const leave = () => {
     if (!window.confirm(f.t("members.leaveConfirm"))) return;
     void f.run(async () => {
@@ -242,6 +257,80 @@ function PendingKey({ name, familyId, userId }: { name: string; familyId: string
       <Button variant="ghost" size="sm" className="self-start" disabled={f.busy} onClick={leave}>{f.t("members.leave")}</Button>
       <Alert msg={f.error} />
     </div>
+  );
+}
+
+// ponytail: per-device TOFU pin of sha256(vault key) per family+version in localStorage; cleared storage = no pin.
+const pinKey = (me: Me, familyId: string, v: number) => `famdocs:vk-pin:${me.userId}:${familyId}:${v}`;
+const readPin = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const writePin = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* best effort */ } };
+
+type KeyState = { key: CryptoKey } | { confirm: GrantB64["granter"] } | { error: "BAD" | "UNSIGNED" | "UNTRUSTED" } | null;
+
+/**
+ * Family vault key from my grant — verified (openGrant), never a silent fallback. `gate` is what to render instead
+ * of the page when the key isn't usable: a verification error, or the one-time "confirm who granted this" step.
+ */
+export function useFamilyKey(familyId: string, grant: GrantB64 | null): { key: CryptoKey | null; gate: ReactNode } {
+  const [s, setS] = useState<KeyState>(null);
+  useEffect(() => {
+    if (!grant) return;
+    let live = true;
+    const me = vaultOrThrow(), pk = pinKey(me, familyId, grant.keyVersion);
+    openGrant(me, familyId, grant, readPin(pk)).then((r) => {
+      if (!live) return;
+      if ("key" in r) { writePin(pk, r.pin); setS({ key: r.key }); } else setS({ confirm: r.confirm });
+    }, (e) => { if (live) setS({ error: e instanceof GrantError ? e.code : "BAD" }); });
+    return () => { live = false; };
+  }, [familyId, grant]);
+  if (!s || !grant) return { key: null, gate: null };
+  if ("key" in s) return { key: s.key, gate: null };
+  if ("error" in s) return { key: null, gate: <GrantProblem code={s.error} /> };
+  return { key: null, gate: <GrantConfirm familyId={familyId} grant={grant} granter={s.confirm} /> };
+}
+
+function GrantProblem({ code }: { code: "BAD" | "UNSIGNED" | "UNTRUSTED" }) {
+  const t = useTranslations("Family");
+  return (
+    <section role="alert" className="flex flex-col gap-2 rounded-xl border border-destructive p-4">
+      <h2 className="font-medium text-destructive">{t("grantCheck.problemTitle")}</h2>
+      <p className="text-sm">{t(`grantCheck.${code}`)}</p>
+    </section>
+  );
+}
+
+/** One-time: the member confirms who gave them this key (granter fingerprint, out of band), then signs it themselves. */
+function GrantConfirm({ familyId, grant, granter }: { familyId: string; grant: GrantB64; granter: GrantB64["granter"] }) {
+  const f = useRun();
+  const [fp, setFp] = useState("");
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    if (granter) void fingerprint(fromBase64(granter.publicKey), fromBase64(granter.signingPublicKey)).then(setFp);
+  }, [granter]);
+  const accept = () => f.run(async () => {
+    const me = vaultOrThrow();
+    const sig = await endorseGrant(me, familyId, grant, readPin(pinKey(me, familyId, grant.keyVersion)));
+    return acceptGrant({ familyId, keyVersion: grant.keyVersion, wrappedVaultKey: grant.wrapped, signature: toBase64(sig) });
+  });
+  return (
+    <Section title={f.t("grantCheck.title")}>
+      {granter ? (
+        <>
+          <p className="text-sm text-muted-foreground">{f.t("grantCheck.intro", { name: granter.name })}</p>
+          <code className="font-mono text-sm tracking-wide break-all select-all">{fp}</code>
+          <Check id="grant-ok" label={f.t("grantCheck.confirm", { name: granter.name })} checked={ok} onChange={(e) => setOk(e.target.checked)} />
+        </>
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">{f.t("grantCheck.legacyIntro")}</p>
+          <Check id="grant-ok" label={f.t("grantCheck.legacyConfirm")} checked={ok} onChange={(e) => setOk(e.target.checked)} />
+        </>
+      )}
+      <Button size="sm" className="self-start" disabled={!ok || (granter !== null && !fp) || f.busy} onClick={accept}>
+        {f.busy ? f.t("busy") : f.t("grantCheck.submit")}
+      </Button>
+      <Alert msg={f.error} />
+    </Section>
   );
 }
 
