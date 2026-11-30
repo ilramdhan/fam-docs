@@ -4,7 +4,7 @@ import { Network, Pencil, Printer, Users, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { initials } from "@/components/app-shell/types";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
@@ -105,7 +105,8 @@ export function FamilyTree({ familyId, grant, rows, docs, role, back }: {
   const [tab, setTab] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const select = useCallback((id: string) => setSel(id), []);
+  const opener = useRef<HTMLElement | null>(null); // Radix has no trigger for the sheet, so hand focus back to the button that opened it
+  const select = useCallback((id: string) => { if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement; setSel(id); }, []);
   const person = people.find((p) => p.id === sel) ?? null;
   const hasRelations = useMemo(() => people.some((p) => (p.p?.parents?.length ?? 0) + (p.p?.spouses?.length ?? 0) > 0), [people]);
   const base = `/${locale}/family/${familyId}`;
@@ -129,9 +130,9 @@ export function FamilyTree({ familyId, grant, rows, docs, role, back }: {
             <p className="rounded-lg border bg-muted/50 p-3 text-sm print:hidden">{t("noRelations")} <Link href={`${base}/people`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t("goPeople")}</Link></p>
           )}
           <Tabs value={tab ?? (desktop ? "tree" : "list")} onValueChange={setTab} className="print:hidden">
-            <TabsList className="h-11">
-              <TabsTrigger value="tree" className="min-h-9 px-4"><Network aria-hidden />{t("tabTree")}</TabsTrigger>
-              <TabsTrigger value="list" className="min-h-9 px-4">{t("tabList")}</TabsTrigger>
+            <TabsList className="group-data-[orientation=horizontal]/tabs:h-12">
+              <TabsTrigger value="tree" className="min-h-11 px-4"><Network aria-hidden />{t("tabTree")}</TabsTrigger>
+              <TabsTrigger value="list" className="min-h-11 px-4">{t("tabList")}</TabsTrigger>
             </TabsList>
             <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
               <TabsContent value="tree" className="m-0 h-[70dvh] min-h-96 overflow-hidden rounded-xl border"><TreeGraph people={people} selectedId={sel} onSelect={select} /></TabsContent>
@@ -143,7 +144,7 @@ export function FamilyTree({ familyId, grant, rows, docs, role, back }: {
           <div className="tree-print hidden print:block"><h1 className="mb-4 text-2xl font-semibold">{t("title")}</h1><TreeOutline people={people} selectedId={null} onSelect={select} interactive={false} /></div>
           {!desktop && (
             <Sheet open={!!person} onOpenChange={(o) => { if (!o) setSel(null); }}>
-              <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto p-4">
+              <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto p-4" onCloseAutoFocus={(e) => { if (opener.current?.isConnected) { e.preventDefault(); opener.current.focus(); } }}>
                 <SheetHeader className="p-0"><SheetTitle className="sr-only">{t("panel")}</SheetTitle><SheetDescription className="sr-only">{t("panel")}</SheetDescription></SheetHeader>
                 {panel}
               </SheetContent>

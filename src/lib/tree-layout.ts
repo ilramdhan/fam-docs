@@ -36,11 +36,28 @@ export function layoutTree(people: PersonNode[]): { nodes: TreeNode[]; edges: Tr
     if (ps.length) link(`u:${[...ps].sort().join("+")}`, id);
   }
   dagre.layout(d);
+  // dagre only minimises crossings, so a couple can end up split by a sibling. Per rank, pull each spouse next to its
+  // partner (reusing the same x slots), then centre every union under its parents.
+  const xs = new Map<string, number>();
+  const ranks = new Map<number, string[]>();
+  for (const id of ids) ranks.set(d.node(id).y, [...(ranks.get(d.node(id).y) ?? []), id]);
+  for (const row of ranks.values()) {
+    const slots = row.map((id) => d.node(id).x).sort((a, b) => a - b);
+    const order: string[] = [], seen = new Set<string>();
+    const place = (id: string) => {
+      if (seen.has(id)) return;
+      seen.add(id); order.push(id);
+      for (const s of g.spouses.get(id)!) if (row.includes(s)) place(s);
+    };
+    for (const id of [...row].sort((a, b) => d.node(a).x - d.node(b).x)) place(id);
+    order.forEach((id, i) => xs.set(id, slots[i]!));
+  }
+  for (const [key, ps] of unions) d.node(`u:${key}`).x = ps.reduce((a, q) => a + (xs.get(q) ?? d.node(q).x), 0) / ps.length;
   const nodes = [...ids, ...[...unions.keys()].map((k) => `u:${k}`)].map((id): TreeNode => {
     const n = d.node(id);
     const person = !id.startsWith("u:");
     const w = person ? NODE_W : 1, h = person ? NODE_H : 1;
-    return { id, type: person ? "person" : "union", position: { x: n.x - w / 2, y: n.y - h / 2 }, width: w, height: h, data: person ? { personId: id } : {} };
+    return { id, type: person ? "person" : "union", position: { x: (xs.get(id) ?? n.x) - w / 2, y: n.y - h / 2 }, width: w, height: h, data: person ? { personId: id } : {} };
   });
   return { nodes, edges };
 }

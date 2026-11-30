@@ -30,3 +30,13 @@ describe("layoutTree", () => {
     expect(layoutTree([...ppl].reverse())).toEqual(layoutTree(ppl));
   });
 });
+
+describe("layoutTree couples", () => {
+  it("keeps spouses adjacent when a sibling would split them", () => {
+    const ppl = [n("g1", [], ["g2"]), n("g2"), n("b", ["g1", "g2"], ["s"]), n("a", ["g1", "g2"], ["h"]), n("s"), n("h"), n("k1", ["b", "s"]), n("k2", ["a", "h"])];
+    const r = layoutTree(ppl);
+    const x = (id: string) => pos(r, id).x;
+    const row = ["b", "a", "s", "h"].sort((p, q) => x(p) - x(q));
+    for (const [p, q] of [["b", "s"], ["a", "h"]] as [string, string][]) expect(Math.abs(row.indexOf(p) - row.indexOf(q))).toBe(1);
+  });
+});

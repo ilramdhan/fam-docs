@@ -99,7 +99,7 @@ export default function TreeGraph({ people, selectedId, onSelect }: { people: Pe
   const sig = layout.nodes.map((n) => `${n.id}${n.position.x}${n.position.y}`).join("|");
   return (
     <ReactFlow key={sig} nodes={nodes} edges={edges} nodeTypes={nodeTypes} forceColorMode={resolvedTheme === "dark" ? "dark" : "light"}
-      fitView fitViewOptions={{ padding: 0.2, maxZoom: 1 }} minZoom={0.1} maxZoom={2}
+      fitView fitViewOptions={{ padding: 0.2, minZoom: 0.62, maxZoom: 1 }} minZoom={0.1} maxZoom={2}
       nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} nodesFocusable={false} edgesFocusable={false}
       aria-label={t("graphLabel")} style={{ backgroundColor: "var(--card)" }}
       ariaLabelConfig={{
