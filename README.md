@@ -56,6 +56,11 @@ The list is sorted so expired and soon-to-expire documents come first. Each row 
 | <img src="docs/screenshots/family.png" alt="Family page with members, roles and invitations"> | <img src="docs/screenshots/people.png" alt="People list"> |
 | Roles are owner, admin, editor and viewer. New members get the family key only after an admin confirms their key fingerprint. | People are the owners of documents (you, your spouse, your kids). Names are encrypted. |
 
+| Family tree | Family tree on mobile |
+|---|---|
+| <img src="docs/screenshots/family-tree.png" alt="Family tree with a person panel showing details and documents"> | <img src="docs/screenshots/mobile-tree.png" alt="Family tree outline on mobile, grouped by generation"> |
+| Click a person for details and their documents. Export the tree as a PNG or print it. Relationships are encrypted like everything else. | On phones the tree opens as a list grouped by generation. |
+
 <img src="docs/screenshots/audit.png" alt="Audit log table with filters" width="100%">
 
 The audit log records who did what and when. Rows are append-only at the database level (a trigger rejects `UPDATE` and `DELETE`) and are purged after 365 days.

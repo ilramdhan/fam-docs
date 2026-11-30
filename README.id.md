@@ -56,6 +56,11 @@ Daftar diurutkan agar dokumen yang sudah dan akan segera kedaluwarsa muncul pali
 | <img src="docs/screenshots/family.png" alt="Halaman keluarga dengan anggota, peran, dan undangan"> | <img src="docs/screenshots/people.png" alt="Daftar orang"> |
 | Perannya owner, admin, editor, dan viewer. Anggota baru baru mendapat kunci keluarga setelah admin mengonfirmasi fingerprint kunci mereka. | Orang adalah pemilik dokumen (Anda, pasangan, anak). Nama dienkripsi. |
 
+| Silsilah keluarga | Silsilah di ponsel |
+|---|---|
+| <img src="docs/screenshots/family-tree.png" alt="Silsilah keluarga dengan panel orang berisi detail dan dokumen"> | <img src="docs/screenshots/mobile-tree.png" alt="Daftar silsilah di ponsel, dikelompokkan per generasi"> |
+| Klik seseorang untuk detail dan dokumennya. Ekspor silsilah sebagai PNG atau cetak. Relasi dienkripsi seperti data lainnya. | Di ponsel silsilah tampil sebagai daftar per generasi. |
+
 <img src="docs/screenshots/audit.png" alt="Tabel log audit dengan filter" width="100%">
 
 Log audit mencatat siapa melakukan apa dan kapan. Barisnya hanya bisa ditambah (append-only) di level database (trigger menolak `UPDATE` dan `DELETE`) dan dihapus setelah 365 hari.
