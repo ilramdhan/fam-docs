@@ -10,7 +10,7 @@ type P = { params: Promise<{ locale: string; token: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "Family" });
-  return { title: `${t("accept.title")} · FamDocs` };
+  return { title: t("accept.title") };
 }
 
 /** Nothing about the invitation is revealed before sign-in; validity is checked only on accept. */

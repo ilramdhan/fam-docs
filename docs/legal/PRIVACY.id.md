@@ -2,17 +2,13 @@
 
 > 🌐 **English**: [PRIVACY.md](PRIVACY.md) (terjemahan; versi Bahasa Indonesia ini yang berlaku)
 
-> **Templat, bukan nasihat hukum.** Ini adalah templat untuk orang atau organisasi yang men-deploy instance FamDocs. Pihak tersebut adalah **Pengendali Data Pribadi** berdasarkan Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Isi semua placeholder di `[KURUNG SIKU]`, konfirmasi setiap sub-prosesor, dan minta pengacara meninjau teks ini sebelum digunakan.
-> Proyek FamDocs dan para penulisnya **bukan** pengendali data dan **tidak** menjalankan layanan hosting. Mereka tidak menerima, menyimpan, atau melihat data Anda.
 > Versi Bahasa Indonesia ini adalah teks utama dan yang berlaku.
 
 | Field | Nilai |
 |---|---|
-| Versi kebijakan | `[VERSI]` (mis. `1.0`) |
-| Tanggal berlaku | `[TANGGAL BERLAKU]` |
-| Domain instance | `[DOMAIN]` |
-
-> **Versi:** aplikasi mencatat versi yang disetujui di `users.pdp_consent_version`. Setiap kali kebijakan ini berubah secara material, **naikkan string versinya** (`PDP_CONSENT_VERSION` di `src/lib/signup.ts`, ditampilkan sebagai "Versi: ..." di `/privacy` dan `/terms`) dan minta setiap pengguna menyetujui sebelum memakai aplikasi.
+| Versi kebijakan | `2026-11-30` |
+| Tanggal berlaku | 30 November 2026 |
+| Domain instance | [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev) |
 
 ---
 
@@ -20,12 +16,12 @@
 
 Pengendali data untuk instance ini adalah:
 
-- **Nama:** `[NAMA PENGENDALI]`
-- **Email kontak:** `[EMAIL KONTAK]`
-- **Alamat:** `[ALAMAT]`
-- **Instance:** `[DOMAIN]`
+- **Nama:** Ilham Ramadhan (perseorangan)
+- **Email kontak:** [me@ilramdhan.dev](mailto:me@ilramdhan.dev)
+- **Alamat:** Klaten, Jawa Tengah, Indonesia
+- **Instance:** [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev)
 
-Pengendali menentukan mengapa dan bagaimana data pribadi diproses di instance ini. Penulis perangkat lunak FamDocs bukan pengendali maupun prosesor untuk instance ini.
+Pengendali menentukan mengapa dan bagaimana data pribadi diproses di instance ini. Instance ini dioperasikan oleh Ilham Ramadhan sebagai pengendali data. Akses ke instance ini hanya melalui undangan (pendaftaran tertutup). Pihak lain yang menjalankan FamDocs sendiri (self-hosting) adalah pengendali untuk instance mereka masing-masing, bukan untuk instance ini.
 
 ## 2. Apa itu FamDocs
 
@@ -52,8 +48,9 @@ Pengendali dan server hanya menyimpan ciphertext untuk data ini. Mereka tidak da
 | Kata sandi (dalam bentuk hash, bukan teks asli) | Masuk; hashing dilakukan oleh pustaka autentikasi |
 | Kredensial publik verifikasi dua langkah (TOTP) dan passkey | Verifikasi kedua saat masuk |
 | Sesi (termasuk alamat IP dan user agent browser, disimpan sampai sesi berakhir, maksimal 7 hari) | Menjaga Anda tetap masuk dengan aman |
+| Tautan akun Google dan token OAuth (token disimpan terenkripsi di server), hanya bila Anda memilih masuk dengan Google | Masuk dengan Google |
 | Kategori dokumen (mis. "SIM"), tanggal terbit dan kedaluwarsa | Daftar, filter, dan pengingat kedaluwarsa |
-| Pengaturan pengingat | Menentukan kapan pengingat dikirim |
+| Pengaturan pengingat dan catatan pengingat yang sudah dikirim | Menentukan kapan pengingat dikirim dan mencegah pengiriman ganda |
 | Ukuran file, tipe file (MIME), cap waktu | Kuota penyimpanan, validasi, pengurutan |
 | Nama keluarga (**tidak terenkripsi**; hindari nama lengkap atau detail sensitif), keanggotaan, dan peran dalam keluarga | Kontrol akses, tampilan, email undangan |
 | Undangan (email dan token undangan dalam bentuk hash) | Mengundang anggota keluarga |
@@ -65,7 +62,7 @@ Kami tidak menyimpan nama dokumen, nomor dokumen, atau isi file dalam bentuk pla
 
 ### 3.3 Cookie
 
-FamDocs hanya menggunakan **cookie sesi dan keamanan yang esensial** (untuk masuk, menjaga sesi, dan melindungi dari permintaan palsu). FamDocs tidak menggunakan cookie analitik, iklan, atau pelacakan. `[KONFIRMASI: jika pengendali menambah analitik, iklan, atau pelacak, bagian ini wajib diperbarui dan persetujuan diminta]`
+FamDocs hanya menggunakan **cookie sesi dan keamanan yang esensial** (untuk masuk, menjaga sesi, dan melindungi dari permintaan palsu). Instance ini tidak menggunakan cookie atau pelacak analitik maupun iklan. Bila ini berubah, kebijakan ini diperbarui dan persetujuan Anda diminta.
 
 ## 4. Tujuan dan dasar pemrosesan
 
@@ -77,23 +74,23 @@ FamDocs hanya menggunakan **cookie sesi dan keamanan yang esensial** (untuk masu
 | Keamanan, pencegahan penyalahgunaan, jejak audit | Catatan audit, alamat IP sesi, catatan rate limit | Kepentingan sah pengendali untuk mengamankan layanan |
 | Menyimpan bukti persetujuan | Versi dan waktu persetujuan | Kewajiban hukum / kepentingan sah |
 
-**Email pengingat** hanya berisi kategori dokumen dan tanggal (misalnya: "1 dokumen SIM kedaluwarsa 12 Des 2026"). Email tidak pernah berisi nama, nomor dokumen, atau detail lainnya.
+**Email pengingat** hanya berisi kategori dokumen dan tanggal (misalnya: "- 1 dokumen SIM, kedaluwarsa 12 Des 2026"). Email tidak pernah berisi nama, nomor dokumen, atau detail lainnya, hanya tautan ke aplikasi. Pengingat dikirim ke pemilik, admin, dan editor keluarga, serta ke pengguna yang tertaut pada person pemilik dokumen, selama alamat email mereka terverifikasi dan pengingat email aktif.
 
 ## 5. Sub-prosesor
 
-Pengendali menggunakan penyedia layanan berikut. Setiap entri wajib dikonfirmasi oleh pengendali untuk instance-nya.
+Pengendali menggunakan penyedia layanan berikut sebagai sub-prosesor.
 
-| Penyedia | Peran | Lokasi | Status |
+| Penyedia | Peran | Lokasi | Dasar dan pengamanan |
 |---|---|---|---|
-| Vercel | Hosting aplikasi | Amerika Serikat `[KONFIRMASI]` | `[KONFIRMASI]` |
-| Neon | Basis data Postgres | Wilayah yang dipilih pengendali: `[WILAYAH NEON]` | `[KONFIRMASI]` |
-| Cloudflare | Penyimpanan objek (R2) untuk file terenkripsi; Turnstile perlindungan bot | `[KONFIRMASI]` | `[KONFIRMASI]` |
-| Resend | Pengiriman email (undangan, reset sandi, pengingat) | `[KONFIRMASI]` | `[KONFIRMASI]` |
-| Google | Hanya bila masuk dengan Google diaktifkan oleh pengendali | `[KONFIRMASI]` | `[KONFIRMASI — hapus baris ini bila tidak dipakai]` |
+| Vercel | Hosting aplikasi dan fungsi serverless | Amerika Serikat | Perjanjian Pemrosesan Data (DPA) / ketentuan kontraktual standar penyedia; isi file dan sebagian besar detail dokumen dienkripsi end-to-end sebelum meninggalkan browser |
+| Neon | Basis data Postgres | Singapura (AWS ap-southeast-1) | DPA / ketentuan kontraktual standar penyedia; isi file dan sebagian besar detail dokumen dienkripsi end-to-end sebelum meninggalkan browser |
+| Cloudflare | Penyimpanan objek R2 untuk file terenkripsi, perlindungan bot Turnstile, dan DNS | Jaringan global (lokasi bucket R2 dipilih otomatis oleh Cloudflare) | DPA / ketentuan kontraktual standar penyedia; file disimpan hanya sebagai ciphertext end-to-end |
+| Resend | Email transaksional (undangan, verifikasi, reset sandi, pengingat) | Amerika Serikat | DPA / ketentuan kontraktual standar penyedia; email pengingat hanya berisi kategori dan tanggal |
+| Google | Masuk dengan Google (aktif di instance ini; hanya bila Anda memilihnya) | Amerika Serikat / global | Ketentuan dan DPA penyedia; hanya dipakai bila Anda memilih masuk dengan Google |
 
 ## 6. Transfer lintas negara
 
-Sebagian sub-prosesor mungkin memproses data di luar Indonesia (misalnya Vercel di Amerika Serikat). Berdasarkan UU PDP Pasal 56, transfer data ke luar wilayah Indonesia harus memastikan tingkat pelindungan yang memadai, atau memperoleh persetujuan Anda. `[KONFIRMASI: pengendali wajib menilai dan mendokumentasikan dasar transfer lintas negara ini]`. Karena isi file dienkripsi end-to-end, data terenkripsi yang disimpan di luar negeri tidak dapat dibaca oleh penyedia tersebut, tetapi data plaintext pada bagian 3.2 dapat dibaca.
+Sebagian sub-prosesor memproses data di luar Indonesia (Amerika Serikat, Singapura, dan jaringan global Cloudflare). Berdasarkan UU PDP Pasal 56, transfer data ke luar wilayah Indonesia harus memastikan tingkat pelindungan yang memadai. Pengendali telah menilai pelindungan yang diberikan penyedia tersebut (perjanjian pemrosesan data, enkripsi saat transit, dan enkripsi end-to-end atas isi file dan sebagian besar detail dokumen). Dengan memberikan persetujuan saat mendaftar, Anda juga menyetujui transfer data plaintext yang tercantum pada bagian 3.2 ke negara-negara tersebut. Data terenkripsi yang disimpan di luar negeri tidak dapat dibaca oleh penyedia, tetapi **data plaintext pada bagian 3.2 dapat dibaca oleh infrastruktur penyedia tersebut**.
 
 ## 7. Masa simpan
 
@@ -101,18 +98,19 @@ Sebagian sub-prosesor mungkin memproses data di luar Indonesia (misalnya Vercel 
 |---|---|
 | Catatan audit | 365 hari, lalu dihapus. Setelah akun dihapus, hanya ID pengguna Anda yang disimpan sampai saat itu |
 | Undangan | Dihapus 30 hari setelah kedaluwarsa atau diterima |
-| Item yang dihapus sementara (dokumen, person, keluarga) | Dihapus permanen 30 hari setelah dihapus |
+| Person yang dihapus | Dihapus permanen 30 hari setelah dihapus, bila tidak ada dokumen yang masih merujuk padanya |
+| Dokumen yang dihapus | Dihapus segera dari basis data; file terenkripsinya dihapus dari penyimpanan segera setelahnya (bila penghapusan gagal, ciphertext yatim dapat tersisa tanpa dapat dibaca) |
 | Sesi dan token verifikasi yang kedaluwarsa | Dihapus setelah kedaluwarsa |
 | Unggahan tertunda yang ditinggalkan | Dihapus setelah 1 hari |
 | Data akun dan file terenkripsi | Sampai Anda menghapus akun (atau pengendali menutup instance) |
-| Cadangan yang disimpan pengendali | `[KONFIRMASI: masa simpan cadangan]` |
+| Cadangan | Tidak ada cadangan terpisah selain jendela pemulihan point-in-time dari penyedia basis data (Neon), paling lama 7 hari; setelah itu data yang dihapus hilang |
 
 ## 8. Hak Anda sebagai subjek data
 
 Berdasarkan UU PDP Pasal 5 sampai 13, Anda berhak untuk:
 
 1. **Mengakses dan mengekspor** data Anda. **Pengaturan > Privasi** mengunduh satu file JSON (perlu masuk baru-baru ini). Isinya profil, keanggotaan, metadata plaintext (misalnya kategori dokumen, tanggal, ukuran file, dan log audit Anda sendiri), serta field terenkripsi dalam bentuk ciphertext base64. File dokumen tidak ada di dalam JSON. File tetap terenkripsi di penyimpanan, dan Anda mengunduh serta mendekripsinya di aplikasi. Ekspor tidak pernah memuat kata sandi, rahasia verifikasi dua langkah, kode cadangan, sesi, passkey, atau token OAuth.
-2. **Memperbaiki** data yang tidak akurat (misalnya mengedit dokumen).
+2. **Memperbaiki** data yang tidak akurat (misalnya mengedit dokumen atau nama akun).
 3. **Menghapus** akun dan data Anda. **Pengaturan > Privasi** menghapusnya (perlu masuk baru-baru ini dan mengetik alamat email Anda).
 4. **Menarik persetujuan** kapan saja, tanpa memengaruhi pemrosesan yang telah dilakukan sebelumnya.
 5. **Menolak** pemrosesan tertentu, termasuk penggunaan pengingat yang tidak Anda inginkan.
@@ -120,11 +118,11 @@ Berdasarkan UU PDP Pasal 5 sampai 13, Anda berhak untuk:
 
 **Cara menggunakan hak Anda:**
 - Di aplikasi: buka **Pengaturan > Privasi** untuk mengekspor data dan menghapus akun, bila tersedia.
-- Melalui email: kirim permintaan Anda ke `[EMAIL KONTAK]`, dari alamat email yang terdaftar pada akun.
+- Melalui email: kirim permintaan Anda ke [me@ilramdhan.dev](mailto:me@ilramdhan.dev), dari alamat email yang terdaftar pada akun.
 
-**Waktu respons:** `[WAKTU RESPONS]` (kami menargetkan respons sesuai UU PDP; untuk permintaan yang memerlukan beberapa tahap, pengendali merespons paling lama 3 x 24 jam bila memungkinkan, dan memberi tahu Anda bila diperlukan waktu lebih lama).
+**Waktu respons:** paling lambat 3 x 24 jam untuk menanggapi atau menindaklanjuti permintaan Anda sepanjang UU PDP mewajibkannya. Bila diperlukan waktu lebih lama, kami memberi tahu Anda.
 
-Penghapusan akun menghapus permanen data pengguna Anda, sesi, kunci, keanggotaan, grant, dan preferensi. Keluarga yang hanya Anda anggotanya akan dihapus seluruhnya, termasuk dokumen dan file terenkripsinya. Penghapusan ditolak selama Anda adalah pemilik aktif terakhir dari keluarga yang masih memiliki anggota lain; serahkan kepemilikan atau keluarkan anggota lebih dulu. Owner instance tidak dapat menghapus akun selama masih ada pengguna lain. Undangan yang dikirim ke email Anda dihapus. Catatan audit hanya menyimpan ID pengguna Anda sampai masa simpannya habis. Sebagian data dapat ditahan untuk jangka waktu terbatas bila diwajibkan hukum (lihat bagian 7).
+Penghapusan akun menghapus permanen data pengguna Anda, sesi, kunci, keanggotaan, grant, dan preferensi. Keluarga yang hanya Anda anggotanya akan dihapus seluruhnya, termasuk dokumen dan file terenkripsinya. Penghapusan ditolak selama Anda adalah pemilik aktif terakhir dari keluarga yang masih memiliki anggota lain; serahkan kepemilikan atau keluarkan anggota lebih dulu. Owner instance tidak dapat menghapus akun selama masih ada pengguna lain. Undangan yang dikirim ke email Anda dihapus. Catatan audit hanya menyimpan ID pengguna Anda sampai masa simpannya habis. Data tersisa dapat bertahan sementara di jendela pemulihan penyedia basis data (bagian 7).
 
 ## 9. Data anak
 
@@ -144,16 +142,16 @@ Tidak ada sistem yang sepenuhnya aman. **Penting:** enkripsi dirancang agar peng
 
 ## 11. Pengaduan
 
-Bila Anda yakin data Anda diproses secara melawan hukum, Anda dapat mengajukan pengaduan kepada `[LEMBAGA YANG BERWENANG — lembaga PDP setelah dibentuk, atau instansi yang berwenang saat ini]`, dan sebaiknya menghubungi pengendali di `[EMAIL KONTAK]` terlebih dahulu.
+Bila Anda yakin data Anda diproses secara melawan hukum, Anda dapat mengajukan pengaduan kepada lembaga pelindungan data pribadi yang berwenang berdasarkan UU PDP atau, selama lembaga tersebut belum beroperasi, kepada Kementerian Komunikasi dan Digital. Kami berharap Anda menghubungi pengendali di [me@ilramdhan.dev](mailto:me@ilramdhan.dev) terlebih dahulu.
 
 ## 12. Perubahan kebijakan
 
-Pengendali dapat memperbarui kebijakan ini. Bila perubahan bersifat material, versi kebijakan dinaikkan, tanggal berlaku diperbarui, dan setiap pengguna wajib menyetujui versi baru sebelum memakai aplikasi. Versi sebelumnya dapat diminta melalui `[EMAIL KONTAK]`.
+Pengendali dapat memperbarui kebijakan ini. Bila perubahan bersifat material, versi kebijakan dinaikkan, tanggal berlaku diperbarui, dan setiap pengguna wajib menyetujui versi baru sebelum memakai aplikasi. Versi sebelumnya dapat diminta melalui [me@ilramdhan.dev](mailto:me@ilramdhan.dev).
 
 ## 13. Kontak
 
-Pertanyaan privasi: `[EMAIL KONTAK]`. Pengendali: `[NAMA PENGENDALI]`.
+Pertanyaan privasi: [me@ilramdhan.dev](mailto:me@ilramdhan.dev). Pengendali: Ilham Ramadhan.
 
 ---
 
-*Versi kebijakan `[VERSI]`, berlaku sejak `[TANGGAL BERLAKU]`. Terakhir ditinjau pengacara pada `[TANGGAL]`.*
+*Versi kebijakan 2026-11-30, berlaku sejak 30 November 2026.*

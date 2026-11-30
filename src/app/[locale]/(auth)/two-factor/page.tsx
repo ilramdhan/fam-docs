@@ -4,7 +4,7 @@ import { TwoFactorForm } from "@/components/auth-forms";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "Auth" });
-  return { title: `${t("twoFactor.title")} · FamDocs` };
+  return { title: t("twoFactor.title") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

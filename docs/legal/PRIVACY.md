@@ -2,17 +2,13 @@
 
 > 🌐 **Bahasa Indonesia**: [PRIVACY.id.md](PRIVACY.id.md) (versi utama / governing text)
 
-> **Template, not legal advice.** This is a template for the person or organisation that deploys a FamDocs instance. That person is the **data controller** (*Pengendali Data Pribadi*) under Indonesia's Law No. 27/2022 on Personal Data Protection (UU PDP). Fill every placeholder in `[BRACKETS]`, confirm each sub-processor, and have the text reviewed by a lawyer before use.
-> The FamDocs project and its authors are **not** the controller and operate **no** hosted service. They do not receive, store, or see your data.
 > The Indonesian version is the primary and governing text. This English version is a translation for convenience.
 
 | Field | Value |
 |---|---|
-| Policy version | `[VERSI]` (e.g. `1.0`) |
-| Effective date | `[TANGGAL BERLAKU]` |
-| Instance domain | `[DOMAIN]` |
-
-> **Versioning:** the app records the accepted version in `users.pdp_consent_version`. Whenever this policy changes in a way that matters to users, **bump the version string** (`PDP_CONSENT_VERSION` in `src/lib/signup.ts`, shown as "Version: ..." on `/privacy` and `/terms`) and require every user to accept again before using the app.
+| Policy version | `2026-11-30` |
+| Effective date | 30 November 2026 |
+| Instance domain | [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev) |
 
 ---
 
@@ -20,12 +16,12 @@
 
 The data controller for this instance is:
 
-- **Name:** `[NAMA PENGENDALI]`
-- **Contact email:** `[EMAIL KONTAK]`
-- **Address:** `[ALAMAT]`
-- **Instance:** `[DOMAIN]`
+- **Name:** Ilham Ramadhan (individual)
+- **Contact email:** [me@ilramdhan.dev](mailto:me@ilramdhan.dev)
+- **Address:** Klaten, Jawa Tengah, Indonesia
+- **Instance:** [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev)
 
-The controller decides why and how personal data is processed on this instance. The FamDocs software authors are not a controller or processor for this instance.
+The controller decides why and how personal data is processed on this instance. This instance is operated by Ilham Ramadhan as the data controller. Other people who self-host FamDocs are controllers of their own instances, not of this one. Access to this instance is by invitation only (registration is closed).
 
 ## 2. What FamDocs is
 
@@ -52,8 +48,9 @@ The controller and the server hold only ciphertext for these items. They cannot 
 | Password (hashed, not plaintext) | Sign-in; hashing is done by the authentication library |
 | Two-factor (TOTP) and passkey public credentials | Second-factor sign-in |
 | Sessions (including IP address and browser user agent, kept until the session expires, at most 7 days) | Keeping you signed in securely |
+| Google account link and OAuth tokens (tokens stored encrypted on the server), only if you choose Google sign-in | Sign in with Google |
 | Document category (e.g. "SIM"), issue and expiry dates | Listing, filtering, and expiry reminders |
-| Reminder settings | Deciding when to remind you |
+| Reminder settings and a record of reminders already sent | Deciding when to remind you and avoiding duplicates |
 | File size, file type (MIME), timestamps | Storage quota, validation, sorting |
 | Family name (**not encrypted**; avoid putting full names or other sensitive details in it), membership and roles | Access control, display, invitation emails |
 | Invitations (email and a hashed invitation token) | Inviting family members |
@@ -65,7 +62,7 @@ We do not store document names, numbers, or file contents in plaintext.
 
 ### 3.3 Cookies
 
-FamDocs uses only **essential session and security cookies** (signing in, keeping the session, protecting against forged requests). It does not use analytics, advertising, or tracking cookies. `[KONFIRMASI: jika pengendali menambah analitik, iklan, atau pelacak, wajib memperbarui bagian ini dan meminta persetujuan]`
+FamDocs uses only **essential session and security cookies** (signing in, keeping the session, protecting against forged requests). This instance uses no analytics or advertising cookies or trackers. If that changes, this policy will be updated and your consent requested.
 
 ## 4. Purposes and legal basis
 
@@ -77,23 +74,23 @@ FamDocs uses only **essential session and security cookies** (signing in, keepin
 | Security, abuse prevention, audit trail | Audit logs, session IP addresses, rate-limit records | Legitimate interest of the controller in securing the service |
 | Keeping proof of consent | Consent version and time | Legal obligation / legitimate interest |
 
-**Reminder emails** contain only the document category and date (for example: "1 dokumen SIM kedaluwarsa 12 Des 2026"). They never contain names, document numbers, or other details.
+**Reminder emails** contain only the document category and date (for example: "- 1 SIM document, expires 12 Dec 2026"). They never contain names, document numbers, or other details, only a link to the app. Reminders go to family owners, admins and editors, and to the user linked to the document holder's person record, as long as their email is verified and email reminders are on.
 
 ## 5. Sub-processors
 
-The controller uses the following service providers. Each must be confirmed by the controller for their instance.
+The controller uses the following service providers as sub-processors.
 
-| Provider | Role | Location | Status |
+| Provider | Role | Location | Basis and safeguards |
 |---|---|---|---|
-| Vercel | Application hosting | United States `[KONFIRMASI]` | `[KONFIRMASI]` |
-| Neon | Postgres database | Region chosen by the controller: `[WILAYAH NEON]` | `[KONFIRMASI]` |
-| Cloudflare | Object storage (R2) for encrypted files; Turnstile bot protection | `[KONFIRMASI]` | `[KONFIRMASI]` |
-| Resend | Sending emails (invitations, password reset, reminders) | `[KONFIRMASI]` | `[KONFIRMASI]` |
-| Google | Only if Google sign-in is enabled by the controller | `[KONFIRMASI]` | `[KONFIRMASI — hapus baris ini bila tidak dipakai]` |
+| Vercel | Application hosting and serverless functions | United States | Provider's Data Processing Agreement (DPA) / standard contractual terms; file contents and most document details are end-to-end encrypted before leaving the browser |
+| Neon | Postgres database | Singapore (AWS ap-southeast-1) | Provider's DPA / standard contractual terms; file contents and most document details are end-to-end encrypted before leaving the browser |
+| Cloudflare | R2 object storage for encrypted files, Turnstile bot protection, and DNS | Global network (R2 bucket location chosen automatically by Cloudflare) | Provider's DPA / standard contractual terms; files are stored only as end-to-end ciphertext |
+| Resend | Transactional email (invitations, verification, password reset, reminders) | United States | Provider's DPA / standard contractual terms; reminder emails contain only category and date |
+| Google | Sign in with Google (enabled on this instance; only if you choose it) | United States / global | Provider's terms and DPA; used only if you choose Google sign-in |
 
 ## 6. Cross-border transfers
 
-Some sub-processors may process data outside Indonesia (for example, Vercel in the United States). Under UU PDP Pasal 56, transfers outside Indonesia must ensure an adequate level of protection, or else obtain your consent. `[KONFIRMASI: pengendali wajib menilai dan mendokumentasikan dasar transfer lintas negara ini]`. Because file contents are encrypted end-to-end, the encrypted data stored abroad is not readable by those providers, but plaintext data in section 3.2 is.
+Some sub-processors process data outside Indonesia (United States, Singapore, and Cloudflare's global network). Under UU PDP Pasal 56, transfers outside Indonesia must ensure an adequate level of protection. The controller has assessed the protection offered by these providers (data processing agreements, encryption in transit, and end-to-end encryption of file contents and most document details). By consenting at sign-up, you also consent to the transfer of the plaintext data listed in section 3.2 to those countries. Encrypted data stored abroad is not readable by the providers, but **the plaintext data in section 3.2 is readable by those providers' infrastructure**.
 
 ## 7. Retention
 
@@ -101,18 +98,19 @@ Some sub-processors may process data outside Indonesia (for example, Vercel in t
 |---|---|
 | Audit log entries | 365 days, then deleted. After account deletion, only your user ID is kept until then |
 | Invitations | Deleted 30 days after expiry or acceptance |
-| Soft-deleted items (documents, persons, families) | Permanently deleted 30 days after deletion |
+| Deleted persons | Permanently deleted 30 days after deletion, if no document still refers to them |
+| Deleted documents | Removed from the database immediately; their encrypted files are deleted from storage right after (if that deletion fails, unreadable orphan ciphertext may remain) |
 | Expired sessions and verification tokens | Deleted once expired |
 | Abandoned pending uploads | Deleted after 1 day |
 | Account data and encrypted files | Until you delete your account (or the controller closes the instance) |
-| Backups kept by the controller | `[KONFIRMASI: masa simpan cadangan]` |
+| Backups | No separate backups beyond the database provider's point-in-time restore window (Neon), at most 7 days; after that, deleted data is gone |
 
 ## 8. Your rights as a data subject
 
 Under UU PDP Pasal 5 to 13 you have the right to:
 
 1. **Access and export** your data. **Settings > Privacy** downloads one JSON file (requires a recent sign-in). It contains your profile, memberships, plaintext metadata (for example document categories, dates, file sizes, and your own audit log), and encrypted fields as base64 ciphertext. Document files are not in the JSON. They stay encrypted in storage, and you download and decrypt them in the app. The export never includes your password, two-factor secret, backup codes, sessions, passkeys, or OAuth tokens.
-2. **Correction** of inaccurate data (for example, editing a document).
+2. **Correction** of inaccurate data (for example, editing a document or your account name).
 3. **Deletion** of your account and data. **Settings > Privacy** deletes it (requires a recent sign-in and typing your email address).
 4. **Withdraw consent** at any time, without affecting processing done before withdrawal.
 5. **Object** to certain processing, including direct use for reminders you do not want.
@@ -120,11 +118,11 @@ Under UU PDP Pasal 5 to 13 you have the right to:
 
 **How to exercise your rights:**
 - In the app: use **Settings > Privacy** to export data and delete your account, where available.
-- By email: send your request to `[EMAIL KONTAK]`, from the email address registered on the account.
+- By email: send your request to [me@ilramdhan.dev](mailto:me@ilramdhan.dev), from the email address registered on the account.
 
-**Response time:** `[WAKTU RESPONS]` (we aim for a response in accordance with UU PDP; for requests that need several steps, the controller responds within 3 x 24 hours where possible, and notifies you if more time is required).
+**Response time:** no later than 3 x 24 hours to acknowledge or act on your request where UU PDP requires it. If more time is needed, we tell you.
 
-Account deletion permanently removes your user record, sessions, keys, memberships, grants, and preferences. A family where you are the only member is deleted entirely, including its documents and encrypted files. Deletion is refused while you are the last active owner of a family with other members; hand over ownership or remove the members first. The instance owner cannot delete while other users exist. Invitations sent to your email are deleted. Audit rows keep only your user ID until they expire. Some data may be retained for a limited period where the law requires it (see section 7).
+Account deletion permanently removes your user record, sessions, keys, memberships, grants, and preferences. A family where you are the only member is deleted entirely, including its documents and encrypted files. Deletion is refused while you are the last active owner of a family with other members; hand over ownership or remove the members first. The instance owner cannot delete while other users exist. Invitations sent to your email are deleted. Audit rows keep only your user ID until they expire. Remaining data may persist briefly in the database provider's restore window (section 7).
 
 ## 9. Children's data
 
@@ -144,16 +142,16 @@ No system is perfectly secure. **Important:** the encryption is designed so that
 
 ## 11. Complaints
 
-If you believe your data was processed unlawfully, you may complain to the competent authority, `[LEMBAGA YANG BERWENANG — lembaga PDP setelah dibentuk, atau instansi yang berwenang saat ini]`, and to the controller at `[EMAIL KONTAK]` first.
+If you believe your data was processed unlawfully, you may complain to the personal data protection authority established under UU PDP or, while it is not yet operating, to the Ministry of Communication and Digital Affairs (Kementerian Komunikasi dan Digital). We ask that you contact the controller at [me@ilramdhan.dev](mailto:me@ilramdhan.dev) first.
 
 ## 12. Changes to this policy
 
-The controller may update this policy. When the change is material, the policy version is increased, the effective date is updated, and every user must accept the new version before using the app. Past versions can be requested from `[EMAIL KONTAK]`.
+The controller may update this policy. When the change is material, the policy version is increased, the effective date is updated, and every user must accept the new version before using the app. Past versions can be requested from [me@ilramdhan.dev](mailto:me@ilramdhan.dev).
 
 ## 13. Contact
 
-Privacy questions: `[EMAIL KONTAK]`. Controller: `[NAMA PENGENDALI]`.
+Privacy questions: [me@ilramdhan.dev](mailto:me@ilramdhan.dev). Controller: Ilham Ramadhan.
 
 ---
 
-*Policy version `[VERSI]`, effective `[TANGGAL BERLAKU]`. Last reviewed by a lawyer on `[TANGGAL]`.*
+*Policy version 2026-11-30, effective 30 November 2026.*

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="FamDocs">
+  <defs>
+    <linearGradient id="fd-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2997ff"/>
+      <stop offset="1" stop-color="#0058c2"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="114" fill="url(#fd-bg)"/>
+  <!-- back document: the family's other papers -->
+  <rect x="118" y="132" width="208" height="272" rx="28" fill="#fff" opacity=".38" transform="rotate(-9 222 268)"/>
+  <!-- front document with folded corner -->
+  <path d="M190 112H306L366 172V372a28 28 0 0 1-28 28H190a28 28 0 0 1-28-28V140a28 28 0 0 1 28-28Z" fill="#fff"/>
+  <path d="M306 112V152a20 20 0 0 0 20 20H366Z" fill="#b9d8ff"/>
+  <!-- keyhole: only the family holds the key -->
+  <circle cx="264" cy="248" r="32" fill="#0066cc"/>
+  <path d="M248 266 237 330H291L280 266Z" fill="#0066cc"/>
+</svg>

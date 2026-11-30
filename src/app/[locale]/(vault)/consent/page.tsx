@@ -7,7 +7,7 @@ import { requireSession } from "@/server/session";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "Consent" });
-  return { title: `${t("title")} · FamDocs` };
+  return { title: t("title") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

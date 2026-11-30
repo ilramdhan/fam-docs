@@ -14,7 +14,7 @@ type P = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "Settings" });
-  return { title: `${t("title")} · FamDocs` };
+  return { title: t("title") };
 }
 
 /** User-scoped settings (no family data, so no vault/requireFamily). Phase 9 adds profile/security/privacy sections. */

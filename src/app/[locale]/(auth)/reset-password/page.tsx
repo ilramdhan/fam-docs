@@ -4,7 +4,7 @@ import { ResetPasswordForm } from "@/components/auth-forms";
 import { authPageProps } from "@/server/session";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "Auth" });
-  return { title: `${t("reset.title")} · FamDocs` };
+  return { title: t("reset.title") };
 }
 
 export default async function Page({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {

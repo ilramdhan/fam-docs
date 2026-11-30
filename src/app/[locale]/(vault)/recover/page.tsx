@@ -5,7 +5,7 @@ import { vaultPage } from "@/server/vault";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "Vault" });
-  return { title: `${t("recover.title")} · FamDocs` };
+  return { title: t("recover.title") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

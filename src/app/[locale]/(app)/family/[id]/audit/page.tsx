@@ -11,7 +11,7 @@ type P = { params: Promise<{ locale: string; id: string }>; searchParams: Promis
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "Audit" });
-  return { title: `${t("title")} · FamDocs` };
+  return { title: t("title") };
 }
 
 export default async function Page({ params, searchParams }: P) {
