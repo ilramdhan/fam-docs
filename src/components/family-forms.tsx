@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { AuthCard, SubmitButton } from "@/components/auth-ui";
+import { PageHeader, Panel } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,12 +39,7 @@ function useRun() {
 }
 
 const Alert = ({ msg }: { msg: string }) => <p role="alert" aria-live="assertive" className="min-h-5 text-sm text-destructive">{msg}</p>;
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-3 rounded-xl border p-4">
-    <h2 className="font-medium">{title}</h2>
-    {children}
-  </section>
-);
+const Section = ({ title, children }: { title: string; children: ReactNode }) => <Panel title={title}>{children}</Panel>;
 const val = (e: FormEvent<HTMLFormElement>, k: string) => String(new FormData(e.currentTarget).get(k) ?? "");
 const vaultOrThrow = () => { const v = getVault(); if (!v) throw new Error("locked"); return v; };
 
@@ -81,13 +78,13 @@ export function FamilyList({ items }: { items: { id: string; name: string; role:
   };
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{f.t("list.title")}</h1>
-      {items.length === 0 ? <p className="text-sm text-muted-foreground">{f.t("list.empty")}</p> : (
-        <ul className="flex flex-col gap-2">
+      <PageHeader title={f.t("list.title")} description={items.length === 0 ? f.t("list.empty") : undefined} />
+      {items.length > 0 && (
+        <ul className="grid gap-3 sm:grid-cols-2">
           {items.map((x) => (
             <li key={x.id}>
-              <Link href={`/${locale}/family/${x.id}`} className="flex justify-between min-h-11 items-center rounded-xl border p-3 transition-colors duration-150 hover:bg-accent">
-                <span className="font-medium">{x.name}</span>
+              <Link href={`/${locale}/family/${x.id}`} className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border bg-card p-4 transition-colors duration-150 hover:bg-accent">
+                <span className="min-w-0 truncate font-medium">{x.name}</span>
                 <span className="text-sm text-muted-foreground">{f.t(`roles.${x.role}`)}{x.status === "pending_key" ? ` · ${f.t("status.pending_key")}` : ""}</span>
               </Link>
             </li>
@@ -149,14 +146,11 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
   const pending = members.filter((m) => m.status === "pending_key");
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{family.name}</h1>
-        <Link className="tap text-sm underline" href={`/${locale}/family`}>{f.t("list.back")}</Link>
-      </div>
-      <nav className="flex gap-2">
-        <Button asChild><Link href={`/${locale}/family/${family.id}/documents`}>{f.t("nav.documents")}</Link></Button>
-        <Button asChild variant="outline"><Link href={`/${locale}/family/${family.id}/people`}>{f.t("nav.people")}</Link></Button>
+      <PageHeader title={family.name} back={{ href: `/${locale}/family`, label: f.t("list.back") }}
+        actions={<Button asChild><Link href={`/${locale}/family/${family.id}/documents`}>{f.t("nav.documents")}</Link></Button>} />
+      <nav aria-label={family.name} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Button asChild variant="outline"><Link href={`/${locale}/family/${family.id}/dashboard`}>{f.t("nav.dashboard")}</Link></Button>
+        <Button asChild variant="outline"><Link href={`/${locale}/family/${family.id}/people`}>{f.t("nav.people")}</Link></Button>
         {can(me.role, "audit.read") && <Button asChild variant="outline"><Link href={`/${locale}/family/${family.id}/audit`}>{f.t("nav.audit")}</Link></Button>}
       </nav>
       {vk.gate}
@@ -169,10 +163,10 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
       <Section title={f.t("members.title")}>
         <ul className="flex flex-col divide-y">
           {members.map((m) => (
-            <li key={m.userId} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <span className="flex flex-col">
-                <span className="font-medium">{m.name}{m.userId === me.userId ? ` (${f.t("members.you")})` : ""}</span>
-                <span className="text-xs text-muted-foreground">{m.email} · {f.t(`roles.${m.role}`)} · {f.t(`status.${m.status}`)}</span>
+            <li key={m.userId} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <span className="flex min-w-0 flex-col">
+                <span className="font-medium break-words">{m.name}{m.userId === me.userId ? ` (${f.t("members.you")})` : ""}</span>
+                <span className="text-xs break-all text-muted-foreground">{m.email} · {f.t(`roles.${m.role}`)} · {f.t(`status.${m.status}`)}</span>
               </span>
               <span className="flex flex-wrap items-center gap-2">
                 {assignable(m).length > 0 && (
@@ -251,7 +245,7 @@ function PendingKey({ name, familyId, userId }: { name: string; familyId: string
   };
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{name}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{name}</h1>
       <p className="text-sm text-muted-foreground">{f.t("pending.intro")}</p>
       <code className="rounded-xl border p-3 font-mono text-sm tracking-wide break-all select-all">{fp}</code>
       <Button variant="ghost" size="sm" className="self-start" disabled={f.busy} onClick={leave}>{f.t("members.leave")}</Button>
@@ -406,12 +400,10 @@ export function AcceptInvite({ token, email }: { token: string; email: string })
     return r;
   });
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{f.t("accept.title")}</h1>
-      <p className="text-sm text-muted-foreground">{f.t("accept.intro")}</p>
-      <Button onClick={accept} disabled={f.busy}>{f.t("accept.submit")}</Button>
+    <AuthCard title={f.t("accept.title")} description={f.t("accept.intro")}>
+      <SubmitButton type="button" busy={f.busy} onClick={accept} disabled={f.busy}>{f.t("accept.submit")}</SubmitButton>
       <Alert msg={f.error} />
       {unverified && <ResendVerification email={email} />}
-    </div>
+    </AuthCard>
   );
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Logo } from "@/components/logo";
+import { AuthShell } from "@/components/auth-shell";
 
-export default function VaultLayout({ children }: { children: ReactNode }) {
-  return <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-12"><Logo size={56} className="mx-auto mb-6" />{children}</main>;
+export default async function VaultLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
+  return <AuthShell locale={(await params).locale}>{children}</AuthShell>;
 }

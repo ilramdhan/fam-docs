@@ -53,7 +53,27 @@
     "motionPause": "Jeda gerakan",
     "factAesNote": "kunci bit mengenkripsi setiap berkas dan data di browsermu, sebelum diunggah",
     "factIterNote": "iterasi PBKDF2 pada setiap percobaan passphrase",
-    "factCatNote": "kategori dokumen, dari KTP sampai asuransi"
+    "factCatNote": "kategori dokumen, dari KTP sampai asuransi",
+    "faq1Q": "Bagaimana kalau saya lupa passphrase brankas?",
+    "faq1A": "Gunakan recovery kit yang Anda cetak saat menyiapkan brankas. Itu satu-satunya jalan masuk kembali. Operator tidak bisa mereset atau memulihkan passphrase Anda, karena dokumen dienkripsi dengan kunci yang hanya Anda pegang.",
+    "faq2Q": "Siapa yang bisa melihat dokumen saya?",
+    "faq2A": "Hanya anggota brankas keluarga Anda, sesuai perannya: pemilik dan admin mengelola anggota, editor menambah dokumen, viewer hanya bisa membuka. File dienkripsi di browser, jadi server dan operator hanya menyimpan ciphertext.",
+    "faq3Q": "Bagaimana cara mendapat akses?",
+    "faq3A": "FamDocs di instance ini hanya lewat undangan. Pemilik atau admin keluarga mengirim undangan lewat email, lalu Anda membuat akun dari tautan itu.",
+    "faq4Q": "Pengingat apa saja yang saya terima?",
+    "faq4A": "Email 90, 30, 7, dan 1 hari sebelum dokumen kedaluwarsa, serta di hari itu sendiri. Hari pengingat bisa diubah di Pengaturan. Email hanya menyebut kategori dan tanggal, tanpa nama atau nomor dokumen.",
+    "faq5Q": "Di mana data saya disimpan?",
+    "faq5A": "Basis data di Neon (Singapura), file terenkripsi di Cloudflare R2, dan aplikasi di Vercel. Semua penyedia dan wilayahnya tercantum di Kebijakan Privasi.",
+    "faq6Q": "Bisakah saya mengekspor atau menghapus data?",
+    "faq6A": "Bisa. Pengaturan > Privasi untuk mengunduh ekspor JSON akun Anda dan untuk menghapus akun beserta datanya. Dokumennya sendiri Anda unduh dan dekripsi dari aplikasi.",
+    "faq7Q": "Apakah berbayar?",
+    "faq7A": "Tidak. Instance ini gratis, dengan penyimpanan 1 GB per keluarga.",
+    "faq8Q": "Apakah FamDocs sumber terbuka?",
+    "faq8A": "Ya, dengan lisensi AGPL-3.0. Anda bisa membaca kodenya atau menjalankan instance sendiri.",
+    "faqTitle": "Pertanyaan seputar FamDocs",
+    "ctaTitle": "Simpan dokumen keluarga di satu tempat yang aman",
+    "ctaBody": "Masuk untuk membuka brankas, atau gunakan undangan dari keluarga Anda.",
+    "faqAria": "Pertanyaan yang sering diajukan"
   },
   "Theme": {
     "toggle": "Ganti tema",
@@ -77,7 +97,9 @@
       "submit": "Masuk",
       "passkey": "Masuk dengan passkey",
       "forgot": "Lupa kata sandi?",
-      "toSignUp": "Buat akun"
+      "toSignUp": "Buat akun",
+      "description": "Selamat datang kembali. Masuk untuk membuka brankas keluarga.",
+      "noAccount": "Baru di FamDocs?"
     },
     "signUp": {
       "privacyLink": "Baca Kebijakan Privasi",
@@ -88,12 +110,17 @@
       "done": "Jika email ini boleh mendaftar, akun Anda siap. Masuk untuk melanjutkan, lalu cek inbox untuk verifikasi email.",
       "doneSignIn": "Masuk",
       "passwordHint": "Minimal 10 karakter.",
-      "consent": "Saya menyetujui Kebijakan Privasi (versi {version}) dan memberi persetujuan FamDocs memproses data pribadi saya sesuai kebijakan tersebut."
+      "consent": "Saya menyetujui Kebijakan Privasi (versi {version}) dan memberi persetujuan FamDocs memproses data pribadi saya sesuai kebijakan tersebut.",
+      "description": "Mulai brankas pribadi terenkripsi untuk dokumen keluarga Anda.",
+      "haveAccount": "Sudah punya akun?",
+      "doneTitle": "Cek inbox Anda",
+      "googleNeedsConsent": "Setujui kebijakan privasi di atas untuk lanjut dengan Google."
     },
     "forgot": {
       "title": "Atur ulang kata sandi",
       "submit": "Kirim tautan",
-      "sent": "Jika email tersebut terdaftar, tautan atur ulang sedang dikirim."
+      "sent": "Jika email tersebut terdaftar, tautan atur ulang sedang dikirim.",
+      "description": "Masukkan email akun Anda, kami kirimkan tautan untuk membuat kata sandi baru."
     },
     "reset": {
       "title": "Buat kata sandi baru",
@@ -103,13 +130,15 @@
       "title": "Verifikasi dua langkah",
       "code": "Kode 6 digit dari aplikasi autentikator",
       "trust": "Percayai perangkat ini selama 30 hari",
-      "submit": "Verifikasi"
+      "submit": "Verifikasi",
+      "description": "Buka aplikasi autentikator lalu masukkan kode yang tampil."
     },
     "errors": {
       "GENERIC": "Terjadi kesalahan. Silakan coba lagi.",
       "RATE_LIMITED": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
       "INVALID_EMAIL_OR_PASSWORD": "Email atau kata sandi salah.",
       "SIGNUP_CLOSED": "Pendaftaran hanya melalui undangan.",
+      "GOOGLE_NO_ACCOUNT": "Akun Google ini belum terdaftar di FamDocs. Daftar dulu dan setujui kebijakan privasi.",
       "PDP_CONSENT_REQUIRED": "Setujui kebijakan privasi untuk melanjutkan.",
       "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "Akun dengan email ini sudah ada.",
       "PASSWORD_TOO_SHORT": "Kata sandi terlalu pendek.",
@@ -119,6 +148,17 @@
       "MISSING_RESPONSE": "Selesaikan verifikasi bot terlebih dahulu.",
       "ACCOUNT_TEMPORARILY_LOCKED": "Terlalu banyak kode salah. Coba lagi dalam 15 menit.",
       "EMAIL_NOT_VERIFIED": "Verifikasi email kamu terlebih dahulu."
+    },
+    "or": "atau",
+    "shell": {
+      "tagline": "Dokumen penting keluarga, terenkripsi sebelum meninggalkan perangkat Anda.",
+      "home": "Beranda FamDocs",
+      "privacy": "Privasi",
+      "terms": "Ketentuan"
+    },
+    "password": {
+      "show": "Tampilkan kata sandi",
+      "hide": "Sembunyikan kata sandi"
     }
   },
   "Vault": {
@@ -153,7 +193,8 @@
     "unlock": {
       "title": "Buka vault",
       "submit": "Buka",
-      "forgot": "Lupa frasa sandi? Pakai kunci pemulihan"
+      "forgot": "Lupa frasa sandi? Pakai kunci pemulihan",
+      "description": "Masukkan passphrase brankas. Passphrase tidak pernah meninggalkan browser ini."
     },
     "recover": {
       "title": "Pulihkan vault",
@@ -497,7 +538,13 @@
     "empty": "Belum ada dokumen.",
     "storage": "Penyimpanan terpakai",
     "recent": "Aktivitas terbaru",
-    "viewAll": "Lihat semua"
+    "viewAll": "Lihat semua",
+    "attention": "{n} dokumen perlu perhatian: segera atau sudah kedaluwarsa.",
+    "allGood": "Tidak ada dokumen yang kedaluwarsa dalam 30 hari ke depan.",
+    "emptyIntro": "Tambahkan dokumen pertama untuk mulai memantau tanggal kedaluwarsa.",
+    "add": "Tambah dokumen",
+    "open": "Semua dokumen",
+    "noActivity": "Belum ada aktivitas."
   },
   "Health": {
     "title": "Status instalasi",
@@ -556,7 +603,10 @@
     "pick": "Pilih keluarga",
     "none": "Anda belum tergabung dalam keluarga.",
     "create": "Buat atau gabung keluarga",
-    "skip": "Lewati ke konten"
+    "skip": "Lewati ke konten",
+    "pickIntro": "Anda tergabung di lebih dari satu keluarga. Pilih salah satu.",
+    "manage": "Kelola keluarga",
+    "noneIntro": "Buat keluarga untuk mulai menyimpan dokumen, atau buka tautan undangan yang dikirim kepada Anda."
   },
   "Legal": {
     "privacy": "Kebijakan Privasi",

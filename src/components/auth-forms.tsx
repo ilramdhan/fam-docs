@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { KeyRound } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { AuthCard, CaptchaSlot, CheckField, FormError, GoogleIcon, OrSeparator, SubmitButton, TextField } from "@/components/auth-ui";
 import { Turnstile } from "@/components/turnstile";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { PDP_CONSENT_VERSION } from "@/lib/signup";
 
@@ -24,15 +24,18 @@ function useAuthForm() {
   const t = useTranslations("Auth");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [code, setCode] = useState("");
   const [token, setToken] = useState("");
   const [widget, setWidget] = useState(0);
   const fail = (e: AuthError) => {
     const code = e?.status === 429 ? "RATE_LIMITED" : KNOWN.includes(e?.code ?? "") ? e!.code! : "GENERIC";
+    setCode(code);
     setError(t(`errors.${code}`));
   };
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     setError("");
+    setCode("");
     try { await fn(); } catch { fail(null); } finally {
       setBusy(false);
       setToken("");
@@ -40,28 +43,18 @@ function useAuthForm() {
     }
   };
   const headers = { "x-captcha-response": token };
-  return { t, busy, error, token, setToken, widget, fail, run, headers };
+  /** Field-level codes render under their input; everything else is a form-level alert. */
+  const on = (field: string) => (FIELD_OF[code] === field ? error : undefined);
+  const formError = FIELD_OF[code] ? "" : error;
+  return { t, busy, error, formError, on, token, setToken, widget, fail, run, headers };
 }
 
-function Shell({ title, error, children, footer }: { title: string; error: string; children: ReactNode; footer?: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      {children}
-      <p role="alert" aria-live="assertive" className="min-h-5 text-sm text-destructive">{error}</p>
-      {footer && <div className="text-sm text-muted-foreground">{footer}</div>}
-    </div>
-  );
-}
+const FIELD_OF: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: "password", PASSWORD_TOO_SHORT: "password", INVALID_CODE: "code",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "email", EMAIL_NOT_VERIFIED: "email",
+};
 
-function Field({ id, label, ...props }: { id: string; label: string } & React.ComponentProps<typeof Input>) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} name={id} required {...props} />
-    </div>
-  );
-}
+const linkCls = "tap px-1 font-medium text-foreground underline-offset-4 hover:underline";
 
 const go = (path: string) => window.location.assign(path);
 const val = (e: FormEvent<HTMLFormElement>, k: string) => String(new FormData(e.currentTarget).get(k) ?? "");
@@ -87,35 +80,37 @@ export function SignInForm({ captcha, google, inviteToken }: { captcha: Captcha;
     go(next);
   });
   return (
-    <Shell
+    <AuthCard
       title={f.t("signIn.title")}
-      error={f.error}
-      footer={<>
-        <Link className="tap underline" href={`/${locale}/forgot-password`}>{f.t("signIn.forgot")}</Link>
-        {" · "}
-        <Link className="tap underline" href={`/${locale}/sign-up`}>{f.t("signIn.toSignUp")}</Link>
-      </>}
+      description={f.t("signIn.description")}
+      footer={<>{f.t("signIn.noAccount")}<Link className={linkCls} href={`/${locale}/sign-up`}>{f.t("signIn.toSignUp")}</Link></>}
     >
-      <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate={false}>
-        <Field id="email" label={f.t("fields.email")} type="email" autoComplete="username webauthn" />
-        <Field id="password" label={f.t("fields.password")} type="password" autoComplete="current-password" />
-        <Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} />
-        <Button type="submit" disabled={f.busy || !f.token}>{f.t("signIn.submit")}</Button>
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <TextField id="email" label={f.t("fields.email")} type="email" autoComplete="username webauthn" spellCheck={false} error={f.on("email")} />
+        <TextField id="password" label={f.t("fields.password")} password autoComplete="current-password" error={f.on("password")}
+          aside={<Link className="tap -my-3 text-sm text-primary underline-offset-4 hover:underline" href={`/${locale}/forgot-password`}>{f.t("signIn.forgot")}</Link>} />
+        <CaptchaSlot><Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} /></CaptchaSlot>
+        <FormError msg={f.formError} />
+        <SubmitButton busy={f.busy} disabled={f.busy || !f.token}>{f.t("signIn.submit")}</SubmitButton>
       </form>
-      <div className="flex flex-col gap-2">
-        <Button type="button" variant="outline" disabled={f.busy} onClick={passkey}>{f.t("signIn.passkey")}</Button>
+      <OrSeparator label={f.t("or")} />
+      <div className="flex flex-col gap-3">
+        <Button type="button" variant="outline" className="w-full" disabled={f.busy} onClick={passkey}>
+          <KeyRound data-icon="inline-start" aria-hidden />{f.t("signIn.passkey")}
+        </Button>
         {google && (
           <Button
             type="button"
             variant="outline"
+            className="w-full"
             disabled={f.busy}
             onClick={() => authClient.signIn.social({ provider: "google", callbackURL: `/${locale}/dashboard`, errorCallbackURL: `/${locale}/sign-in` })}
           >
-            {f.t("google")}
+            <GoogleIcon />{f.t("google")}
           </Button>
         )}
       </div>
-    </Shell>
+    </AuthCard>
   );
 }
 
@@ -140,45 +135,52 @@ export function SignUpForm({ captcha, google, inviteToken }: { captcha: Captcha;
   if (done) {
     const signIn = `/${locale}/sign-in${inviteToken ? `?invite=${encodeURIComponent(inviteToken)}` : ""}`;
     return (
-      <Shell title={f.t("signUp.title")} error="">
-        <p role="status">{f.t("signUp.done")}</p>
-        <Link className="tap underline" href={signIn}>{f.t("signUp.doneSignIn")}</Link>
-      </Shell>
+      <AuthCard title={f.t("signUp.doneTitle")}>
+        <p role="status" className="text-sm text-pretty">{f.t("signUp.done")}</p>
+        <Button asChild className="w-full"><Link href={signIn}>{f.t("signUp.doneSignIn")}</Link></Button>
+      </AuthCard>
     );
   }
   return (
-    <Shell
+    <AuthCard
       title={f.t("signUp.title")}
-      error={f.error}
-      footer={<Link className="tap underline" href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link>}
+      description={f.t("signUp.description")}
+      footer={<>{f.t("signUp.haveAccount")}<Link className={linkCls} href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link></>}
     >
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <Field id="name" label={f.t("fields.name")} autoComplete="name" maxLength={100} />
-        <Field id="email" label={f.t("fields.email")} type="email" autoComplete="email" />
-        <Field id="password" label={f.t("fields.password")} type="password" autoComplete="new-password" minLength={10} aria-describedby="pw-hint" />
-        <p id="pw-hint" className="-mt-2 text-xs text-muted-foreground">{f.t("signUp.passwordHint")}</p>
-        <div className="flex items-start gap-2">
-          <input id="consent" type="checkbox" required className="mt-3 size-5 shrink-0" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-          <Label htmlFor="consent" className="min-h-11 flex-1 py-2.5 leading-snug font-normal">{f.t("signUp.consent", { version: PDP_CONSENT_VERSION })}</Label>
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <TextField id="name" label={f.t("fields.name")} autoComplete="name" maxLength={100} />
+        <TextField id="email" label={f.t("fields.email")} type="email" autoComplete="email" spellCheck={false} error={f.on("email")} />
+        <TextField id="password" label={f.t("fields.password")} password autoComplete="new-password" minLength={10}
+          hint={f.t("signUp.passwordHint")} error={f.on("password")} />
+        <div className="flex flex-col gap-1">
+          <CheckField id="consent" required checked={consent} onChange={(e) => setConsent(e.target.checked)}
+            label={f.t("signUp.consent", { version: PDP_CONSENT_VERSION })} />
+          <p className="flex flex-wrap gap-x-4 pl-8 text-sm">
+            <Link className="tap text-primary underline-offset-4 hover:underline" href={`/${locale}/privacy`} target="_blank">{f.t("signUp.privacyLink")}</Link>
+            <Link className="tap text-primary underline-offset-4 hover:underline" href={`/${locale}/terms`} target="_blank">{f.t("signUp.termsLink")}</Link>
+          </p>
         </div>
-        <p className="-mt-2 flex flex-wrap gap-x-4 text-sm">
-          <Link className="tap inline-flex items-center underline" href={`/${locale}/privacy`} target="_blank">{f.t("signUp.privacyLink")}</Link>
-          <Link className="tap inline-flex items-center underline" href={`/${locale}/terms`} target="_blank">{f.t("signUp.termsLink")}</Link>
-        </p>
-        <Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} />
-        <Button type="submit" disabled={f.busy || !f.token || !consent}>{f.t("signUp.submit")}</Button>
+        <CaptchaSlot><Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} /></CaptchaSlot>
+        <FormError msg={f.formError} />
+        <SubmitButton busy={f.busy} disabled={f.busy || !f.token || !consent}>{f.t("signUp.submit")}</SubmitButton>
       </form>
       {google && (
-        <Button
-          type="button"
-          variant="outline"
-          disabled={f.busy || !consent}
-          onClick={() => authClient.signIn.social({ provider: "google", callbackURL: `/${locale}/dashboard`, errorCallbackURL: `/${locale}/sign-up`, additionalData: extra })}
-        >
-          {f.t("google")}
-        </Button>
+        <>
+          <OrSeparator label={f.t("or")} />
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={f.busy || !consent}
+            aria-describedby={consent ? undefined : "google-consent"}
+            onClick={() => authClient.signIn.social({ provider: "google", callbackURL: `/${locale}/dashboard`, errorCallbackURL: `/${locale}/sign-up`, additionalData: extra })}
+          >
+            <GoogleIcon />{f.t("google")}
+          </Button>
+          {!consent && <p id="google-consent" className="-mt-3 text-center text-xs text-muted-foreground">{f.t("signUp.googleNeedsConsent")}</p>}
+        </>
       )}
-    </Shell>
+    </AuthCard>
   );
 }
 
@@ -196,17 +198,19 @@ export function ForgotPasswordForm({ captcha }: { captcha: Captcha }) {
     });
   };
   return (
-    <Shell title={f.t("forgot.title")} error={f.error} footer={<Link className="tap underline" href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link>}>
+    <AuthCard title={f.t("forgot.title")} description={sent ? undefined : f.t("forgot.description")}
+      footer={<Link className={linkCls} href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link>}>
       {sent ? (
-        <p role="status">{f.t("forgot.sent")}</p>
+        <p role="status" className="text-sm text-pretty">{f.t("forgot.sent")}</p>
       ) : (
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field id="email" label={f.t("fields.email")} type="email" autoComplete="email" />
-          <Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} />
-          <Button type="submit" disabled={f.busy || !f.token}>{f.t("forgot.submit")}</Button>
+        <form onSubmit={onSubmit} className="flex flex-col gap-5">
+          <TextField id="email" label={f.t("fields.email")} type="email" autoComplete="email" spellCheck={false} error={f.on("email")} />
+          <CaptchaSlot><Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} /></CaptchaSlot>
+          <FormError msg={f.formError} />
+          <SubmitButton busy={f.busy} disabled={f.busy || !f.token}>{f.t("forgot.submit")}</SubmitButton>
         </form>
       )}
-    </Shell>
+    </AuthCard>
   );
 }
 
@@ -223,15 +227,22 @@ export function ResetPasswordForm({ captcha, token }: { captcha: Captcha; token?
     });
   };
   return (
-    <Shell title={f.t("reset.title")} error={token ? f.error : f.t("errors.INVALID_TOKEN")}>
-      {token && (
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field id="password" label={f.t("fields.newPassword")} type="password" autoComplete="new-password" minLength={10} />
-          <Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} />
-          <Button type="submit" disabled={f.busy || !f.token}>{f.t("reset.submit")}</Button>
+    <AuthCard title={f.t("reset.title")} footer={<Link className={linkCls} href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link>}>
+      {token ? (
+        <form onSubmit={onSubmit} className="flex flex-col gap-5">
+          <TextField id="password" label={f.t("fields.newPassword")} password autoComplete="new-password" minLength={10}
+            hint={f.t("signUp.passwordHint")} error={f.on("password")} />
+          <CaptchaSlot><Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} /></CaptchaSlot>
+          <FormError msg={f.formError} />
+          <SubmitButton busy={f.busy} disabled={f.busy || !f.token}>{f.t("reset.submit")}</SubmitButton>
         </form>
+      ) : (
+        <>
+          <FormError msg={f.t("errors.INVALID_TOKEN")} />
+          <Button asChild variant="outline" className="w-full"><Link href={`/${locale}/forgot-password`}>{f.t("forgot.submit")}</Link></Button>
+        </>
       )}
-    </Shell>
+    </AuthCard>
   );
 }
 
@@ -249,15 +260,15 @@ export function TwoFactorForm() {
     });
   };
   return (
-    <Shell title={f.t("twoFactor.title")} error={f.error}>
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <Field id="code" label={f.t("twoFactor.code")} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} />
-        <div className="flex items-center gap-2">
-          <input id="trust" name="trust" type="checkbox" className="size-5 shrink-0" />
-          <Label htmlFor="trust" className="min-h-11 flex-1 py-2.5 font-normal">{f.t("twoFactor.trust")}</Label>
-        </div>
-        <Button type="submit" disabled={f.busy}>{f.t("twoFactor.submit")}</Button>
+    <AuthCard title={f.t("twoFactor.title")} description={f.t("twoFactor.description")}
+      footer={<Link className={linkCls} href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link>}>
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <TextField id="code" label={f.t("twoFactor.code")} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7}
+          autoFocus className="text-center font-mono text-lg tracking-[0.3em]" error={f.on("code")} />
+        <CheckField id="trust" label={f.t("twoFactor.trust")} />
+        <FormError msg={f.formError} />
+        <SubmitButton busy={f.busy} disabled={f.busy}>{f.t("twoFactor.submit")}</SubmitButton>
       </form>
-    </Shell>
+    </AuthCard>
   );
 }

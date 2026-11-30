@@ -19,13 +19,13 @@ export default async function AppLayout({ children, params }: { children: ReactN
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only z-50 rounded-xl bg-background p-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{t("skip")}</a>
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b bg-background/80 px-4 backdrop-blur-xl">
-        <Link href={`/${locale}/dashboard`} className="tap gap-2 font-semibold tracking-tight"><Logo />FamDocs</Link>
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b bg-background/80 px-4 backdrop-blur-xl sm:px-6">
+        <Link href={`/${locale}/dashboard`} className="tap -ml-2 gap-2 rounded-xl px-2 font-semibold tracking-tight transition-colors duration-150 hover:bg-accent"><Logo />FamDocs</Link>
         <div className="flex items-center gap-1"><VaultStatus /><LocaleSwitcher /><ThemeToggle /></div>
       </header>
       <div className="mx-auto flex w-full max-w-6xl flex-1">
         <AppNav variant="side" />
-        <main id="main" className="min-w-0 flex-1 px-4 py-6 pb-28 md:pb-12 xl:px-8">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 scroll-mt-16 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none sm:px-6 md:pt-8 md:pb-16 xl:px-10">
           <div className="mx-auto w-full max-w-3xl">{children}</div>
         </main>
       </div>

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, BellRing, CodeXml, Crown, Download, Eye, Fingerprint, FolderOpen, Hourglass, History, KeyRound, LockKeyhole, Pencil, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowRight, BellRing, CodeXml, Crown, Download, Eye, Fingerprint, FolderOpen, Hourglass, History, KeyRound, LockKeyhole, Pencil, Plus, ShieldCheck, UsersRound } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LandingMotion } from "@/components/landing/landing-motion";
 import { Marquee } from "@/components/landing/marquee";
@@ -24,6 +24,7 @@ const STACK: [string, string | null][] = [
   ["Cloudflare Turnstile", "cloudflare"], ["Resend", "resend"], ["Web Crypto API", null], ["Vercel", "vercel"],
 ];
 const STORIES = [["s1", Crown], ["s2", Pencil], ["s3", Eye], ["s4", ShieldCheck]] as const;
+const FAQ = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 const DOCS = ["KTP", "KK", "SIM", "STNK", "BPKB", "Paspor", "BPJS", "NPWP"];
 
 function Tile({ icon: Icon, title, body, className = "", children }: {
@@ -55,7 +56,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     </span>
   ));
   const storyItems = STORIES.map(([k, Icon]) => (
-    <figure key={k} className="flex h-full w-80 flex-col gap-3 rounded-[1.75rem] bg-card p-6 whitespace-normal dark:ring-1 dark:ring-border">
+    <figure key={k} className="flex w-72 flex-col gap-3 sm:w-80 rounded-[1.75rem] bg-card p-6 whitespace-normal dark:ring-1 dark:ring-border">
       <Icon aria-hidden className="size-6 text-primary" strokeWidth={1.5} />
       <blockquote className="text-foreground/80">{t(`${k}Body`)}</blockquote>
       <figcaption className="mt-auto text-sm font-semibold">{t(`${k}Role`)}</figcaption>
@@ -107,8 +108,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </section>
 
-        <section aria-labelledby="stack" className="overflow-hidden py-12">
-          <h2 id="stack" data-split className={`wrap mb-8 ${h2}`}>{t("stackTitle")}</h2>
+        <section aria-labelledby="stack" className={sec}>
+          <h2 id="stack" data-split className={`mb-8 ${h2}`}>{t("stackTitle")}</h2>
           <Marquee items={stackItems} label={t("stackAria")} pauseLabel={t("motionPause")} />
         </section>
 
@@ -178,17 +179,48 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </dl>
         </section>
 
-        <section aria-labelledby="stories" className="flex flex-col gap-8 overflow-hidden py-12">
-          <div className="wrap">
+        <section aria-labelledby="stories" className={`${sec} flex flex-col gap-8`}>
+          <div>
             <h2 id="stories" data-split className={h2}>{t("storiesTitle")}</h2>
             <p className="mt-3 text-sm text-muted-foreground">{t("storiesNote")}</p>
           </div>
-          <Marquee items={storyItems} reverse seconds={80} label={t("storiesAria")} pauseLabel={t("motionPause")} />
-          {!signedIn && (
-            <div className="wrap flex flex-wrap gap-3">
-              <Button asChild size="lg" variant="outline" className="press rounded-full px-7"><Link href={`/${locale}/sign-up`}>{t("signUp")}</Link></Button>
-            </div>
-          )}
+          <Marquee items={storyItems} reverse repeat={2} seconds={80} label={t("storiesAria")} pauseLabel={t("motionPause")} />
+        </section>
+
+        <section aria-labelledby="faq" className={`${sec} grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-14`}>
+          <h2 id="faq" data-split className={h2}>{t("faqTitle")}</h2>
+          <div aria-label={t("faqAria")} className="divide-y divide-border rounded-[1.75rem] bg-card px-6 sm:px-8 dark:ring-1 dark:ring-border">
+            {FAQ.map((i) => (
+              <details key={i} name="faq" className="group py-1">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
+                  {t(`faq${i}Q`)}
+                  <Plus aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45" />
+                </summary>
+                <p className="pb-5 text-foreground/75">{t(`faq${i}A`)}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="cta" className={sec}>
+          <div className="flex flex-col items-start gap-6 rounded-[1.75rem] bg-[#1b2a4e] p-8 text-white sm:p-14">
+            <Logo size={56} />
+            <h2 id="cta" className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{t("ctaTitle")}</h2>
+            <p className="max-w-xl text-lg text-white/75">{t("ctaBody")}</p>
+            {signedIn ? (
+              <VaultGate>
+                <Button asChild size="lg" className="press nudge rounded-full bg-[#f2a541] px-7 text-[#1b2a4e] hover:bg-[#f2a541]/90"><Link href={`/${locale}/dashboard`}>{t("open")}<ArrowRight aria-hidden /></Link></Button>
+              </VaultGate>
+            ) : (
+              <>
+                <div className="flex flex-wrap gap-3">
+                  <Button asChild size="lg" className="press nudge rounded-full bg-[#f2a541] px-7 text-[#1b2a4e] hover:bg-[#f2a541]/90"><Link href={`/${locale}/sign-in`}>{t("signIn")}<ArrowRight aria-hidden /></Link></Button>
+                  <Button asChild size="lg" variant="outline" className="press rounded-full border-white/30 bg-transparent px-7 text-white hover:bg-white/10 hover:text-white dark:border-white/30 dark:bg-transparent"><Link href={`/${locale}/sign-up`}>{t("signUp")}</Link></Button>
+                </div>
+                <p className="text-sm text-white/60">{t("invite")}</p>
+              </>
+            )}
+          </div>
         </section>
       </main>
 

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { z } from "zod";
 import { DocumentDetail } from "@/components/doc-forms";
+import { ChevronLeft } from "lucide-react";
 import { VaultGate } from "@/components/vault-forms";
 import { documentOf, familyPage, personsOf } from "@/server/documents";
 
@@ -24,7 +25,9 @@ export default async function Page({ params }: P) {
   return (
     <VaultGate>
       <div className="flex flex-col gap-6">
-        <Link className="tap self-end text-sm underline" href={`/${g.locale}/family/${id}/documents`}>{t("documents")}</Link>
+        <Link className="tap -ml-1 gap-1 self-start rounded-lg pr-2 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground" href={`/${g.locale}/family/${id}/documents`}>
+          <ChevronLeft className="size-4" aria-hidden />{t("documents")}
+        </Link>
         <DocumentDetail ctx={{ familyId: id, grant: g.grant }} doc={found.doc} people={people} role={g.role} userId={g.userId}
           links={{ renewedFrom: found.renewedFrom, renewedInto: found.renewedInto }} />
       </div>

@@ -100,9 +100,8 @@
   }
 }
 
-/* Landing: soft entrance + bento hover lift (reduced-motion block above neutralises both). */
-.bento { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
-.bento:hover { transform: translateY(-3px) scale(1.01); box-shadow: 0 12px 32px rgb(0 0 0 / 0.08); }
+/* Landing cards: flat, no hover movement. */
+.bento { box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
 .dark .bento { box-shadow: inset 0 0 0 1px var(--border); }
 
 /* Landing motion (JS drives the rest; every transform below is off under reduced motion). */
@@ -113,17 +112,19 @@
 .zoom { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
 .zoom-host:hover .zoom { transform: scale(1.02); }
 .stack-icon { width: 1.5rem; height: 1.5rem; flex: none; background: currentColor; mask: var(--src) center / contain no-repeat; }
-.marquee-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
-.marquee-group[data-dup], .marquee-btn { display: none; }
+.marquee-group { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: stretch; gap: 0.75rem; }
+.marquee-group > li { display: flex; }
+.marquee-group[data-dup], .marquee-btn, .marquee-group > [data-extra] { display: none; }
 .marquee-btn { margin-left: 0; }
-.marquee-mask { overflow: hidden; }
-.marquee[data-live] .marquee-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee-mask { overflow-x: clip; overflow-y: visible; padding-block: 0.5rem; }
+.marquee[data-live] .marquee-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 4rem, #000 calc(100% - 4rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 4rem, #000 calc(100% - 4rem), transparent); }
 .marquee[data-live] .marquee-track { display: flex; width: max-content; will-change: transform; }
-.marquee[data-live] .marquee-group { flex-wrap: nowrap; justify-content: flex-start; gap: 0.75rem; padding-right: 0.75rem; }
+.marquee[data-live] .marquee-group { flex: none; flex-wrap: nowrap; gap: 0.75rem; padding-right: 0.75rem; }
 .marquee[data-live] .marquee-group[data-dup] { display: flex; }
+.marquee[data-live] .marquee-group > [data-extra] { display: flex; }
 .marquee[data-live] .marquee-btn { display: inline-flex; }
 @media (prefers-reduced-motion: reduce) {
-  .press:active, .nudge:hover svg, .nudge:focus-visible svg, .zoom-host:hover .zoom, .bento:hover { transform: none; }
+  .press:active, .nudge:hover svg, .nudge:focus-visible svg, .zoom-host:hover .zoom { transform: none; }
 }
 
 .wrap { width: min(72rem, 100% - 2rem); margin-inline: auto; }

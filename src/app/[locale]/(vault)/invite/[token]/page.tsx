@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AuthCard } from "@/components/auth-ui";
 import { AcceptInvite } from "@/components/family-forms";
+import { Button } from "@/components/ui/button";
 import { INVITE_TOKEN } from "@/lib/rbac";
 import { getSession } from "@/server/session";
 
@@ -22,11 +24,11 @@ export default async function Page({ params }: P) {
   if (s) return <AcceptInvite token={token} email={s.user.email} />;
   const t = await getTranslations("Family");
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("accept.title")}</h1>
-      <p className="text-sm text-muted-foreground">{t("accept.signedOut")}</p>
-      <Link className="tap underline" href={`/${locale}/sign-up?invite=${token}`}>{t("accept.signUp")}</Link>
-      <Link className="tap underline" href={`/${locale}/sign-in?invite=${token}`}>{t("accept.signIn")}</Link>
-    </div>
+    <AuthCard title={t("accept.title")} description={t("accept.signedOut")}>
+      <div className="flex flex-col gap-3">
+        <Button asChild className="w-full"><Link href={`/${locale}/sign-up?invite=${token}`}>{t("accept.signUp")}</Link></Button>
+        <Button asChild variant="outline" className="w-full"><Link href={`/${locale}/sign-in?invite=${token}`}>{t("accept.signIn")}</Link></Button>
+      </div>
+    </AuthCard>
   );
 }
