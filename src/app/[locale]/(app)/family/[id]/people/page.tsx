@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { PeopleManager } from "@/components/doc-forms";
-import { PageHeader } from "@/components/page-header";
+import { PeopleTable } from "@/components/people/people-manager";
 import { VaultGate } from "@/components/vault-forms";
 import { familyPage, personsOf } from "@/server/documents";
 
@@ -16,13 +15,10 @@ export default async function Page({ params }: P) {
   const { locale, id } = await params;
   const g = await familyPage(locale, id, "doc.read");
   setRequestLocale(g.locale);
-  const [t, rows] = await Promise.all([getTranslations("Docs"), personsOf(id)]);
+  const rows = await personsOf(id);
   return (
     <VaultGate>
-      <div className="flex flex-col gap-6">
-        <PageHeader title={t("people.title")} description={t("people.intro")} back={{ href: `/${g.locale}/family/${id}`, label: g.familyName }} />
-        <PeopleManager ctx={{ familyId: id, grant: g.grant }} rows={rows} role={g.role} />
-      </div>
+      <PeopleTable familyId={id} grant={g.grant} rows={rows} role={g.role} />
     </VaultGate>
   );
 }

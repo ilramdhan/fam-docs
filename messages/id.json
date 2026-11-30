@@ -252,14 +252,37 @@
       "empty": "Kamu belum tergabung di keluarga. Buat baru, atau buka tautan undangan.",
       "back": "Semua keluarga",
       "open": "Keluarga",
-      "intro": "Pilih keluarga untuk membuka dokumennya, atau buat yang baru di bawah."
+      "intro": "Pilih keluarga untuk membuka dokumennya, atau buat yang baru.",
+      "emptyTitle": "Belum ada keluarga"
     },
     "create": {
       "title": "Buat keluarga",
       "nameHint": "Tidak terenkripsi dan tampil di email undangan. Pakai label singkat (mis. “Rumah”), bukan nama lengkap.",
       "submit": "Buat keluarga",
       "intro": "Satu keluarga = satu brankas dokumen bersama.",
-      "placeholder": "mis. Rumah"
+      "placeholder": "mis. Rumah",
+      "done": "Keluarga dibuat."
+    },
+    "cancel": "Batal",
+    "done": "Selesai",
+    "tabs": {
+      "members": "Anggota",
+      "invites": "Undangan",
+      "settings": "Pengaturan"
+    },
+    "columns": {
+      "member": "Anggota",
+      "role": "Peran",
+      "status": "Status",
+      "actions": "Aksi",
+      "expires": "Berlaku sampai"
+    },
+    "people": {
+      "actions": "Aksi",
+      "actionsFor": "Aksi untuk {name}",
+      "added": "Orang ditambahkan.",
+      "saved": "Perubahan disimpan.",
+      "deleted": "Orang dihapus."
     },
     "members": {
       "title": "Anggota",
@@ -273,7 +296,14 @@
       "transfer": "Jadikan pemilik",
       "transferConfirm": "Jadikan {name} pemilik keluarga ini? Kamu menjadi admin dan tidak bisa membatalkannya sendiri.",
       "myFingerprint": "Fingerprint kamu (bacakan saat seseorang memverifikasi kamu):",
-      "intro": "Siapa saja yang punya akses ke keluarga ini."
+      "intro": "Siapa saja yang punya akses ke keluarga ini.",
+      "pendingCount": "{count} anggota menunggu kunci",
+      "actions": "Aksi untuk {name}",
+      "roleChanged": "Peran {name} diubah.",
+      "removeTitle": "Hapus {name}?",
+      "removed": "Anggota dihapus.",
+      "left": "Kamu keluar dari keluarga.",
+      "transferred": "{name} sekarang pemilik."
     },
     "grant": {
       "title": "Menunggu kunci",
@@ -282,7 +312,8 @@
       "submit": "Beri akses vault",
       "noVault": "belum menyiapkan vault.",
       "noOwnGrant": "akses kamu sendiri ke vault ini tidak ditemukan.",
-      "noSigningKey": "harus membuka vault-nya sekali lagi (pembaruan keamanan) sebelum bisa diberi akses."
+      "noSigningKey": "harus membuka vault-nya sekali lagi (pembaruan keamanan) sebelum bisa diberi akses.",
+      "done": "{name} sekarang bisa membuka vault keluarga."
     },
     "pending": {
       "intro": "Kamu sudah bergabung. Pemilik atau admin harus memberi akses ke vault keluarga. Bacakan fingerprint ini agar mereka bisa memastikan itu benar kamu:"
@@ -297,12 +328,25 @@
       "intro": "Undang anggota lewat email. Tautan berlaku 7 hari.",
       "emailHint": "Harus email yang dipakai untuk masuk.",
       "roleHint": "Pembaca hanya melihat, Editor bisa menambah dokumen.",
-      "pending": "Undangan tertunda"
+      "pending": "Undangan tertunda",
+      "new": "Undang anggota",
+      "sentTo": "Undangan dikirim ke {email}. Tautan berlaku 7 hari.",
+      "another": "Undang lagi",
+      "notEmailed": "Undangan tersimpan, tapi email ke {email} gagal dikirim. Bagikan tautan di bawah secara manual.",
+      "link": "Tautan undangan",
+      "copy": "Salin tautan",
+      "copied": "Tersalin",
+      "linkHint": "Bagikan hanya ke pemilik email tersebut: mereka harus masuk dengan email itu untuk bergabung. Berlaku 7 hari.",
+      "empty": "Tidak ada undangan tertunda",
+      "revokeFor": "Batalkan undangan untuk {email}",
+      "revokeConfirm": "Batalkan undangan untuk {email}? Tautannya tidak akan berfungsi lagi.",
+      "revoked": "Undangan dibatalkan."
     },
     "settings": {
       "title": "Pengaturan keluarga",
       "submit": "Simpan",
-      "intro": "Nama dan keamanan keluarga."
+      "intro": "Nama dan keamanan keluarga.",
+      "saved": "Pengaturan disimpan."
     },
     "accept": {
       "title": "Undangan keluarga",
@@ -420,7 +464,20 @@
       "allCategories": "Semua kategori",
       "noMatch": "Tidak ada dokumen yang cocok.",
       "emptyHint": "Simpan KTP, paspor, atau dokumen penting lain dengan aman dan terenkripsi.",
-      "soon": "{n, plural, =0 {berakhir hari ini} other {berakhir {n} hari lagi}}"
+      "soon": "{n, plural, =0 {berakhir hari ini} other {berakhir {n} hari lagi}}",
+      "storageLabel": "Penyimpanan terpakai",
+      "searchHint": "Cari judul, nomor, orang…",
+      "status": "Status masa berlaku",
+      "statusAll": "Semua",
+      "status_expired": "Kedaluwarsa",
+      "status_soon": "Segera berakhir",
+      "status_valid": "Berlaku",
+      "status_none": "Tanpa kedaluwarsa",
+      "expiry": "Masa berlaku",
+      "files": "File",
+      "actions": "Aksi",
+      "actionsFor": "Aksi untuk {title}",
+      "open": "Buka"
     },
     "new": {
       "title": "Tambah dokumen",
@@ -429,7 +486,9 @@
       "submit": "Unggah",
       "uploading": "Mengunggah {n} dari {total}…",
       "needPerson": "Tambahkan orang terlebih dulu.",
-      "needPersonHint": "Dokumen harus dikaitkan ke seorang anggota keluarga."
+      "needPersonHint": "Dokumen harus dikaitkan ke seorang anggota keluarga.",
+      "created": "Dokumen terunggah.",
+      "renewed": "Dokumen diperpanjang."
     },
     "detail": {
       "download": "Unduh",
@@ -448,7 +507,17 @@
       "editHint": "Ubah data dokumen. Perubahan dienkripsi sebelum disimpan.",
       "dangerTitle": "Zona berbahaya",
       "dangerHint": "Menghapus dokumen juga menghapus semua filenya secara permanen.",
-      "filesTitle": "File"
+      "filesTitle": "File",
+      "downloadAll": "Unduh semua",
+      "downloaded": "{n} file diunduh.",
+      "deleted": "Dokumen dihapus.",
+      "saved": "Perubahan disimpan.",
+      "deleteTitle": "Hapus “{title}”?",
+      "editButton": "Ubah",
+      "filesHint": "Didekripsi di perangkat ini saat dipratinjau atau diunduh.",
+      "previewFile": "Pratinjau file {n}",
+      "downloadFile": "Unduh file {n}",
+      "added": "Ditambahkan"
     },
     "errors": {
       "GENERIC": "Terjadi kesalahan. Coba lagi.",
@@ -483,6 +552,7 @@
     }
   },
   "Settings": {
+    "tabs": { "profile": "Profil", "security": "Keamanan", "privacy": "Privasi" },
     "title": "Pengaturan",
     "save": "Simpan",
     "saved": "Tersimpan.",
@@ -599,7 +669,13 @@
     "emptyIntro": "Tambahkan dokumen pertama untuk mulai memantau tanggal kedaluwarsa.",
     "add": "Tambah dokumen",
     "open": "Semua dokumen",
-    "noActivity": "Belum ada aktivitas."
+    "noActivity": "Belum ada aktivitas.",
+    "people": "Anggota",
+    "upcoming": "Segera kedaluwarsa",
+    "upcomingHint": "Dalam 30 hari atau sudah lewat. Judul tetap terenkripsi.",
+    "soonBadge": "Segera",
+    "needsAttention": "Perlu perhatian",
+    "loading": "Memuat"
   },
   "Health": {
     "title": "Status instalasi",
@@ -663,7 +739,23 @@
     "manage": "Kelola keluarga",
     "noneIntro": "Buat keluarga untuk mulai menyimpan dokumen, atau buka tautan undangan yang dikirim kepada Anda.",
     "signOut": "Keluar",
-    "legal": "Legal"
+    "legal": "Legal",
+    "platform": "Menu",
+    "people": "Orang",
+    "members": "Anggota",
+    "audit": "Log audit",
+    "createFamily": "Buat keluarga",
+    "families": "Keluarga",
+    "switchFamily": "Ganti keluarga",
+    "account": "Akun",
+    "language": "Bahasa",
+    "theme": "Tema",
+    "breadcrumb": "Jejak halaman",
+    "toggleSidebar": "Buka/tutup sidebar",
+    "noFamily": "Belum ada keluarga dipilih",
+    "new": "Baru",
+    "detail": "Detail",
+    "home": "Beranda"
   },
   "Legal": {
     "privacy": "Kebijakan Privasi",

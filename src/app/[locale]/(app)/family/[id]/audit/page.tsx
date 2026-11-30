@@ -2,15 +2,32 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { EmptyState } from "@/components/common/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input, Select } from "@/components/ui/input";
 import { ScrollText } from "lucide-react";
 import { metaText, nextDay, PAGE_SIZE, parseFilter } from "@/lib/audit";
 import { getDb } from "@/server/db";
 import { auditLogs, memberships, users } from "@/server/db/schema";
 import { familyPage } from "@/server/documents";
+
+/** "5 minutes ago" style, computed on the server at request time (page is dynamic). */
+class RelTime {
+  private f: Intl.RelativeTimeFormat;
+  constructor(locale: string, private now = Date.now()) { this.f = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }); }
+  format(d: Date) {
+    const s = Math.round((d.getTime() - this.now) / 1000), a = Math.abs(s);
+    if (a < 60) return this.f.format(s, "second");
+    if (a < 3600) return this.f.format(Math.round(s / 60), "minute");
+    if (a < 86400) return this.f.format(Math.round(s / 3600), "hour");
+    if (a < 86400 * 30) return this.f.format(Math.round(s / 86400), "day");
+    return this.f.format(Math.round(s / (86400 * 30)), "month");
+  }
+}
+const tone = (a: string) => (/delete|remove|purge|revoke|fail/.test(a) ? "destructive" : /create|add|upload|accept|join/.test(a) ? "success" : "neutral") as "destructive" | "success" | "neutral";
 
 type P = { params: Promise<{ locale: string; id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -57,6 +74,7 @@ export default async function Page({ params, searchParams }: P) {
   const q = new URLSearchParams(Object.entries(f).filter(([k]) => k !== "before") as [string, string][]);
   const next = more ? `${base}?${new URLSearchParams([...q, ["before", String(page.at(-1)!.id)]])}` : null;
   const fmt = new Intl.DateTimeFormat(g.locale, { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" });
+  const rel = new RelTime(g.locale);
 
   return (
     <div className="flex flex-col gap-6">
@@ -86,13 +104,13 @@ export default async function Page({ params, searchParams }: P) {
           <Button asChild variant="ghost"><Link href={base}>{t("reset")}</Link></Button>
         </span>
       </form>
-      {page.length === 0 ? <Empty><EmptyHeader><EmptyMedia variant="icon"><ScrollText aria-hidden /></EmptyMedia><EmptyTitle>{t("empty")}</EmptyTitle><EmptyDescription>{t("emptyHint")}</EmptyDescription></EmptyHeader></Empty> : (<>
+      {page.length === 0 ? <EmptyState icon={ScrollText} title={t("empty")} description={t("emptyHint")} /> : (<>
         <ul className="flex flex-col gap-2 md:hidden" aria-label={t("title")}>
           {page.map((r) => (
             <li key={r.id} className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-4 text-sm shadow-xs">
-              <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="font-mono text-xs break-all">{r.action}</span>
-                <time className="text-xs text-muted-foreground tabular-nums" dateTime={r.at.toISOString()}>{fmt.format(r.at)} UTC</time>
+              <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <Badge variant={tone(r.action)} className="font-mono break-all">{r.action}</Badge>
+                <time className="text-xs text-muted-foreground tabular-nums" dateTime={r.at.toISOString()} title={`${fmt.format(r.at)} UTC`}>{rel.format(r.at)}</time>
               </span>
               <span>{r.actor ? names.get(r.actor) ?? t("deletedUser") : t("system")}</span>
               {r.targetType && <span className="text-xs break-all text-muted-foreground">{t("target")}: {r.targetType}{r.targetId ? ` ${r.targetId.slice(0, 8)}` : ""}</span>}
@@ -100,28 +118,32 @@ export default async function Page({ params, searchParams }: P) {
             </li>
           ))}
         </ul>
-        <div className="hidden overflow-x-auto rounded-xl border bg-card shadow-xs md:block" tabIndex={0} role="region" aria-label={t("title")}>
-          <table className="w-full text-sm">
-            <caption className="sr-only">{t("title")}</caption>
-            <thead><tr className="border-b bg-muted/60 text-left text-muted-foreground">
-              <th scope="col" className="py-3 pr-3 pl-4 font-medium">{t("time")}</th><th scope="col" className="pr-3 font-medium">{t("actor")}</th>
-              <th scope="col" className="pr-3 font-medium">{t("action")}</th><th scope="col" className="pr-3 font-medium">{t("target")}</th>
-              <th scope="col" className="pr-4 font-medium">{t("details")}</th>
-            </tr></thead>
-            <tbody>
+        <div className="hidden rounded-xl border bg-card shadow-xs md:block">
+          <Table>
+            <TableCaption className="sr-only">{t("title")}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-4">{t("time")}</TableHead><TableHead>{t("actor")}</TableHead><TableHead>{t("action")}</TableHead>
+                <TableHead>{t("target")}</TableHead><TableHead className="pr-4">{t("details")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {page.map((r) => (
-                <tr key={r.id} className="border-b align-top last:border-0">
-                  <td className="py-3 pr-3 pl-4 whitespace-nowrap tabular-nums"><time dateTime={r.at.toISOString()}>{fmt.format(r.at)} UTC</time></td>
-                  <td className="pr-3">{r.actor ? names.get(r.actor) ?? t("deletedUser") : t("system")}</td>
-                  <td className="pr-3 font-mono">{r.action}</td>
-                  <td className="pr-3 break-all">{r.targetType ? `${r.targetType}${r.targetId ? ` ${r.targetId.slice(0, 8)}` : ""}` : "—"}</td>
-                  <td className="pr-4 break-all text-muted-foreground">
+                <TableRow key={r.id} className="align-top">
+                  <TableCell className="pl-4 whitespace-nowrap tabular-nums">
+                    <time dateTime={r.at.toISOString()} title={`${fmt.format(r.at)} UTC`}>{rel.format(r.at)}</time>
+                    <span className="block text-xs text-muted-foreground">{fmt.format(r.at)} UTC</span>
+                  </TableCell>
+                  <TableCell>{r.actor ? names.get(r.actor) ?? t("deletedUser") : t("system")}</TableCell>
+                  <TableCell><Badge variant={tone(r.action)} className="font-mono">{r.action}</Badge></TableCell>
+                  <TableCell className="break-all whitespace-normal">{r.targetType ? `${r.targetType}${r.targetId ? ` ${r.targetId.slice(0, 8)}` : ""}` : "—"}</TableCell>
+                  <TableCell className="pr-4 break-all whitespace-normal text-muted-foreground">
                     {metaText(r.meta)}{r.ua ? <span title={r.ua.slice(0, 200)}> {r.ua.slice(0, 30)}</span> : null}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </>)}
       {next && <Button asChild variant="outline" className="self-start"><Link href={next}>{t("older")}</Link></Button>}

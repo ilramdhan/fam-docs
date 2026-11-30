@@ -3,8 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
+import { ResponsiveDialog } from "@/components/common/responsive-dialog";
 import { Button } from "@/components/ui/button";
-import { CheckField, Field, FormActions, FormStack, SelectField } from "@/components/form-ui";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Field, FormActions, FormStack, SelectField } from "@/components/form-ui";
 import { authClient } from "@/lib/auth-client";
 import { qrPath } from "@/lib/qr";
 import { REMINDER_DAY_OPTIONS } from "@/lib/reminders";
@@ -58,7 +61,13 @@ export function NotificationForm({ initial }: { initial: Prefs }) {
   };
   return (
     <FormStack onSubmit={onSubmit}>
-      <CheckField id="emailEnabled" label={t("notifications.email")} hint={t("notifications.emailHint")} defaultChecked={initial.emailEnabled} />
+      <div className="flex items-start justify-between gap-4 rounded-lg border p-4">
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="emailEnabled">{t("notifications.email")}</Label>
+          <p id="emailEnabled-hint" className="text-sm text-muted-foreground">{t("notifications.emailHint")}</p>
+        </div>
+        <Switch id="emailEnabled" name="emailEnabled" aria-describedby="emailEnabled-hint" defaultChecked={initial.emailEnabled} />
+      </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t("notifications.days")}</legend>
         <div className="flex flex-wrap gap-2">
@@ -210,6 +219,7 @@ export function DeleteAccount({ email }: { email: string }) {
         : ["INVALID", "REAUTH"].includes(r.error) ? t(`errors.${r.error}`) : t("errors.GENERIC"));
     } catch { setErr(t("errors.GENERIC")); } finally { setBusy(false); }
   };
+  const close = (o: boolean) => { setOpen(o); if (!o) { setTyped(""); setErr(""); } };
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">{t("delete.intro")}</p>
@@ -219,18 +229,17 @@ export function DeleteAccount({ email }: { email: string }) {
         <li>{t("delete.lastOwner")}</li>
         <li>{t("delete.instanceOwner")}</li>
       </ul>
-      {!open ? (
-        <Button variant="destructive" className="self-start max-sm:w-full" onClick={() => setOpen(true)} aria-expanded={false}>{t("delete.open")}</Button>
-      ) : (
-        <FormStack onSubmit={onSubmit}>
+      <ResponsiveDialog open={open} onOpenChange={close} title={t("delete.title")}
+        trigger={<Button variant="destructive" className="self-start max-sm:w-full">{t("delete.open")}</Button>}>
+        <FormStack onSubmit={onSubmit} className="pb-4 md:pb-0">
           <Field id="del-email" label={t("delete.confirmLabel", { email })} type="email" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="del-err" />
+          <p id="del-err" role="alert" className="text-sm text-destructive empty:hidden">{err}</p>
           <FormActions>
             <Button type="submit" variant="destructive" disabled={!match || busy}>{t("delete.submit")}</Button>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => { setOpen(false); setTyped(""); setErr(""); }}>{t("delete.cancel")}</Button>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => close(false)}>{t("delete.cancel")}</Button>
           </FormActions>
         </FormStack>
-      )}
-      <p id="del-err" role="alert" className="text-sm text-destructive empty:hidden">{err}</p>
+      </ResponsiveDialog>
     </div>
   );
 }

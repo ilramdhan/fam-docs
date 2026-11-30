@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { DocumentList } from "@/components/doc-forms";
-import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
+import { DocumentList } from "@/components/documents/document-list";
 import { VaultGate } from "@/components/vault-forms";
 import { documentsOf, familyPage, personsOf } from "@/server/documents";
 
@@ -18,14 +15,11 @@ export default async function Page({ params }: P) {
   const { locale, id } = await params;
   const g = await familyPage(locale, id, "doc.read");
   setRequestLocale(g.locale);
-  const [t, people, { docs, quota }] = await Promise.all([getTranslations("Docs"), personsOf(id), documentsOf(id)]);
+  const [people, { docs, quota }] = await Promise.all([personsOf(id), documentsOf(id)]);
   return (
     <VaultGate>
-      <div className="flex flex-col gap-6">
-        <PageHeader title={t("documents")} description={t("documentsIntro")} back={{ href: `/${g.locale}/family/${id}`, label: g.familyName }}
-          actions={<Button asChild variant="outline"><Link href={`/${g.locale}/family/${id}/people`}>{t("people.title")}</Link></Button>} />
-        <DocumentList ctx={{ familyId: id, grant: g.grant }} docs={docs} people={people} quota={quota} role={g.role} />
-      </div>
+      <DocumentList ctx={{ familyId: id, grant: g.grant }} docs={docs} people={people} quota={quota} role={g.role} userId={g.userId}
+        back={{ href: `/${g.locale}/family/${id}`, label: g.familyName }} />
     </VaultGate>
   );
 }

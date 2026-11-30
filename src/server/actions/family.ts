@@ -98,7 +98,9 @@ export async function updateFamily(input: unknown): Promise<Result> {
  * Re-inviting the same email replaces its open invitation (old link dies); the partial unique index
  * invitations_family_email_open_uq makes concurrent invites fail closed.
  */
-export async function createInvitation(input: unknown): Promise<Result> {
+// Returns the link to the inviter (who already holds member.invite and could forward it anyway) so it can be copied;
+// accept still requires the invited account's verified email. Email failure no longer fails the action.
+export async function createInvitation(input: unknown): Promise<Result<{ link: string; emailed: boolean }>> {
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, email: z.email().max(254), role, locale }).safeParse(input);
@@ -125,11 +127,12 @@ export async function createInvitation(input: unknown): Promise<Result> {
   // APP_URL when configured; else the request Origin (Next already rejects server-action calls whose Origin ≠ Host).
   const base = getEnv().APP_URL ?? (await headers()).get("origin");
   const link = `${base}/${d.locale}/invite/${token}`;
+  let emailed = true;
   try {
     await sendEmail(d.email, "FamDocs: undangan keluarga / family invitation",
       `Kamu diundang bergabung ke keluarga "${r.familyName}" di FamDocs. / You're invited to join the family "${r.familyName}" on FamDocs.\n\n${link}\n\nBerlaku 7 hari. / Valid for 7 days.`);
-  } catch { return fail("EMAIL_FAILED"); } // invitation stays; inviting again re-sends with a fresh token
-  return { ok: true };
+  } catch { emailed = false; } // invitation stays; the inviter can still copy the link
+  return { ok: true, link, emailed };
 }
 
 export async function revokeInvitation(input: unknown): Promise<Result> {

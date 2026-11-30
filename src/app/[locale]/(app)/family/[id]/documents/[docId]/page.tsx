@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { z } from "zod";
-import { DocumentDetail } from "@/components/doc-forms";
+import { DocumentDetail } from "@/components/documents/document-detail";
 import { VaultGate } from "@/components/vault-forms";
 import { documentOf, familyPage, personsOf } from "@/server/documents";
 
@@ -22,10 +22,8 @@ export default async function Page({ params }: P) {
   if (!found) notFound();
   return (
     <VaultGate>
-      <div className="flex flex-col gap-6">
-        <DocumentDetail ctx={{ familyId: id, grant: g.grant }} doc={found.doc} people={people} role={g.role} userId={g.userId}
-          links={{ renewedFrom: found.renewedFrom, renewedInto: found.renewedInto }} />
-      </div>
+      <DocumentDetail ctx={{ familyId: id, grant: g.grant }} doc={found.doc} people={people} role={g.role} userId={g.userId}
+        links={{ renewedFrom: found.renewedFrom, renewedInto: found.renewedInto }} />
     </VaultGate>
   );
 }
