@@ -131,7 +131,11 @@
       "code": "Kode 6 digit dari aplikasi autentikator",
       "trust": "Percayai perangkat ini selama 30 hari",
       "submit": "Verifikasi",
-      "description": "Buka aplikasi autentikator lalu masukkan kode yang tampil."
+      "description": "Buka aplikasi autentikator lalu masukkan kode yang tampil.",
+      "backupCode": "Kode cadangan",
+      "backupDescription": "Masukkan salah satu kode cadangan yang Anda simpan saat mengaktifkan 2FA. Setiap kode hanya bisa dipakai sekali.",
+      "useBackup": "Tidak bisa akses aplikasi? Pakai kode cadangan",
+      "useApp": "Pakai kode dari aplikasi autentikator"
     },
     "errors": {
       "GENERIC": "Terjadi kesalahan. Silakan coba lagi.",
@@ -147,7 +151,8 @@
       "VERIFICATION_FAILED": "Verifikasi bot gagal. Silakan coba lagi.",
       "MISSING_RESPONSE": "Selesaikan verifikasi bot terlebih dahulu.",
       "ACCOUNT_TEMPORARILY_LOCKED": "Terlalu banyak kode salah. Coba lagi dalam 15 menit.",
-      "EMAIL_NOT_VERIFIED": "Verifikasi email kamu terlebih dahulu."
+      "EMAIL_NOT_VERIFIED": "Verifikasi email kamu terlebih dahulu.",
+      "INVALID_BACKUP_CODE": "Kode cadangan salah atau sudah pernah dipakai."
     },
     "or": "atau",
     "shell": {
@@ -246,12 +251,15 @@
       "title": "Keluarga",
       "empty": "Kamu belum tergabung di keluarga. Buat baru, atau buka tautan undangan.",
       "back": "Semua keluarga",
-      "open": "Keluarga"
+      "open": "Keluarga",
+      "intro": "Pilih keluarga untuk membuka dokumennya, atau buat yang baru di bawah."
     },
     "create": {
       "title": "Buat keluarga",
       "nameHint": "Tidak terenkripsi dan tampil di email undangan. Pakai label singkat (mis. “Rumah”), bukan nama lengkap.",
-      "submit": "Buat keluarga"
+      "submit": "Buat keluarga",
+      "intro": "Satu keluarga = satu brankas dokumen bersama.",
+      "placeholder": "mis. Rumah"
     },
     "members": {
       "title": "Anggota",
@@ -264,7 +272,8 @@
       "changeRole": "Ubah peran",
       "transfer": "Jadikan pemilik",
       "transferConfirm": "Jadikan {name} pemilik keluarga ini? Kamu menjadi admin dan tidak bisa membatalkannya sendiri.",
-      "myFingerprint": "Fingerprint kamu (bacakan saat seseorang memverifikasi kamu):"
+      "myFingerprint": "Fingerprint kamu (bacakan saat seseorang memverifikasi kamu):",
+      "intro": "Siapa saja yang punya akses ke keluarga ini."
     },
     "grant": {
       "title": "Menunggu kunci",
@@ -280,15 +289,20 @@
     },
     "invites": {
       "title": "Undangan",
-      "submit": "Kirim undangan",
+      "submit": "Undang",
       "sent": "Undangan terkirim.",
       "revoke": "Batalkan",
       "expired": "kedaluwarsa",
-      "until": "berlaku sampai {date}"
+      "until": "berlaku sampai {date}",
+      "intro": "Undang anggota lewat email. Tautan berlaku 7 hari.",
+      "emailHint": "Harus email yang dipakai untuk masuk.",
+      "roleHint": "Pembaca hanya melihat, Editor bisa menambah dokumen.",
+      "pending": "Undangan tertunda"
     },
     "settings": {
       "title": "Pengaturan keluarga",
-      "submit": "Simpan"
+      "submit": "Simpan",
+      "intro": "Nama dan keamanan keluarga."
     },
     "accept": {
       "title": "Undangan keluarga",
@@ -335,6 +349,13 @@
       "BAD": "Kunci yang ditawarkan untuk keluarga ini gagal pemeriksaan keamanan (tanda tangan salah, atau berbeda dari kunci yang pernah dipakai perangkat ini). Kunci TIDAK dipakai dan tidak ada yang didekripsi. Ini bisa berarti server dimanipulasi. Jangan tambah dokumen; beri tahu owner keluarga.",
       "UNSIGNED": "Akses kamu ke keluarga ini tidak bertanda tangan dan tidak diterima lagi. Minta owner menghapus lalu mengundangmu ulang.",
       "UNTRUSTED": "Konfirmasi dulu akses kamu sendiri ke keluarga ini, lalu coba lagi."
+    },
+    "overview": {
+      "intro": "Dokumen, orang, dan anggota keluarga ini."
+    },
+    "leave": {
+      "title": "Keluar dari keluarga",
+      "hint": "Anda kehilangan akses ke dokumen keluarga ini. Perlu undangan baru untuk kembali."
     }
   },
   "Docs": {
@@ -348,7 +369,10 @@
       "save": "Simpan",
       "delete": "Hapus",
       "deleteConfirm": "Hapus orang ini? Dokumennya tetap tersimpan.",
-      "removed": "dihapus"
+      "removed": "dihapus",
+      "edit": "Ubah",
+      "emptyHint": "Tambahkan anggota keluarga agar dokumen bisa dikaitkan ke pemiliknya.",
+      "addHint": "Nama dan tanggal lahir dienkripsi di perangkat Anda."
     },
     "back": "Kembali ke keluarga",
     "categories": {
@@ -393,15 +417,19 @@
       "locked": "(tidak bisa didekripsi)",
       "search": "Cari",
       "allPeople": "Semua orang",
-      "allCategories": "Semua kategori"
+      "allCategories": "Semua kategori",
+      "noMatch": "Tidak ada dokumen yang cocok.",
+      "emptyHint": "Simpan KTP, paspor, atau dokumen penting lain dengan aman dan terenkripsi.",
+      "soon": "{n, plural, =0 {berakhir hari ini} other {berakhir {n} hari lagi}}"
     },
     "new": {
       "title": "Tambah dokumen",
       "renewTitle": "Perpanjang dokumen",
       "renewIntro": "Dokumen baru ditautkan ke dokumen lama, yang tetap tersimpan sebagai riwayat.",
-      "submit": "Enkripsi dan unggah",
+      "submit": "Unggah",
       "uploading": "Mengunggah {n} dari {total}…",
-      "needPerson": "Tambahkan orang terlebih dulu."
+      "needPerson": "Tambahkan orang terlebih dulu.",
+      "needPersonHint": "Dokumen harus dikaitkan ke seorang anggota keluarga."
     },
     "detail": {
       "download": "Unduh",
@@ -414,7 +442,13 @@
       "renewedFrom": "Perpanjangan dari dokumen lama",
       "renewedInto": "Sudah diperpanjang oleh dokumen baru",
       "history": "Riwayat",
-      "pending": "belum terunggah"
+      "pending": "belum terunggah",
+      "file": "File {n}",
+      "editTitle": "Detail dokumen",
+      "editHint": "Ubah data dokumen. Perubahan dienkripsi sebelum disimpan.",
+      "dangerTitle": "Zona berbahaya",
+      "dangerHint": "Menghapus dokumen juga menghapus semua filenya secara permanen.",
+      "filesTitle": "File"
     },
     "errors": {
       "GENERIC": "Terjadi kesalahan. Coba lagi.",
@@ -431,7 +465,22 @@
       "TOO_BIG": "Setiap file maksimal 10 MB (maks 10 file).",
       "DECRYPT": "File ini tidak bisa didekripsi."
     },
-    "documentsIntro": "Dokumen terenkripsi keluarga ini, diurutkan dari yang perlu perhatian."
+    "documentsIntro": "Dokumen terenkripsi keluarga ini, diurutkan dari yang perlu perhatian.",
+    "cancel": "Batal",
+    "placeholders": {
+      "name": "mis. Budi Santoso",
+      "relation": "mis. Ayah, Ibu, Anak",
+      "title": "mis. KTP Budi",
+      "issuer": "mis. Dukcapil Jakarta"
+    },
+    "hints": {
+      "optional": "Opsional.",
+      "relation": "Opsional. Hubungan dengan keluarga.",
+      "expires": "Opsional. Kami ingatkan sebelum tanggal ini.",
+      "number": "Opsional. Ikut terenkripsi.",
+      "notes": "Opsional. Hanya terlihat oleh anggota keluarga.",
+      "files": "Foto atau PDF, maks 10 MB per file. Dienkripsi di perangkat Anda sebelum diunggah."
+    }
   },
   "Settings": {
     "title": "Pengaturan",
@@ -443,7 +492,9 @@
       "pending": "{email} belum terverifikasi. Cek tautan di inbox; dibutuhkan untuk menerima undangan dan pengingat.",
       "resend": "Kirim ulang email verifikasi",
       "sent": "Terkirim. Cek inbox (juga folder spam).",
-      "error": "Gagal mengirim. Coba lagi beberapa menit lagi."
+      "error": "Gagal mengirim. Coba lagi beberapa menit lagi.",
+      "badgeOk": "Terverifikasi",
+      "badgePending": "Belum terverifikasi"
     },
     "notifications": {
       "title": "Notifikasi",
@@ -452,7 +503,8 @@
       "days": "Ingatkan saya",
       "daysBefore": "{n} hari sebelumnya",
       "dayOf": "Pada harinya",
-      "language": "Bahasa (aplikasi dan email)"
+      "language": "Bahasa (aplikasi dan email)",
+      "emailHint": "Dikirim sebelum dokumen kedaluwarsa."
     },
     "errors": {
       "GENERIC": "Terjadi kesalahan. Coba lagi.",
@@ -475,7 +527,9 @@
       "code": "Kode 6 digit",
       "verify": "Verifikasi dan aktifkan",
       "wrong": "Kata sandi atau kode salah.",
-      "generic": "Terjadi kesalahan. Coba lagi."
+      "generic": "Terjadi kesalahan. Coba lagi.",
+      "passwordHint": "Ini kata sandi akun, bukan passphrase vault.",
+      "noPassword": "Akun Anda masuk lewat Google, jadi tidak perlu kata sandi. Ingin juga bisa masuk dengan email + kata sandi? Pakai \"Lupa kata sandi\" di halaman masuk untuk membuatnya."
     },
     "privacy": {
       "title": "Privasi",
@@ -526,7 +580,8 @@
     "deletedUser": "Pengguna terhapus",
     "system": "Sistem",
     "older": "Entri lebih lama",
-    "intro": "Siapa melakukan apa dan kapan. Catatan tidak bisa diubah atau dihapus."
+    "intro": "Siapa melakukan apa dan kapan. Catatan tidak bisa diubah atau dihapus.",
+    "emptyHint": "Aktivitas keluarga akan muncul di sini."
   },
   "Dashboard": {
     "title": "Dasbor",
@@ -606,7 +661,9 @@
     "skip": "Lewati ke konten",
     "pickIntro": "Anda tergabung di lebih dari satu keluarga. Pilih salah satu.",
     "manage": "Kelola keluarga",
-    "noneIntro": "Buat keluarga untuk mulai menyimpan dokumen, atau buka tautan undangan yang dikirim kepada Anda."
+    "noneIntro": "Buat keluarga untuk mulai menyimpan dokumen, atau buka tautan undangan yang dikirim kepada Anda.",
+    "signOut": "Keluar",
+    "legal": "Legal"
   },
   "Legal": {
     "privacy": "Kebijakan Privasi",

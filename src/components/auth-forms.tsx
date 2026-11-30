@@ -15,7 +15,7 @@ type AuthError = { code?: string; status?: number } | null | undefined;
 
 const KNOWN = [
   "INVALID_EMAIL_OR_PASSWORD", "SIGNUP_CLOSED", "PDP_CONSENT_REQUIRED", "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
-  "PASSWORD_TOO_SHORT", "INVALID_TOKEN", "INVALID_CODE", "VERIFICATION_FAILED", "MISSING_RESPONSE",
+  "PASSWORD_TOO_SHORT", "INVALID_TOKEN", "INVALID_CODE", "INVALID_BACKUP_CODE", "VERIFICATION_FAILED", "MISSING_RESPONSE",
   "ACCOUNT_TEMPORARILY_LOCKED", "EMAIL_NOT_VERIFIED",
 ];
 
@@ -50,7 +50,7 @@ function useAuthForm() {
 }
 
 const FIELD_OF: Record<string, string> = {
-  INVALID_EMAIL_OR_PASSWORD: "password", PASSWORD_TOO_SHORT: "password", INVALID_CODE: "code",
+  INVALID_EMAIL_OR_PASSWORD: "password", PASSWORD_TOO_SHORT: "password", INVALID_CODE: "code", INVALID_BACKUP_CODE: "code",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "email", EMAIL_NOT_VERIFIED: "email",
 };
 
@@ -249,25 +249,34 @@ export function ResetPasswordForm({ captcha, token }: { captcha: Captcha; token?
 export function TwoFactorForm() {
   const f = useAuthForm();
   const locale = useLocale();
+  const [backup, setBackup] = useState(false); // lost phone: one-time backup code instead of TOTP
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const code = val(e, "code").replace(/\s/g, "");
     const trustDevice = val(e, "trust") === "on";
     void f.run(async () => {
-      const { error } = await authClient.twoFactor.verifyTotp({ code, trustDevice });
+      const { error } = backup
+        ? await authClient.twoFactor.verifyBackupCode({ code, trustDevice })
+        : await authClient.twoFactor.verifyTotp({ code, trustDevice });
       if (error) return f.fail(error);
       go(`/${locale}/dashboard`);
     });
   };
   return (
-    <AuthCard title={f.t("twoFactor.title")} description={f.t("twoFactor.description")}
+    <AuthCard title={f.t("twoFactor.title")} description={f.t(backup ? "twoFactor.backupDescription" : "twoFactor.description")}
       footer={<Link className={linkCls} href={`/${locale}/sign-in`}>{f.t("signUp.toSignIn")}</Link>}>
-      <form onSubmit={onSubmit} className="flex flex-col gap-5">
-        <TextField id="code" label={f.t("twoFactor.code")} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7}
-          autoFocus className="text-center font-mono text-lg tracking-[0.3em]" error={f.on("code")} />
+      <form key={backup ? "backup" : "totp"} onSubmit={onSubmit} className="flex flex-col gap-5">
+        {backup
+          ? <TextField id="code" label={f.t("twoFactor.backupCode")} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={32}
+              autoFocus className="text-center font-mono text-lg" error={f.on("code")} />
+          : <TextField id="code" label={f.t("twoFactor.code")} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7}
+              autoFocus className="text-center font-mono text-lg tracking-[0.3em]" error={f.on("code")} />}
         <CheckField id="trust" label={f.t("twoFactor.trust")} />
         <FormError msg={f.formError} />
         <SubmitButton busy={f.busy} disabled={f.busy}>{f.t("twoFactor.submit")}</SubmitButton>
+        <button type="button" className={`${linkCls} self-center`} onClick={() => setBackup((b) => !b)}>
+          {f.t(backup ? "twoFactor.useApp" : "twoFactor.useBackup")}
+        </button>
       </form>
     </AuthCard>
   );

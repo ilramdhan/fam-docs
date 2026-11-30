@@ -1,14 +1,15 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DeleteAccount, ExportData, NotificationForm, ResendVerification, TwoFactorSetup } from "@/components/settings-forms";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader, Panel } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
 import { routing } from "@/i18n/routing";
 import { DEFAULT_REMINDER_DAYS } from "@/lib/reminders";
 import { getDb } from "@/server/db";
-import { notificationPrefs } from "@/server/db/schema";
+import { accounts, notificationPrefs } from "@/server/db/schema";
 import { requireSession } from "@/server/session";
 
 type P = { params: Promise<{ locale: string }> };
@@ -25,7 +26,10 @@ export default async function Page({ params }: P) {
   setRequestLocale(locale);
   const s = await requireSession(locale);
   const t = await getTranslations("Settings");
-  const [p] = await getDb().select().from(notificationPrefs).where(eq(notificationPrefs.userId, s.user.id));
+  const [[p], [cred]] = await Promise.all([
+    getDb().select().from(notificationPrefs).where(eq(notificationPrefs.userId, s.user.id)),
+    getDb().select({ id: accounts.id }).from(accounts).where(and(eq(accounts.userId, s.user.id), eq(accounts.providerId, "credential"))).limit(1),
+  ]);
   const initial = {
     emailEnabled: p?.emailEnabled ?? true,
     reminderDays: p?.reminderDays ?? [...DEFAULT_REMINDER_DAYS],
@@ -34,37 +38,34 @@ export default async function Page({ params }: P) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t("title")} description={t("intro")} />
-      <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5">
-        <h2 className="font-semibold tracking-tight">{t("verify.title")}</h2>
-        <p className="text-sm text-muted-foreground">
-          {s.user.emailVerified ? t("verify.ok", { email: s.user.email }) : t("verify.pending", { email: s.user.email })}
-        </p>
-        {!s.user.emailVerified && <ResendVerification email={s.user.email} />}
-      </section>
-      <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5">
-        <h2 className="font-semibold tracking-tight">{t("security.title")}</h2>
-        <p className="text-sm text-muted-foreground">{s.user.twoFactorEnabled ? t("security.enabled") : t("security.intro")}</p>
-        {!s.user.twoFactorEnabled && <TwoFactorSetup />}
-      </section>
-      <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5">
-        <h2 className="font-semibold tracking-tight">{t("notifications.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("notifications.intro")}</p>
+      <Panel id="account" title={t("verify.title")} description={s.user.email}>
+        <div className="flex flex-col gap-3">
+          <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <Badge variant={s.user.emailVerified ? "success" : "warning"}>{s.user.emailVerified ? t("verify.badgeOk") : t("verify.badgePending")}</Badge>
+            {s.user.emailVerified ? t("verify.ok", { email: s.user.email }) : t("verify.pending", { email: s.user.email })}
+          </p>
+          {!s.user.emailVerified && <ResendVerification email={s.user.email} />}
+        </div>
+      </Panel>
+      <Panel id="security" title={t("security.title")} description={s.user.twoFactorEnabled ? undefined : t("security.intro")}>
+        {s.user.twoFactorEnabled ? <p className="flex items-center gap-2 text-sm"><Badge variant="success">{t("verify.badgeOk")}</Badge>{t("security.enabled")}</p> : <TwoFactorSetup hasPassword={Boolean(cred)} />}
+      </Panel>
+      <Panel id="notif" title={t("notifications.title")} description={t("notifications.intro")}>
         <NotificationForm initial={initial} />
-      </section>
-      <section aria-labelledby="privacy-h" className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5">
-        <h2 id="privacy-h" className="font-semibold tracking-tight">{t("privacy.title")}</h2>
-        <p className="text-sm text-muted-foreground">
-          {s.user.pdpConsentVersion
-            ? t("privacy.consent", { version: s.user.pdpConsentVersion, date: s.user.pdpConsentAt ? new Date(s.user.pdpConsentAt).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" }) : "-" })
-            : t("privacy.noConsent")}
-        </p>
+      </Panel>
+      <Panel id="privacy" title={t("privacy.title")} description={s.user.pdpConsentVersion
+        ? t("privacy.consent", { version: s.user.pdpConsentVersion, date: s.user.pdpConsentAt ? new Date(s.user.pdpConsentAt).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" }) : "-" })
+        : t("privacy.noConsent")}>
         <p className="flex flex-wrap gap-x-4 text-sm">
-          <Link href={`/${locale}/privacy`} className="tap inline-flex items-center text-primary underline-offset-4 hover:underline">{t("privacy.policy")}</Link>
-          <Link href={`/${locale}/terms`} className="tap inline-flex items-center text-primary underline-offset-4 hover:underline">{t("privacy.terms")}</Link>
+          <Link href={`/${locale}/privacy`} className="tap text-primary underline underline-offset-4">{t("privacy.policy")}</Link>
+          <Link href={`/${locale}/terms`} className="tap text-primary underline underline-offset-4">{t("privacy.terms")}</Link>
         </p>
+        <h3 className="-mb-2 text-base font-semibold">{t("privacy.export.title")}</h3>
         <ExportData />
+      </Panel>
+      <Panel id="danger" tone="danger" title={t("privacy.delete.title")}>
         <DeleteAccount email={s.user.email} />
-      </section>
+      </Panel>
     </div>
   );
 }

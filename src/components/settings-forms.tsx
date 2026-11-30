@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { CheckField, Field, FormActions, FormStack, SelectField } from "@/components/form-ui";
 import { authClient } from "@/lib/auth-client";
 import { qrPath } from "@/lib/qr";
 import { REMINDER_DAY_OPTIONS } from "@/lib/reminders";
@@ -26,7 +25,7 @@ export function ResendVerification({ email }: { email: string }) {
   };
   return (
     <div className="flex flex-col gap-2">
-      <Button variant="outline" onClick={send} disabled={state === "busy" || state === "sent"}>{t("verify.resend")}</Button>
+      <Button variant="outline" className="self-start max-sm:w-full" onClick={send} disabled={state === "busy" || state === "sent"}>{t("verify.resend")}</Button>
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-muted-foreground">
         {state === "sent" ? t("verify.sent") : state === "error" ? t("verify.error") : ""}
       </p>
@@ -58,40 +57,35 @@ export function NotificationForm({ initial }: { initial: Prefs }) {
     } catch { setMsg(t("errors.GENERIC")); } finally { setBusy(false); }
   };
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <input id="emailEnabled" name="emailEnabled" type="checkbox" defaultChecked={initial.emailEnabled} className="size-5 shrink-0" />
-        <Label htmlFor="emailEnabled" className="min-h-11 flex-1 py-2.5 font-normal">{t("notifications.email")}</Label>
-      </div>
+    <FormStack onSubmit={onSubmit}>
+      <CheckField id="emailEnabled" label={t("notifications.email")} hint={t("notifications.emailHint")} defaultChecked={initial.emailEnabled} />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t("notifications.days")}</legend>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           {options.map((d) => (
-            <label key={d} className="flex min-h-11 items-center gap-1.5 text-sm">
-              <input type="checkbox" name="days" value={d} defaultChecked={initial.reminderDays.includes(d)} className="size-5 shrink-0" />
+            <label key={d} className="flex min-h-11 items-center gap-2 rounded-lg border bg-card px-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-accent">
+              <input type="checkbox" name="days" value={d} defaultChecked={initial.reminderDays.includes(d)} className="size-5 shrink-0 rounded-md accent-primary" />
               {d === 0 ? t("notifications.dayOf") : t("notifications.daysBefore", { n: d })}
             </label>
           ))}
         </div>
       </fieldset>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="locale">{t("notifications.language")}</Label>
-        <select id="locale" name="locale" defaultValue={initial.locale}
-          className="h-11 rounded-xl border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50">
-          <option value="id">Bahasa Indonesia</option>
-          <option value="en">English</option>
-        </select>
-      </div>
-      <Button type="submit" disabled={busy}>{t("save")}</Button>
-      <p role="status" aria-live="polite" className="min-h-5 text-sm text-muted-foreground">{msg}</p>
-    </form>
+      <SelectField id="locale" label={t("notifications.language")} defaultValue={initial.locale} className="sm:max-w-xs">
+        <option value="id">Bahasa Indonesia</option>
+        <option value="en">English</option>
+      </SelectField>
+      <FormActions>
+        <Button type="submit" disabled={busy}>{t("save")}</Button>
+        <p role="status" aria-live="polite" className="text-sm text-muted-foreground empty:hidden">{msg}</p>
+      </FormActions>
+    </FormStack>
   );
 }
 
 const val = (e: FormEvent<HTMLFormElement>, k: string) => String(new FormData(e.currentTarget).get(k) ?? "");
 
 /** TOTP enrolment: QR (+ text secret fallback) -> verify code. Lives in /settings; family pages with require_2fa link here. */
-export function TwoFactorSetup() {
+export function TwoFactorSetup({ hasPassword }: { hasPassword: boolean }) {
   const t = useTranslations("Settings.security");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -104,9 +98,9 @@ export function TwoFactorSetup() {
   };
   const start = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const password = val(e, "tf-password");
+    const password = hasPassword ? val(e, "tf-password") : undefined; // Google-only: allowPasswordless on the server
     void go(async () => {
-      const { data } = await authClient.twoFactor.enable({ password });
+      const { data } = await authClient.twoFactor.enable(password ? { password } : {});
       if (!data || !("totpURI" in data)) return false;
       setSetup({ uri: data.totpURI, secret: new URL(data.totpURI).searchParams.get("secret") ?? "", backupCodes: data.backupCodes });
       return true;
@@ -127,33 +121,37 @@ export function TwoFactorSetup() {
   };
   const qr = setup ? qrPath(setup.uri) : null;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-5">
       {setup && qr ? (
-        <form onSubmit={verify} className="flex flex-col gap-3">
+        <FormStack onSubmit={verify}>
           <p className="text-sm">{t("scan")}</p>
           <svg role="img" aria-label={t("qrLabel")} viewBox={`0 0 ${qr.box} ${qr.box}`} shapeRendering="crispEdges"
-            className="size-48 self-start rounded-xl bg-white">
+            className="size-48 self-start rounded-lg border bg-white p-2">
             <path d={qr.d} fill="#000" />
           </svg>
-          <p className="text-sm text-muted-foreground">{t("secret")}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <code className="font-mono text-sm break-all select-all">{setup.secret}</code>
-            <Button type="button" variant="outline" size="sm" onClick={copy}>{copied ? t("copied") : t("copy")}</Button>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-muted-foreground">{t("secret")}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="font-mono text-sm break-all select-all">{setup.secret}</code>
+              <Button type="button" variant="outline" size="sm" onClick={copy}>{copied ? t("copied") : t("copy")}</Button>
+            </div>
           </div>
-          <p className="text-sm text-muted-foreground">{t("backup")}</p>
-          <code className="font-mono text-xs break-all select-all">{setup.backupCodes.join(" ")}</code>
-          <Label htmlFor="tf-code">{t("code")}</Label>
-          <Input id="tf-code" name="tf-code" required inputMode="numeric" autoComplete="one-time-code" maxLength={7} />
-          <Button type="submit" className="self-start" disabled={busy}>{t("verify")}</Button>
-        </form>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-muted-foreground">{t("backup")}</p>
+            <code className="rounded-lg bg-muted p-3 font-mono text-xs break-all select-all">{setup.backupCodes.join(" ")}</code>
+          </div>
+          <Field id="tf-code" label={t("code")} placeholder="123456" required inputMode="numeric" autoComplete="one-time-code" maxLength={7} className="sm:max-w-xs" />
+          <FormActions><Button type="submit" disabled={busy}>{t("verify")}</Button></FormActions>
+        </FormStack>
       ) : (
-        <form onSubmit={start} className="flex flex-col gap-3">
-          <Label htmlFor="tf-password">{t("password")}</Label>
-          <Input id="tf-password" name="tf-password" type="password" required autoComplete="current-password" />
-          <Button type="submit" className="self-start" disabled={busy}>{t("start")}</Button>
-        </form>
+        <FormStack onSubmit={start}>
+          {hasPassword ? (
+            <Field id="tf-password" label={t("password")} hint={t("passwordHint")} type="password" required autoComplete="current-password" className="sm:max-w-sm" />
+          ) : <p className="text-sm text-muted-foreground">{t("noPassword")}</p>}
+          <FormActions><Button type="submit" disabled={busy}>{t("start")}</Button></FormActions>
+        </FormStack>
       )}
-      <p role="alert" className="min-h-5 text-sm text-destructive">{error}</p>
+      <p role="alert" className="text-sm text-destructive empty:hidden">{error}</p>
       <p role="status" aria-live="polite" className="sr-only">{copied ? t("copied") : ""}</p>
     </div>
   );
@@ -179,12 +177,11 @@ export function ExportData() {
     } catch { setState("error"); }
   };
   return (
-    <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium">{t("export.title")}</h3>
+    <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">{t("export.intro")}</p>
-      <Button variant="outline" onClick={run} disabled={state === "busy"} className="self-start">{t("export.button")}</Button>
+      <Button variant="outline" onClick={run} disabled={state === "busy"} className="self-start max-sm:w-full">{t("export.button")}</Button>
       <p role="status" aria-live="polite" className="text-sm text-muted-foreground empty:hidden">{state === "done" ? t("export.done") : ""}</p>
-      <p role="alert" className="min-h-5 text-sm text-destructive">{state === "REAUTH" ? t("errors.REAUTH") : state === "error" ? t("errors.GENERIC") : ""}</p>
+      <p role="alert" className="text-sm text-destructive empty:hidden">{state === "REAUTH" ? t("errors.REAUTH") : state === "error" ? t("errors.GENERIC") : ""}</p>
     </div>
   );
 }
@@ -214,8 +211,7 @@ export function DeleteAccount({ email }: { email: string }) {
     } catch { setErr(t("errors.GENERIC")); } finally { setBusy(false); }
   };
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-destructive/50 p-4">
-      <h3 className="text-sm font-medium text-destructive">{t("delete.title")}</h3>
+    <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">{t("delete.intro")}</p>
       <ul className="ml-5 list-disc text-sm text-muted-foreground">
         <li>{t("delete.irreversible")}</li>
@@ -224,18 +220,17 @@ export function DeleteAccount({ email }: { email: string }) {
         <li>{t("delete.instanceOwner")}</li>
       </ul>
       {!open ? (
-        <Button variant="destructive" className="self-start" onClick={() => setOpen(true)} aria-expanded={false}>{t("delete.open")}</Button>
+        <Button variant="destructive" className="self-start max-sm:w-full" onClick={() => setOpen(true)} aria-expanded={false}>{t("delete.open")}</Button>
       ) : (
-        <form onSubmit={onSubmit} className="flex flex-col gap-3">
-          <Label htmlFor="del-email">{t("delete.confirmLabel", { email })}</Label>
-          <Input id="del-email" name="del-email" type="email" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="del-err" />
-          <div className="flex flex-wrap gap-2">
+        <FormStack onSubmit={onSubmit}>
+          <Field id="del-email" label={t("delete.confirmLabel", { email })} type="email" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="del-err" />
+          <FormActions>
             <Button type="submit" variant="destructive" disabled={!match || busy}>{t("delete.submit")}</Button>
             <Button type="button" variant="outline" disabled={busy} onClick={() => { setOpen(false); setTyped(""); setErr(""); }}>{t("delete.cancel")}</Button>
-          </div>
-        </form>
+          </FormActions>
+        </FormStack>
       )}
-      <p id="del-err" role="alert" className="min-h-5 text-sm text-destructive">{err}</p>
+      <p id="del-err" role="alert" className="text-sm text-destructive empty:hidden">{err}</p>
     </div>
   );
 }
