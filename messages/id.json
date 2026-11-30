@@ -131,7 +131,11 @@
       "code": "Kode 6 digit dari aplikasi autentikator",
       "trust": "Percayai perangkat ini selama 30 hari",
       "submit": "Verifikasi",
-      "description": "Buka aplikasi autentikator lalu masukkan kode yang tampil."
+      "description": "Buka aplikasi autentikator lalu masukkan kode yang tampil.",
+      "backupCode": "Kode cadangan",
+      "backupDescription": "Masukkan salah satu kode cadangan yang Anda simpan saat mengaktifkan 2FA. Setiap kode hanya bisa dipakai sekali.",
+      "useBackup": "Tidak bisa akses aplikasi? Pakai kode cadangan",
+      "useApp": "Pakai kode dari aplikasi autentikator"
     },
     "errors": {
       "GENERIC": "Terjadi kesalahan. Silakan coba lagi.",
@@ -147,7 +151,8 @@
       "VERIFICATION_FAILED": "Verifikasi bot gagal. Silakan coba lagi.",
       "MISSING_RESPONSE": "Selesaikan verifikasi bot terlebih dahulu.",
       "ACCOUNT_TEMPORARILY_LOCKED": "Terlalu banyak kode salah. Coba lagi dalam 15 menit.",
-      "EMAIL_NOT_VERIFIED": "Verifikasi email kamu terlebih dahulu."
+      "EMAIL_NOT_VERIFIED": "Verifikasi email kamu terlebih dahulu.",
+      "INVALID_BACKUP_CODE": "Kode cadangan salah atau sudah pernah dipakai."
     },
     "or": "atau",
     "shell": {

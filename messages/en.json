@@ -131,7 +131,11 @@
       "code": "6-digit code from your authenticator app",
       "trust": "Trust this device for 30 days",
       "submit": "Verify",
-      "description": "Open your authenticator app and enter the current code."
+      "description": "Open your authenticator app and enter the current code.",
+      "backupCode": "Backup code",
+      "backupDescription": "Enter one of the backup codes you saved when turning on 2FA. Each code works once.",
+      "useBackup": "Can't access your app? Use a backup code",
+      "useApp": "Use a code from your authenticator app"
     },
     "errors": {
       "GENERIC": "Something went wrong. Please try again.",
@@ -147,7 +151,8 @@
       "VERIFICATION_FAILED": "Bot check failed. Please try again.",
       "MISSING_RESPONSE": "Please complete the bot check.",
       "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
-      "EMAIL_NOT_VERIFIED": "Please verify your email first."
+      "EMAIL_NOT_VERIFIED": "Please verify your email first.",
+      "INVALID_BACKUP_CODE": "Backup code is wrong or already used."
     },
     "or": "or",
     "shell": {
