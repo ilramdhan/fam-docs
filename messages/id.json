@@ -427,7 +427,18 @@
       "removed": "dihapus",
       "edit": "Ubah",
       "emptyHint": "Tambahkan anggota keluarga agar dokumen bisa dikaitkan ke pemiliknya.",
-      "addHint": "Nama dan tanggal lahir dienkripsi di perangkat Anda."
+      "addHint": "Nama, tanggal, relasi, dan foto dienkripsi di perangkat Anda.",
+      "photoRemove": "Hapus foto",
+      "photoInvalid": "Pilih foto (JPEG, PNG, WebP…).",
+      "photoTooBig": "Foto ini tidak bisa diperkecil. Coba foto lain.",
+      "deathBeforeBirth": "Tanggal wafat tidak boleh sebelum tanggal lahir.",
+      "relErrors": {
+        "SELF": "Seseorang tidak bisa menjadi orang tua atau pasangan dirinya sendiri.",
+        "MAX_PARENTS": "Pilih maksimal 2 orang tua.",
+        "MISSING": "Salah satu orang yang dipilih sudah tidak ada. Muat ulang lalu coba lagi.",
+        "CYCLE": "Keturunan orang ini tidak bisa menjadi orang tuanya.",
+        "PARENT_SPOUSE": "Seseorang tidak bisa sekaligus menjadi orang tua (atau anak) dan pasangan orang ini."
+      }
     },
     "back": "Kembali ke keluarga",
     "categories": {
@@ -459,7 +470,13 @@
       "files": "File (foto atau PDF, maks 10 MB per file)",
       "name": "Nama",
       "birthDate": "Tanggal lahir",
-      "relation": "Hubungan"
+      "relation": "Hubungan",
+      "photo": "Foto",
+      "gender": "Jenis kelamin",
+      "birthPlace": "Tempat lahir",
+      "deathDate": "Tanggal wafat",
+      "parents": "Orang tua",
+      "spouses": "Pasangan"
     },
     "list": {
       "empty": "Belum ada dokumen.",
@@ -559,11 +576,24 @@
       "number": "Opsional. Ikut terenkripsi.",
       "notes": "Opsional. Hanya terlihat oleh anggota keluarga.",
       "files": "Foto atau PDF, maks 10 MB per file. Dienkripsi di perangkat Anda sebelum diunggah.",
-      "person": "Opsional. Pilih “Seluruh keluarga” untuk dokumen bersama seperti Kartu Keluarga (KK)."
+      "person": "Opsional. Pilih “Seluruh keluarga” untuk dokumen bersama seperti Kartu Keluarga (KK).",
+      "photo": "Opsional. Diperkecil menjadi thumbnail dan dienkripsi di perangkat Anda.",
+      "parents": "Opsional. Maksimal 2.",
+      "spouses": "Opsional. Maksimal 4."
+    },
+    "genders": {
+      "unset": "Tidak diisi",
+      "m": "Laki-laki",
+      "f": "Perempuan",
+      "x": "Lainnya"
     }
   },
   "Settings": {
-    "tabs": { "profile": "Profil", "security": "Keamanan", "privacy": "Privasi" },
+    "tabs": {
+      "profile": "Profil",
+      "security": "Keamanan",
+      "privacy": "Privasi"
+    },
     "title": "Pengaturan",
     "save": "Simpan",
     "saved": "Tersimpan.",
