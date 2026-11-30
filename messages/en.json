@@ -477,7 +477,8 @@
       "files": "Files",
       "actions": "Actions",
       "actionsFor": "Actions for {title}",
-      "open": "Open"
+      "open": "Open",
+      "family": "Whole family"
     },
     "new": {
       "title": "Add document",
@@ -485,8 +486,6 @@
       "renewIntro": "The new document is linked to the old one, which stays in the history.",
       "submit": "Upload",
       "uploading": "Uploading {n} of {total}…",
-      "needPerson": "Add a person first.",
-      "needPersonHint": "A document has to belong to a family member.",
       "created": "Document uploaded.",
       "renewed": "Document renewed."
     },
@@ -548,7 +547,8 @@
       "expires": "Optional. We remind you before this date.",
       "number": "Optional. Encrypted too.",
       "notes": "Optional. Only family members can see it.",
-      "files": "Photos or PDF, max 10 MB each. Encrypted on your device before upload."
+      "files": "Photos or PDF, max 10 MB each. Encrypted on your device before upload.",
+      "person": "Optional. Choose “Whole family” for shared documents such as the Family Card (KK)."
     }
   },
   "Settings": {

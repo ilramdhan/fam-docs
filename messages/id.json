@@ -477,7 +477,8 @@
       "files": "File",
       "actions": "Aksi",
       "actionsFor": "Aksi untuk {title}",
-      "open": "Buka"
+      "open": "Buka",
+      "family": "Seluruh keluarga"
     },
     "new": {
       "title": "Tambah dokumen",
@@ -485,8 +486,6 @@
       "renewIntro": "Dokumen baru ditautkan ke dokumen lama, yang tetap tersimpan sebagai riwayat.",
       "submit": "Unggah",
       "uploading": "Mengunggah {n} dari {total}…",
-      "needPerson": "Tambahkan orang terlebih dulu.",
-      "needPersonHint": "Dokumen harus dikaitkan ke seorang anggota keluarga.",
       "created": "Dokumen terunggah.",
       "renewed": "Dokumen diperpanjang."
     },
@@ -548,7 +547,8 @@
       "expires": "Opsional. Kami ingatkan sebelum tanggal ini.",
       "number": "Opsional. Ikut terenkripsi.",
       "notes": "Opsional. Hanya terlihat oleh anggota keluarga.",
-      "files": "Foto atau PDF, maks 10 MB per file. Dienkripsi di perangkat Anda sebelum diunggah."
+      "files": "Foto atau PDF, maks 10 MB per file. Dienkripsi di perangkat Anda sebelum diunggah.",
+      "person": "Opsional. Pilih “Seluruh keluarga” untuk dokumen bersama seperti Kartu Keluarga (KK)."
     }
   },
   "Settings": {

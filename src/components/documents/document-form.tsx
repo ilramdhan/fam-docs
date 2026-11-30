@@ -1,10 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { UserPlus, Users } from "lucide-react";
-import { EmptyState } from "@/components/common/empty-state";
 import { ResponsiveDialog } from "@/components/common/responsive-dialog";
 import { Field, FormActions, FormAlert, FormStack, SelectField } from "@/components/form-ui";
 import { Button } from "@/components/ui/button";
@@ -27,15 +24,20 @@ function Dates({ doc }: { doc?: Pick<Decrypted, "issuedAt" | "expiresAt"> }) {
   );
 }
 
+/** Person is optional: "" = whole family (stored as person_id NULL). New documents of category KK default to it. */
 function PersonCategory({ people, doc }: { people: Person[]; doc?: Pick<Decrypted, "personId" | "category"> }) {
   const t = useTranslations("Docs");
+  const [person, setPerson] = useState<string | null>(doc ? doc.personId ?? "" : null); // null = untouched new form
   return (
     <>
-      <SelectField id="person" label={t("fields.person")} required defaultValue={doc?.personId}>
-        {people.map((p) => <option key={p.id} value={p.id}>{p.p!.name}</option>)}
-      </SelectField>
-      <SelectField id="category" label={t("fields.category")} required defaultValue={doc?.category ?? "ktp"}>
+      <SelectField id="category" label={t("fields.category")} required defaultValue={doc?.category ?? "ktp"}
+        onChange={(e) => { if (person === null && e.target.value === "kk") setPerson(""); }}>
         {CATEGORIES.map((c) => <option key={c} value={c}>{t(`categories.${c}`)}</option>)}
+      </SelectField>
+      <SelectField id="person" label={t("fields.person")} hint={t("hints.person")}
+        value={person ?? people[0]?.id ?? ""} onChange={(e) => setPerson(e.target.value)}>
+        {people.map((p) => <option key={p.id} value={p.id}>{p.p!.name}</option>)}
+        <option value="">{t("list.family")}</option>
       </SelectField>
     </>
   );
@@ -69,7 +71,7 @@ export function DocumentFormDialog({ ctx, vaultKey, people, renew, ...dialog }: 
         return { fileId, mimeType: file.type, box: await encryptFile(dek, new Uint8Array(await file.arrayBuffer()), id, fileId) };
       }));
       const r = await createDocument({
-        familyId: ctx.familyId, id, personId: val(fd, "person"), category: val(fd, "category"),
+        familyId: ctx.familyId, id, personId: val(fd, "person") || null, category: val(fd, "category"),
         encryptedMeta: toBase64(await encryptJson(dek, metaFrom(fd), `meta|${id}`)), wrappedDek: toBase64(wrapped),
         issuedAt: val(fd, "issuedAt") || null, expiresAt: val(fd, "expiresAt") || null, renewedFromId: renew?.id ?? null,
         files: sealed.map((s) => ({ id: s.fileId, size: s.box.length, mimeType: s.mimeType })),
@@ -92,25 +94,20 @@ export function DocumentFormDialog({ ctx, vaultKey, people, renew, ...dialog }: 
   const title = f.t(renew ? "new.renewTitle" : "new.title");
   return (
     <ResponsiveDialog {...dialog} title={title} description={renew ? f.t("new.renewIntro") : f.t("hints.files")}>
-      {people && live.length === 0 ? (
-        <EmptyState icon={Users} title={f.t("new.needPerson")} description={f.t("new.needPersonHint")}
-          action={<Button asChild><Link href={`/${locale}/family/${ctx.familyId}/people`}><UserPlus data-icon="inline-start" aria-hidden />{f.t("people.add")}</Link></Button>} />
-      ) : (
-        <FormStack onSubmit={onSubmit} className="-mx-1 px-1 pb-4 md:max-h-[70dvh] md:overflow-y-auto" aria-busy={f.busy}>
-          <PersonCategory people={live} doc={renew} key={`p-${live.length}`} />
-          <MetaFields meta={renew?.meta ?? undefined} />
-          <Dates />
-          {/* capture omitted on purpose: lets mobile users choose camera OR an existing photo/PDF */}
-          <Field id="files" label={f.t("fields.files")} hint={f.t("hints.files")} type="file" multiple required accept={MIME_TYPES.join(",")} />
-          <FormAlert msg={f.error} />
-          <FormActions>
-            <Button type="submit" disabled={f.busy || !vaultKey}>
-              {f.busy && <Spinner data-icon="inline-start" />}{f.busy ? progress || f.t("busy") : f.t("new.submit")}
-            </Button>
-            <Button type="button" variant="outline" disabled={f.busy} onClick={() => dialog.onOpenChange?.(false)}>{f.t("cancel")}</Button>
-          </FormActions>
+      <FormStack onSubmit={onSubmit} className="-mx-1 px-1 pb-4 md:max-h-[70dvh] md:overflow-y-auto" aria-busy={f.busy}>
+        <PersonCategory people={live} doc={renew} key={`p-${live.length}`} />
+        <MetaFields meta={renew?.meta ?? undefined} />
+        <Dates />
+        {/* capture omitted on purpose: lets mobile users choose camera OR an existing photo/PDF */}
+        <Field id="files" label={f.t("fields.files")} hint={f.t("hints.files")} type="file" multiple required accept={MIME_TYPES.join(",")} />
+        <FormAlert msg={f.error} />
+        <FormActions>
+          <Button type="submit" disabled={f.busy || !vaultKey}>
+            {f.busy && <Spinner data-icon="inline-start" />}{f.busy ? progress || f.t("busy") : f.t("new.submit")}
+          </Button>
+          <Button type="button" variant="outline" disabled={f.busy} onClick={() => dialog.onOpenChange?.(false)}>{f.t("cancel")}</Button>
+        </FormActions>
         </FormStack>
-      )}
     </ResponsiveDialog>
   );
 }
@@ -125,7 +122,7 @@ export function EditDocumentDialog({ ctx, doc, people, ...dialog }: DialogProps 
     void f.run(async () => {
       if (!doc.dek) throw new Error("no dek");
       const r = await updateDocument({
-        familyId: ctx.familyId, id: doc.id, personId: val(fd, "person"), category: val(fd, "category"),
+        familyId: ctx.familyId, id: doc.id, personId: val(fd, "person") || null, category: val(fd, "category"),
         encryptedMeta: toBase64(await encryptJson(doc.dek, metaFrom(fd), `meta|${doc.id}`)),
         issuedAt: val(fd, "issuedAt") || null, expiresAt: val(fd, "expiresAt") || null,
       });
