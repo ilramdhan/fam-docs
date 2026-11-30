@@ -127,6 +127,8 @@ Resend dipakai untuk mengirim undangan dan email pengingat.
    FamDocs <no-reply@yourdomain.com>
    ```
 
+   Tulis **tanpa tanda petik** di Vercel: nilai disimpan persis seperti diketik, jadi `"FamDocs <…>"` ikut mengirim petiknya dan ditolak Resend. Setelah mengubah env var apa pun, lakukan **Redeploy**; deployment lama tetap memakai nilai lama.
+
 Penting: tanpa domain yang terverifikasi, Resend hanya mengirim email ke alamat akun Anda sendiri. Undangan ke orang lain akan gagal.
 
 Email harus berfungsi **sebelum siapa pun mendaftar**, termasuk Anda. Pendaftaran mengirim link verifikasi yang berlaku 1 jam. Menerima undangan memerlukan email terverifikasi (error `EMAIL_UNVERIFIED`). Pengingat tidak dikirim ke akun yang belum terverifikasi. Link verifikasi bisa dikirim ulang dari **Pengaturan (Settings)**.
@@ -237,7 +239,7 @@ Fitur privasi ini tidak memerlukan variabel lingkungan baru.
 | Build gagal saat `migrate` | Connection string pooled tidak bisa dipakai untuk migrasi | Isi `DATABASE_URL` dengan string Neon **unpooled**, lalu deploy ulang |
 | Unggahan gagal dengan error CORS | Origin di CORS R2 tidak sama persis dengan alamat Anda | Periksa skema, host, dan tanpa garis miring di JSON CORS R2 |
 | Captcha gagal | Domain Anda belum ada di daftar hostname Turnstile | Tambahkan domain produksi ke widget Turnstile |
-| Email undangan tidak sampai | Domain pengirim belum terverifikasi di Resend, atau `EMAIL_FROM` memakai pengirim uji `onboarding@resend.dev` (hanya terkirim ke alamat akun Resend Anda sendiri). Dialog undangan menampilkan penyebab gagalnya | Selesaikan verifikasi DNS di langkah 4 dan set `EMAIL_FROM` ke alamat di domain tersebut. Cek log server (Vercel → Logs) untuk `[email] Resend failed <status> <name>`. Sementara itu salin tautan dari dialog dan kirim sendiri. **Kirim ulang** di tab Undangan membuat tautan baru 7 hari (juga untuk yang kedaluwarsa) dan mengirim emailnya lagi |
+| Email undangan tidak sampai | Domain pengirim belum terverifikasi di Resend, atau `EMAIL_FROM` memakai pengirim uji `onboarding@resend.dev` (hanya terkirim ke alamat akun Resend Anda sendiri). Dialog undangan menampilkan penyebab gagalnya | Selesaikan verifikasi DNS di langkah 4 dan set `EMAIL_FROM` ke alamat di domain tersebut, tanpa tanda petik, lalu Redeploy. Cek log server (Vercel → Logs) untuk `[email] Resend failed <status> <name>`. Sementara itu salin tautan dari dialog dan kirim sendiri. **Kirim ulang** di tab Undangan membuat tautan baru 7 hari (juga untuk yang kedaluwarsa) dan mengirim emailnya lagi |
 | Email verifikasi tidak sampai, atau link kedaluwarsa | Resend belum siap, atau sudah lewat 1 jam | Perbaiki Resend (langkah 4), lalu kirim ulang link dari **Pengaturan** |
 | Menerima undangan menampilkan `EMAIL_UNVERIFIED` | Akun yang diundang belum memverifikasi email | Verifikasi email (kirim ulang dari **Pengaturan**), lalu buka lagi link undangan |
 | Tidak ada email pengingat | Email akun belum terverifikasi, atau email dimatikan di Pengaturan | Verifikasi email dan cek notifikasi di **Pengaturan** |
