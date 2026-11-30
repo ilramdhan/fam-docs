@@ -340,7 +340,17 @@
       "empty": "Tidak ada undangan tertunda",
       "revokeFor": "Batalkan undangan untuk {email}",
       "revokeConfirm": "Batalkan undangan untuk {email}? Tautannya tidak akan berfungsi lagi.",
-      "revoked": "Undangan dibatalkan."
+      "revoked": "Undangan dibatalkan.",
+      "resend": "Kirim ulang",
+      "resendFor": "Kirim ulang undangan ke {email}",
+      "resent": "Undangan diperbarui",
+      "resentIntro": "Tautan baru dibuat dan berlaku 7 hari. Tautan sebelumnya tidak berfungsi lagi.",
+      "expiresIn": "{days, plural, =0 {berakhir hari ini} other {berakhir dalam # hari}}",
+      "emailError": {
+        "not_configured": "Pengiriman email belum disiapkan di server ini (RESEND_API_KEY). Bagikan tautan di bawah secara manual.",
+        "rejected": "Penyedia email menolak pesan. Biasanya domain pengirim belum terverifikasi di Resend, atau masih memakai pengirim uji Resend (onboarding@resend.dev) yang hanya bisa mengirim ke alamat Anda sendiri. Lihat SETUP langkah 4.",
+        "network": "Penyedia email tidak bisa dihubungi. Coba Kirim ulang sebentar lagi, atau bagikan tautan di bawah."
+      }
     },
     "settings": {
       "title": "Pengaturan keluarga",
@@ -373,7 +383,8 @@
       "STALE": "Data anggota ini berubah. Muat ulang dan cek fingerprint lagi.",
       "EMAIL_FAILED": "Undangan tersimpan tapi email gagal dikirim. Coba undang lagi.",
       "TWO_FACTOR": "Password atau kode salah.",
-      "EMAIL_UNVERIFIED": "Verifikasi alamat emailmu dulu (cek inbox), lalu terima lagi."
+      "EMAIL_UNVERIFIED": "Verifikasi alamat emailmu dulu (cek inbox), lalu terima lagi.",
+      "RATE_LIMITED": "Undangan ini baru saja dikirim. Tunggu satu menit sebelum mengirim ulang."
     },
     "nav": {
       "documents": "Dokumen",
