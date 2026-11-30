@@ -29,7 +29,7 @@ export function SiteHeader({ families }: { families: SidebarFamily[] }) {
   const crumbs = segs.map((s, i) => ({ s, text: label(s, i), href: `/${locale}/${segs.slice(0, i + 1).join("/")}` }));
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4 lg:px-6">
-      <SidebarTrigger className="-ml-1" aria-label={t("toggleSidebar")} />
+      <SidebarTrigger className="-ml-1 size-11 md:size-7" aria-label={t("toggleSidebar")} />
       <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
       <Breadcrumb className="min-w-0 flex-1" aria-label={t("breadcrumb")}>
         <BreadcrumbList className="flex-nowrap">

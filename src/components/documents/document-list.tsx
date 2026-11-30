@@ -106,8 +106,8 @@ export function DocumentList({ ctx, docs, people: rows, quota, role, userId, bac
               </Select>
             </div>
             <ToggleGroup type="single" variant="outline" value={status} onValueChange={(v) => setStatus(v || ALL)} aria-label={t("list.status")} className="flex-wrap">
-              <ToggleGroupItem value={ALL}>{t("list.statusAll")}</ToggleGroupItem>
-              {STATUSES.map((s) => <ToggleGroupItem key={s} value={s}>{t(`list.status_${s}`)}</ToggleGroupItem>)}
+              <ToggleGroupItem value={ALL} className="h-11">{t("list.statusAll")}</ToggleGroupItem>
+              {STATUSES.map((s) => <ToggleGroupItem key={s} value={s} className="h-11">{t(`list.status_${s}`)}</ToggleGroupItem>)}
             </ToggleGroup>
           </div>
 
