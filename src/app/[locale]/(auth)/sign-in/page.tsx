@@ -5,7 +5,7 @@ import { INVITE_TOKEN } from "@/lib/rbac";
 import { authPageProps } from "@/server/session";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "Auth" });
-  return { title: `${t("signIn.title")} · FamDocs` };
+  return { title: t("signIn.title") };
 }
 
 export default async function Page({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ invite?: string | string[] }> }) {

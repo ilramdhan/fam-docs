@@ -14,7 +14,7 @@ const loc = (raw: string) => (hasLocale(routing.locales, raw) ? raw : routing.de
 
 export const legalMetadata = (doc: Doc) => async ({ params }: P): Promise<Metadata> => {
   const t = await getTranslations({ locale: loc((await params).locale), namespace: "Legal" });
-  return { title: `${t(doc === "PRIVACY" ? "privacy" : "terms")} · FamDocs` };
+  return { title: t(doc === "PRIVACY" ? "privacy" : "terms") };
 };
 
 /** Static legal page: docs/legal/<DOC>[.id].md rendered server-side (id = governing text). */

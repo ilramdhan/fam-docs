@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppNav } from "@/components/app-nav";
+import { Logo } from "@/components/logo";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { VaultStatus } from "@/components/vault-forms";
@@ -19,7 +20,7 @@ export default async function AppLayout({ children, params }: { children: ReactN
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only z-50 rounded-xl bg-background p-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{t("skip")}</a>
       <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b bg-background/80 px-4 backdrop-blur-xl">
-        <Link href={`/${locale}/dashboard`} className="tap font-semibold">FamDocs</Link>
+        <Link href={`/${locale}/dashboard`} className="tap gap-2 font-semibold tracking-tight"><Logo />FamDocs</Link>
         <div className="flex items-center gap-1"><VaultStatus /><LocaleSwitcher /><ThemeToggle /></div>
       </header>
       <div className="mx-auto flex w-full max-w-6xl flex-1">

@@ -12,7 +12,7 @@ type P = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "Nav" });
-  return { title: `${t("dashboard")} · FamDocs` };
+  return { title: t("dashboard") };
 }
 
 /** Landing after sign-in: 0 families -> create, 1 -> its dashboard, several -> picker. */

@@ -9,7 +9,7 @@ import { vaultPage } from "@/server/vault";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "Family" });
-  return { title: `${t("list.title")} · FamDocs` };
+  return { title: t("list.title") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { ThemeProvider } from "next-themes";
@@ -9,7 +9,22 @@ import { SwRegister } from "@/components/sw-register";
 import { Toaster } from "@/components/ui/sonner";
 import { routing } from "@/i18n/routing";
 
-export const metadata: Metadata = { title: "FamDocs", description: "Encrypted family document vault", icons: { apple: "/apple-touch-icon.png" } };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale, namespace: "Home" });
+  const site = process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+  const description = t("subtitle");
+  return {
+    metadataBase: new URL(site),
+    title: { default: "FamDocs", template: "%s · FamDocs" },
+    description,
+    applicationName: "FamDocs",
+    icons: { icon: [{ url: "/logo.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/apple-touch-icon.png" },
+    alternates: { canonical: `/${locale}`, languages: { id: "/id", en: "/en" } },
+    openGraph: { type: "website", siteName: "FamDocs", title: `FamDocs · ${t("eyebrow")}`, description, locale: locale === "id" ? "id_ID" : "en_US" },
+    twitter: { card: "summary_large_image", title: `FamDocs · ${t("eyebrow")}`, description },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [
