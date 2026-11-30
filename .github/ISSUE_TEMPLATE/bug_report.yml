@@ -1,6 +1,7 @@
 name: Bug report
 description: Something is broken
-labels: [bug]
+labels: [bug, triage]
+projects: ["ilramdhan/6"]
 body:
   - type: textarea
     id: what

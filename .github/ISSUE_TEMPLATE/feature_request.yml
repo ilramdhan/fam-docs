@@ -1,6 +1,7 @@
 name: Feature request
 description: Suggest an improvement
-labels: [enhancement]
+labels: [enhancement, triage]
+projects: ["ilramdhan/6"]
 body:
   - type: textarea
     id: problem
