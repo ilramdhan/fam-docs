@@ -231,7 +231,7 @@ export function DeleteAccount({ email }: { email: string }) {
       </ul>
       <ResponsiveDialog open={open} onOpenChange={close} title={t("delete.title")}
         trigger={<Button variant="destructive" className="self-start max-sm:w-full">{t("delete.open")}</Button>}>
-        <FormStack onSubmit={onSubmit} className="pb-4 md:pb-0">
+        <FormStack onSubmit={onSubmit} >
           <Field id="del-email" label={t("delete.confirmLabel", { email })} type="email" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="del-err" />
           <p id="del-err" role="alert" className="text-sm text-destructive empty:hidden">{err}</p>
           <FormActions>

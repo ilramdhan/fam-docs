@@ -716,7 +716,7 @@
       "title": "Tugas harian",
       "last": "terakhir {at}: {sent} terkirim, {failed} gagal, {deferred} ditunda",
       "flags": {
-        "never": "belum pernah berjalan. Pastikan cron Vercel aktif.",
+        "never": "belum pernah berjalan. Berjalan harian pukul 01.00 UTC (08.00 WIB).",
         "stale": "Tidak ada run dalam 36 jam terakhir. Periksa Vercel → Cron Jobs.",
         "error": "Run terakhir berhenti karena error ({code}). Periksa log fungsi Vercel.",
         "failed": "Sebagian email pengingat gagal. Dicoba lagi pada run berikutnya; periksa Resend.",
