@@ -137,7 +137,7 @@ function PickList({ id, legend, hint, options, value, max, onChange }: {
   );
 }
 
-function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
+export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
   familyId: string; vaultKey: CryptoKey; people: Person[]; person: Person | null; onClose: () => void;
 }) {
   const f = useRun("Docs");

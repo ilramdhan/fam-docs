@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Home, ScrollText, Settings, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { FileText, Home, Network, ScrollText, Settings, Users, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -19,6 +19,7 @@ export function NavMain({ family }: { family?: SidebarFamily }) {
     { href: `${fam}/dashboard`, label: t("dashboard"), Icon: Home, active: path === `${fam}/dashboard` },
     { href: `${fam}/documents`, label: t("documents"), Icon: FileText, active: path.startsWith(`${fam}/documents`) },
     { href: `${fam}/people`, label: t("people"), Icon: UsersRound, active: path.startsWith(`${fam}/people`) },
+    { href: `${fam}/tree`, label: t("tree"), Icon: Network, active: path.startsWith(`${fam}/tree`) },
     { href: fam, label: t("members"), Icon: Users, active: path === fam },
     ...(can(family!.role, "audit.read") ? [{ href: `${fam}/audit`, label: t("audit"), Icon: ScrollText, active: path.startsWith(`${fam}/audit`) }] : []),
   ] : [

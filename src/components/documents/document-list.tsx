@@ -41,12 +41,15 @@ export function DocumentList({ ctx, docs, people: rows, quota, role, userId, bac
   const files = useDocumentFiles(ctx.familyId);
   const del = useRun();
   const [q, setQ] = useState("");
-  const [person, setPerson] = useState(ALL);
   const [cat, setCat] = useState(ALL);
   const [status, setStatus] = useState(ALL);
-  const [creating, setCreating] = useState(useSearchParams().get("new") === "1"); // dashboard quick action
+  const params = useSearchParams();
+  const [creating, setCreating] = useState(params.get("new") === "1"); // dashboard quick action
+  const [personSel, setPerson] = useState(params.get("person") ?? ALL); // ?person= from the family tree
   const [renewing, setRenewing] = useState<Decrypted | null>(null);
   const [removing, setRemoving] = useState<Decrypted | null>(null);
+  // Unknown ids (stale link, deleted person) fall back to ALL; checked once people are decrypted.
+  const person = personSel === ALL || personSel === FAMILY || (people ?? []).some((p) => p.id === personSel) ? personSel : ALL;
   const dq = useDeferredValue(q.trim().toLowerCase());
   const names = new Map((people ?? []).map((p) => [p.id, personName(p, t)]));
   const owner = (d: Decrypted) => d.personId ? names.get(d.personId) : t("list.family");

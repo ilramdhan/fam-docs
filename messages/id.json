@@ -796,7 +796,8 @@
     "noFamily": "Belum ada keluarga dipilih",
     "new": "Baru",
     "detail": "Detail",
-    "home": "Beranda"
+    "home": "Beranda",
+    "tree": "Silsilah"
   },
   "Legal": {
     "privacy": "Kebijakan Privasi",
@@ -823,5 +824,34 @@
       "INVALID": "Versi kebijakan ini sudah tidak berlaku. Muat ulang halaman lalu coba lagi.",
       "GENERIC": "Terjadi kesalahan. Silakan coba lagi."
     }
+  },
+  "Tree": {
+    "title": "Silsilah keluarga",
+    "intro": "Lihat hubungan antar anggota keluarga. Klik seseorang untuk detail dan dokumennya.",
+    "tabTree": "Pohon",
+    "tabList": "Daftar",
+    "empty": "Belum ada orang",
+    "emptyHint": "Tambahkan anggota keluarga, lalu hubungkan orang tua dan pasangan untuk membangun silsilah.",
+    "goPeople": "Ke halaman Orang",
+    "noRelations": "Belum ada relasi. Tambahkan orang tua atau pasangan pada profil untuk menggambar silsilah.",
+    "nodeLabel": "{name}, {years}. Buka detail",
+    "graphLabel": "Diagram silsilah keluarga. Versi daftar ada di tab Daftar.",
+    "controls": "Kontrol tampilan pohon",
+    "zoomIn": "Perbesar",
+    "zoomOut": "Perkecil",
+    "fit": "Sesuaikan pohon ke layar",
+    "exportPng": "Ekspor PNG",
+    "exportFailed": "Gagal mengekspor gambar.",
+    "print": "Cetak / PDF",
+    "generation": "Generasi {n}",
+    "parents": "Orang tua",
+    "spouses": "Pasangan",
+    "children": "Anak",
+    "panel": "Detail orang",
+    "close": "Tutup",
+    "documents": "Dokumen",
+    "noDocs": "Belum ada dokumen untuk orang ini.",
+    "openDocs": "Buka dokumen",
+    "edit": "Ubah"
   }
 }

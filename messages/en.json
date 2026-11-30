@@ -796,7 +796,8 @@
     "noFamily": "No family selected",
     "new": "New",
     "detail": "Details",
-    "home": "Home"
+    "home": "Home",
+    "tree": "Family tree"
   },
   "Legal": {
     "privacy": "Privacy Policy",
@@ -823,5 +824,34 @@
       "INVALID": "This policy version is no longer current. Reload the page and try again.",
       "GENERIC": "Something went wrong. Please try again."
     }
+  },
+  "Tree": {
+    "title": "Family tree",
+    "intro": "See how everyone is related. Click a person for details and their documents.",
+    "tabTree": "Tree",
+    "tabList": "List",
+    "empty": "No people yet",
+    "emptyHint": "Add the people in your family, then link parents and spouses to build the tree.",
+    "goPeople": "Go to People",
+    "noRelations": "No relations yet. Add parents or spouses to people to draw the tree.",
+    "nodeLabel": "{name}, {years}. Open details",
+    "graphLabel": "Family tree diagram. A list version is under the List tab.",
+    "controls": "Tree view controls",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit tree to view",
+    "exportPng": "Export PNG",
+    "exportFailed": "Could not export the image.",
+    "print": "Print / PDF",
+    "generation": "Generation {n}",
+    "parents": "Parents",
+    "spouses": "Spouses",
+    "children": "Children",
+    "panel": "Person details",
+    "close": "Close",
+    "documents": "Documents",
+    "noDocs": "No documents for this person.",
+    "openDocs": "Open documents",
+    "edit": "Edit"
   }
 }

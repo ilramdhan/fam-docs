@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const KNOWN = ["dashboard", "documents", "people", "audit", "settings", "new"] as const;
+const KNOWN = ["dashboard", "documents", "people", "tree", "audit", "settings", "new"] as const;
 
 /** Sticky top bar: sidebar toggle, breadcrumb derived from the pathname, vault lock state on the right. */
 export function SiteHeader({ families }: { families: SidebarFamily[] }) {
