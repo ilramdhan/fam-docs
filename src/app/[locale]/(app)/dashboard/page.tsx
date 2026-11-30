@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { VaultGate } from "@/components/vault-forms";
 import { ChevronRight, Users } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { myFamilies } from "@/server/family";
@@ -32,7 +33,7 @@ export default async function Page({ params }: P) {
       <PageHeader title={items.length ? t("pick") : t("dashboard")} description={items.length ? t("pickIntro") : undefined}
         actions={items.length ? <Button asChild variant="outline"><Link href={`/${v.locale}/family`}>{t("manage")}</Link></Button> : undefined} />
       {items.length === 0 ? (
-        <Empty className="border border-dashed">
+        <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon"><Users aria-hidden /></EmptyMedia>
             <EmptyTitle>{t("none")}</EmptyTitle>
@@ -45,10 +46,10 @@ export default async function Page({ params }: P) {
           {items.map((x) => (
             <li key={x.id}>
               <Link href={`/${v.locale}/family/${x.id}/dashboard`}
-                className="flex min-h-20 items-center justify-between gap-3 rounded-2xl border bg-card p-5 shadow-xs transition-colors duration-150 hover:bg-accent">
+                className="flex min-h-20 items-center justify-between gap-3 rounded-xl border bg-card p-5 shadow-xs transition-colors duration-150 hover:bg-accent">
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate font-medium">{x.name}</span>
-                  <span className="text-sm text-muted-foreground">{tf(`roles.${x.role}`)}</span>
+                  <span><Badge variant="brand">{tf(`roles.${x.role}`)}</Badge></span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </Link>

@@ -16,8 +16,8 @@ export function PageHeader({ title, description, actions, back }: {
       )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance break-words sm:text-[1.75rem] sm:leading-9">{title}</h1>
-          {description && <p className="max-w-prose text-sm text-pretty text-muted-foreground">{description}</p>}
+          <h1 className="text-2xl font-semibold tracking-tight text-balance break-words sm:text-3xl">{title}</h1>
+          {description && <p className="max-w-prose text-base text-pretty text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap gap-2 max-sm:*:flex-1">{actions}</div>}
       </div>
@@ -26,16 +26,16 @@ export function PageHeader({ title, description, actions, back }: {
 }
 
 /** Bordered content section with an h2; the app's one card style. */
-export function Panel({ title, description, action, children, id, className }: {
-  title?: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; id?: string; className?: string;
+export function Panel({ title, description, action, children, id, className, tone }: {
+  title?: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; id?: string; className?: string; tone?: "danger";
 }) {
   const hid = id ? `${id}-h` : undefined;
   return (
-    <section aria-labelledby={title ? hid : undefined} className={cn("flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6", className)}>
+    <section aria-labelledby={title ? hid : undefined} className={cn("flex min-w-0 flex-col gap-5 rounded-xl border bg-card p-5 shadow-xs sm:p-6", tone === "danger" && "border-destructive/40", className)}>
       {(title || action) && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col gap-1">
-            {title && <h2 id={hid} className="text-base font-semibold tracking-tight">{title}</h2>}
+            {title && <h2 id={hid} className={cn("text-lg font-semibold tracking-tight", tone === "danger" && "text-destructive")}>{title}</h2>}
             {description && <p className="text-sm text-pretty text-muted-foreground">{description}</p>}
           </div>
           {action}

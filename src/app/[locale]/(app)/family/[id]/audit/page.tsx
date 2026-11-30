@@ -4,6 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Input, Select } from "@/components/ui/input";
+import { ScrollText } from "lucide-react";
 import { metaText, nextDay, PAGE_SIZE, parseFilter } from "@/lib/audit";
 import { getDb } from "@/server/db";
 import { auditLogs, memberships, users } from "@/server/db/schema";
@@ -58,35 +61,35 @@ export default async function Page({ params, searchParams }: P) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t("title")} description={t("intro")} back={{ href: `/${g.locale}/family/${id}`, label: g.familyName }} />
-      <form method="get" className="grid grid-cols-2 items-end gap-3 rounded-xl border bg-card p-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
-        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">{t("action")}
-          <select name="action" defaultValue={f.action ?? ""} className="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-2">
+      <form method="get" className="grid grid-cols-2 items-end gap-4 rounded-xl border bg-card p-5 shadow-xs lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+        <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">{t("action")}
+          <Select name="action" defaultValue={f.action ?? ""}>
             <option value="">{t("all")}</option>
             {[...new Set(actions.flatMap(({ a }) => (a.includes(".") ? [a.split(".")[0] + ".", a] : [a])))].sort()
               .map((a) => <option key={a} value={a}>{a.endsWith(".") ? `${a}*` : a}</option>)}
-          </select>
+          </Select>
         </label>
-        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">{t("actor")}
-          <select name="actor" defaultValue={f.actor ?? ""} className="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-2">
+        <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">{t("actor")}
+          <Select name="actor" defaultValue={f.actor ?? ""}>
             <option value="">{t("all")}</option>
             {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-          </select>
+          </Select>
         </label>
-        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">{t("from")}
-          <input type="date" name="from" defaultValue={f.from ?? ""} className="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-2" />
+        <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">{t("from")}
+          <Input type="date" name="from" defaultValue={f.from ?? ""} />
         </label>
-        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">{t("to")}
-          <input type="date" name="to" defaultValue={f.to ?? ""} className="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-2" />
+        <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">{t("to")}
+          <Input type="date" name="to" defaultValue={f.to ?? ""} />
         </label>
         <span className="col-span-2 flex items-center gap-2 lg:col-span-1">
           <Button type="submit">{t("filter")}</Button>
           <Button asChild variant="ghost"><Link href={base}>{t("reset")}</Link></Button>
         </span>
       </form>
-      {page.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("empty")}</p> : (<>
+      {page.length === 0 ? <Empty><EmptyHeader><EmptyMedia variant="icon"><ScrollText aria-hidden /></EmptyMedia><EmptyTitle>{t("empty")}</EmptyTitle><EmptyDescription>{t("emptyHint")}</EmptyDescription></EmptyHeader></Empty> : (<>
         <ul className="flex flex-col gap-2 md:hidden" aria-label={t("title")}>
           {page.map((r) => (
-            <li key={r.id} className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-4 text-sm">
+            <li key={r.id} className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-4 text-sm shadow-xs">
               <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="font-mono text-xs break-all">{r.action}</span>
                 <time className="text-xs text-muted-foreground tabular-nums" dateTime={r.at.toISOString()}>{fmt.format(r.at)} UTC</time>
@@ -97,10 +100,10 @@ export default async function Page({ params, searchParams }: P) {
             </li>
           ))}
         </ul>
-        <div className="hidden overflow-x-auto rounded-xl border bg-card md:block" tabIndex={0} role="region" aria-label={t("title")}>
+        <div className="hidden overflow-x-auto rounded-xl border bg-card shadow-xs md:block" tabIndex={0} role="region" aria-label={t("title")}>
           <table className="w-full text-sm">
             <caption className="sr-only">{t("title")}</caption>
-            <thead><tr className="border-b text-left text-muted-foreground">
+            <thead><tr className="border-b bg-muted/60 text-left text-muted-foreground">
               <th scope="col" className="py-3 pr-3 pl-4 font-medium">{t("time")}</th><th scope="col" className="pr-3 font-medium">{t("actor")}</th>
               <th scope="col" className="pr-3 font-medium">{t("action")}</th><th scope="col" className="pr-3 font-medium">{t("target")}</th>
               <th scope="col" className="pr-4 font-medium">{t("details")}</th>

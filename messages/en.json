@@ -246,12 +246,15 @@
       "title": "Families",
       "empty": "You are not in a family yet. Create one, or open an invitation link.",
       "back": "All families",
-      "open": "Families"
+      "open": "Families",
+      "intro": "Pick a family to open its documents, or create a new one below."
     },
     "create": {
       "title": "Create a family",
       "nameHint": "Not encrypted, and shown in invitation emails. Use a short label (e.g. “Home”), not full names.",
-      "submit": "Create family"
+      "submit": "Create family",
+      "intro": "One family = one shared document vault.",
+      "placeholder": "e.g. Home"
     },
     "members": {
       "title": "Members",
@@ -264,7 +267,8 @@
       "changeRole": "Change role",
       "transfer": "Make owner",
       "transferConfirm": "Make {name} the owner of this family? You become an admin and cannot undo this yourself.",
-      "myFingerprint": "Your fingerprint (read it out when someone verifies you):"
+      "myFingerprint": "Your fingerprint (read it out when someone verifies you):",
+      "intro": "Everyone who has access to this family."
     },
     "grant": {
       "title": "Waiting for a key",
@@ -280,15 +284,20 @@
     },
     "invites": {
       "title": "Invitations",
-      "submit": "Send invitation",
+      "submit": "Invite",
       "sent": "Invitation sent.",
       "revoke": "Revoke",
       "expired": "expired",
-      "until": "valid until {date}"
+      "until": "valid until {date}",
+      "intro": "Invite members by email. Links are valid for 7 days.",
+      "emailHint": "Must be the email they sign in with.",
+      "roleHint": "Viewers can only look, Editors can add documents.",
+      "pending": "Pending invitations"
     },
     "settings": {
       "title": "Family settings",
-      "submit": "Save"
+      "submit": "Save",
+      "intro": "Family name and security."
     },
     "accept": {
       "title": "Family invitation",
@@ -335,6 +344,13 @@
       "BAD": "The key offered for this family failed its security check (wrong signature, or different from the key this device used before). It was NOT used, and nothing was decrypted. This can mean the server was tampered with. Do not add documents; tell the family owner.",
       "UNSIGNED": "Your access to this family is unsigned and no longer accepted. Ask an owner to remove and re-invite you.",
       "UNTRUSTED": "Confirm your own access to this family first, then try again."
+    },
+    "overview": {
+      "intro": "Documents, people and members of this family."
+    },
+    "leave": {
+      "title": "Leave family",
+      "hint": "You lose access to this family's documents. You need a new invitation to come back."
     }
   },
   "Docs": {
@@ -348,7 +364,10 @@
       "save": "Save",
       "delete": "Remove",
       "deleteConfirm": "Remove this person? Their existing documents stay.",
-      "removed": "removed"
+      "removed": "removed",
+      "edit": "Edit",
+      "emptyHint": "Add family members so documents can be linked to their owner.",
+      "addHint": "Names and birth dates are encrypted on your device."
     },
     "back": "Back to family",
     "categories": {
@@ -393,15 +412,19 @@
       "locked": "(cannot decrypt)",
       "search": "Search",
       "allPeople": "Everyone",
-      "allCategories": "All categories"
+      "allCategories": "All categories",
+      "noMatch": "No documents match.",
+      "emptyHint": "Keep IDs, passports and other key documents safe and encrypted.",
+      "soon": "{n, plural, =0 {expires today} one {expires in # day} other {expires in # days}}"
     },
     "new": {
       "title": "Add document",
       "renewTitle": "Renew document",
       "renewIntro": "The new document is linked to the old one, which stays in the history.",
-      "submit": "Encrypt and upload",
+      "submit": "Upload",
       "uploading": "Uploading {n} of {total}…",
-      "needPerson": "Add a person first."
+      "needPerson": "Add a person first.",
+      "needPersonHint": "A document has to belong to a family member."
     },
     "detail": {
       "download": "Download",
@@ -414,7 +437,13 @@
       "renewedFrom": "Renewed from an older document",
       "renewedInto": "Renewed by a newer document",
       "history": "History",
-      "pending": "not uploaded yet"
+      "pending": "not uploaded yet",
+      "file": "File {n}",
+      "editTitle": "Document details",
+      "editHint": "Edit the document's details. Changes are encrypted before saving.",
+      "dangerTitle": "Danger zone",
+      "dangerHint": "Deleting a document also permanently deletes all of its files.",
+      "filesTitle": "Files"
     },
     "errors": {
       "GENERIC": "Something went wrong. Please try again.",
@@ -431,7 +460,22 @@
       "TOO_BIG": "Each file must be 10 MB or smaller (max 10 files).",
       "DECRYPT": "This file could not be decrypted."
     },
-    "documentsIntro": "Encrypted documents for this family, sorted by what needs attention first."
+    "documentsIntro": "Encrypted documents for this family, sorted by what needs attention first.",
+    "cancel": "Cancel",
+    "placeholders": {
+      "name": "e.g. Jane Smith",
+      "relation": "e.g. Father, Mother, Child",
+      "title": "e.g. Jane's passport",
+      "issuer": "e.g. City registry office"
+    },
+    "hints": {
+      "optional": "Optional.",
+      "relation": "Optional. Relationship within the family.",
+      "expires": "Optional. We remind you before this date.",
+      "number": "Optional. Encrypted too.",
+      "notes": "Optional. Only family members can see it.",
+      "files": "Photos or PDF, max 10 MB each. Encrypted on your device before upload."
+    }
   },
   "Settings": {
     "title": "Settings",
@@ -443,7 +487,9 @@
       "pending": "{email} is not verified yet. Check your inbox for the link; you need it to accept invitations and receive reminders.",
       "resend": "Send verification email again",
       "sent": "Sent. Check your inbox (also spam).",
-      "error": "Could not send. Try again in a few minutes."
+      "error": "Could not send. Try again in a few minutes.",
+      "badgeOk": "Verified",
+      "badgePending": "Not verified"
     },
     "notifications": {
       "title": "Notifications",
@@ -452,7 +498,8 @@
       "days": "Remind me",
       "daysBefore": "{n} days before",
       "dayOf": "On the day",
-      "language": "Language (app and email)"
+      "language": "Language (app and email)",
+      "emailHint": "Sent before a document expires."
     },
     "errors": {
       "GENERIC": "Something went wrong. Please try again.",
@@ -528,7 +575,8 @@
     "deletedUser": "Deleted user",
     "system": "System",
     "older": "Older entries",
-    "intro": "Who did what and when. Entries cannot be edited or deleted."
+    "intro": "Who did what and when. Entries cannot be edited or deleted.",
+    "emptyHint": "Family activity will show up here."
   },
   "Dashboard": {
     "title": "Dashboard",

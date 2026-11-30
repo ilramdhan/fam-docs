@@ -33,9 +33,9 @@ export function AppNav({ variant }: { variant: "bar" | "side" }) {
           <li key={label}>
             <Link href={href} aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center rounded-xl transition-colors duration-150",
+                "flex items-center rounded-lg transition-colors duration-150",
                 bar ? "min-h-14 flex-col justify-center gap-0.5 text-[11px] leading-tight" : "min-h-11 flex-row gap-3 px-3 text-sm hover:bg-accent/70",
-                active ? cn("font-medium text-primary", !bar && "bg-accent shadow-[inset_3px_0_0_var(--color-primary)]") : "text-muted-foreground hover:text-foreground",
+                active ? cn("font-medium text-primary", !bar && "bg-accent shadow-[inset_3px_0_0_var(--color-highlight)]") : "text-muted-foreground hover:text-foreground",
               )}>
               <Icon className="size-6 md:size-5" strokeWidth={1.5} aria-hidden />
               <span className={bar ? "max-w-full truncate px-0.5" : undefined}>{label}</span>

@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { CalendarClock, ChevronLeft, ChevronRight, Download, Eye, FilePlus2, FileText, RefreshCw, Trash2, TriangleAlert, UserPlus, Users } from "lucide-react";
+import { Field, FormActions, FormAlert, FormStack, SelectField, TextareaField } from "@/components/form-ui";
 import { Panel } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Input, Select } from "@/components/ui/input";
 import { fromBase64, toBase64, type Bytes } from "@/lib/crypto/codec";
 import { decryptFile, decryptJson, encryptFile, encryptJson, newDek, unwrapDek } from "@/lib/crypto/file";
 import { CATEGORIES, MAX_FILE_BYTES, MAX_FILES, MIME_TYPES, PREVIEWABLE, type Category } from "@/lib/docs";
@@ -55,18 +58,13 @@ function useRun() {
   return { t, busy, error, run, router };
 }
 
-const Alert = ({ msg }: { msg: string }) => <p role="alert" aria-live="assertive" className="min-h-5 text-sm text-destructive">{msg}</p>;
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <Panel title={title}>{children}</Panel>
+const Alert = FormAlert;
+const Section = ({ title, description, children }: { title: string; description?: string; children: ReactNode }) => (
+  <Panel title={title} description={description}>{children}</Panel>
 );
 const val = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const opt = (s: string) => s || undefined;
-const selectCls = "h-11 min-w-0 rounded-xl border border-input bg-transparent dark:bg-input/30 px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
 const personName = (p: { p: Profile | null }, t: (k: string) => string) => p.p?.name ?? t("list.locked");
-
-function Field({ id, label, ...p }: { id: string; label: string } & React.ComponentProps<typeof Input>) {
-  return <div className="flex flex-col gap-2"><Label htmlFor={id}>{label}</Label><Input id={id} name={id} {...p} /></div>;
-}
 
 export function bytes(n: number, locale: string) {
   const u = ["B", "KB", "MB", "GB"]; let i = 0;
@@ -99,29 +97,40 @@ export function PeopleManager({ ctx, rows, role }: { ctx: Ctx; rows: PersonRow[]
     if (window.confirm(f.t("people.deleteConfirm"))) void f.run(() => deletePerson({ familyId: ctx.familyId, id }));
   };
   const form = (p?: (typeof people)[number]) => (
-    <form onSubmit={save(p?.id ?? null)} className="flex flex-col gap-3">
-      <Field id="name" label={f.t("fields.name")} required maxLength={100} defaultValue={p?.p?.name} />
-      <Field id="birthDate" label={f.t("fields.birthDate")} type="date" defaultValue={p?.p?.birthDate} />
-      <Field id="relation" label={f.t("fields.relation")} maxLength={50} defaultValue={p?.p?.relation} />
-      <Button type="submit" className="self-start" disabled={f.busy || !key}>{f.busy ? f.t("busy") : p ? f.t("people.save") : f.t("people.add")}</Button>
-    </form>
+    <FormStack onSubmit={save(p?.id ?? null)}>
+      <Field id="name" label={f.t("fields.name")} placeholder={f.t("placeholders.name")} required maxLength={100} defaultValue={p?.p?.name} />
+      <Field id="birthDate" label={f.t("fields.birthDate")} hint={f.t("hints.optional")} type="date" defaultValue={p?.p?.birthDate} />
+      <Field id="relation" label={f.t("fields.relation")} hint={f.t("hints.relation")} placeholder={f.t("placeholders.relation")} maxLength={50} defaultValue={p?.p?.relation} />
+      <FormActions>
+        <Button type="submit" disabled={f.busy || !key}>{f.busy ? f.t("busy") : p ? f.t("people.save") : f.t("people.add")}</Button>
+        {p && <Button type="button" variant="outline" disabled={f.busy} onClick={() => setEditing(null)}>{f.t("cancel")}</Button>}
+      </FormActions>
+    </FormStack>
   );
   if (gate) return gate;
   return (
     <div className="flex flex-col gap-6">
-      {people.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{f.t("people.empty")}</p> : (
-        <ul className="flex flex-col divide-y rounded-xl border bg-card px-4">
+      {people.length === 0 ? (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon"><Users aria-hidden /></EmptyMedia>
+            <EmptyTitle>{f.t("people.empty")}</EmptyTitle>
+            <EmptyDescription>{f.t("people.emptyHint")}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <ul className="flex flex-col divide-y rounded-xl border bg-card px-5 shadow-xs">
           {people.map((p) => (
-            <li key={p.id} className="flex flex-col gap-2 py-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex flex-col">
-                  <span className="font-medium">{personName(p, f.t)}</span>
-                  <span className="text-xs text-muted-foreground">{[p.p?.relation, p.p?.birthDate].filter(Boolean).join(" · ")}</span>
+            <li key={p.id} className="flex flex-col gap-4 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-medium break-words">{personName(p, f.t)}</span>
+                  <span className="text-sm text-muted-foreground">{[p.p?.relation, p.p?.birthDate].filter(Boolean).join(" · ")}</span>
                 </span>
                 {manage && p.p && (
                   <span className="flex gap-2">
-                    <Button size="sm" variant="outline" onClick={() => setEditing(editing === p.id ? null : p.id)}>{f.t("people.save")}</Button>
-                    <Button size="sm" variant="ghost" disabled={f.busy} onClick={() => remove(p.id)}>{f.t("people.delete")}</Button>
+                    <Button size="sm" variant="outline" aria-expanded={editing === p.id} onClick={() => setEditing(editing === p.id ? null : p.id)}>{f.t("people.edit")}</Button>
+                    <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={f.busy} onClick={() => remove(p.id)}>{f.t("people.delete")}</Button>
                   </span>
                 )}
               </div>
@@ -130,7 +139,7 @@ export function PeopleManager({ ctx, rows, role }: { ctx: Ctx; rows: PersonRow[]
           ))}
         </ul>
       )}
-      {manage && <Section title={f.t("people.add")}>{form()}</Section>}
+      {manage && <Section title={f.t("people.add")} description={f.t("people.addHint")}>{form()}</Section>}
       <Alert msg={f.error} />
     </div>
   );
@@ -176,38 +185,47 @@ export function DocumentList({ ctx, docs, people: rows, quota, role }: {
     (!dq || [d.meta?.title, d.meta?.number, d.meta?.issuer, names.get(d.personId), t(`categories.${d.category}`)]
       .some((s) => s?.toLowerCase().includes(dq))));
   if (gate) return gate;
+  const filtering = Boolean(q || person || cat);
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground tabular-nums">{t("list.storage", { used: bytes(quota.used, locale), quota: bytes(quota.quota, locale) })}</p>
-        {can(role, "doc.create") && <Button asChild className="max-sm:w-full"><Link href={`${base}/new`}>{t("list.new")}</Link></Button>}
+        {can(role, "doc.create") && <Button asChild className="max-sm:w-full"><Link href={`${base}/new`}><FilePlus2 data-icon="inline-start" aria-hidden />{t("list.new")}</Link></Button>}
       </div>
-      <div role="search" className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div role="search" className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
         <Input type="search" aria-label={t("list.search")} placeholder={t("list.search")} value={q} onChange={(e) => setQ(e.target.value)} />
-        <select aria-label={t("fields.person")} className={selectCls} value={person} onChange={(e) => setPerson(e.target.value)}>
+        <Select aria-label={t("fields.person")} value={person} onChange={(e) => setPerson(e.target.value)}>
           <option value="">{t("list.allPeople")}</option>
           {people.map((p) => <option key={p.id} value={p.id}>{personName(p, t)}</option>)}
-        </select>
-        <select aria-label={t("fields.category")} className={selectCls} value={cat} onChange={(e) => setCat(e.target.value)}>
+        </Select>
+        <Select aria-label={t("fields.category")} value={cat} onChange={(e) => setCat(e.target.value)}>
           <option value="">{t("list.allCategories")}</option>
           {CATEGORIES.map((c) => <option key={c} value={c}>{t(`categories.${c}`)}</option>)}
-        </select>
+        </Select>
       </div>
       {list && shown.length === 0 && (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-8 text-center">
-          <p className="text-sm text-muted-foreground">{t("list.empty")}</p>
-          {can(role, "doc.create") && list.length === 0 && <Button asChild variant="outline"><Link href={`${base}/new`}>{t("list.new")}</Link></Button>}
-        </div>
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon"><FileText aria-hidden /></EmptyMedia>
+            <EmptyTitle>{filtering ? t("list.noMatch") : t("list.empty")}</EmptyTitle>
+            {!filtering && <EmptyDescription>{t("list.emptyHint")}</EmptyDescription>}
+          </EmptyHeader>
+          {!filtering && can(role, "doc.create") && <EmptyContent><Button asChild><Link href={`${base}/new`}><FilePlus2 data-icon="inline-start" aria-hidden />{t("list.new")}</Link></Button></EmptyContent>}
+        </Empty>
       )}
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {shown.map((d) => (
           <li key={d.id}>
-            <Link href={`${base}/${d.id}`} className="flex flex-col gap-1 rounded-xl border bg-card p-4 transition-colors duration-150 hover:bg-accent">
-              <span className="font-medium break-words">{d.meta?.title ?? t("list.locked")}</span>
-              <span className="text-xs text-muted-foreground">
-                {t(`categories.${d.category}`)} · {names.get(d.personId) ?? "…"} · <Expiry d={d.expiresAt} />
-                {d.files.some((x) => !x.ready) && <> · <span className="text-destructive">{t("list.incomplete")}</span></>}
+            <Link href={`${base}/${d.id}`} className="flex min-h-16 items-center justify-between gap-3 rounded-xl border bg-card p-4 shadow-xs transition-colors duration-150 hover:bg-accent">
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="font-medium break-words">{d.meta?.title ?? t("list.locked")}</span>
+                <span className="text-sm text-muted-foreground">{names.get(d.personId) ?? "…"} · {t(`categories.${d.category}`)}</span>
+                <span className="mt-1 flex flex-wrap items-center gap-2">
+                  <Expiry d={d.expiresAt} badge />
+                  {d.files.some((x) => !x.ready) && <Badge variant="destructive"><TriangleAlert aria-hidden />{t("list.incomplete")}</Badge>}
+                </span>
               </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
           </li>
         ))}
@@ -216,12 +234,19 @@ export function DocumentList({ ctx, docs, people: rows, quota, role }: {
   );
 }
 
-function Expiry({ d }: { d: string | null }) {
+const daysLeft = (d: string) => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${today()}T00:00:00Z`)) / 864e5);
+
+/** Expiry as text; with `badge` a status pill (never colour alone: icon + words). Soon = within 30 days. */
+function Expiry({ d, badge }: { d: string | null; badge?: boolean }) {
   const t = useTranslations("Docs");
   const locale = useLocale();
-  if (!d) return <>{t("list.noExpiry")}</>;
+  if (!d) return badge ? <Badge><CalendarClock aria-hidden />{t("list.noExpiry")}</Badge> : <>{t("list.noExpiry")}</>;
   const date = new Date(`${d}T00:00:00`).toLocaleDateString(locale);
-  return d < today() ? <span className="text-destructive">{t("list.expired", { date })}</span> : <>{t("list.expires", { date })}</>;
+  const n = daysLeft(d);
+  if (!badge) return n < 0 ? <span className="text-destructive">{t("list.expired", { date })}</span> : <>{t("list.expires", { date })}</>;
+  if (n < 0) return <Badge variant="destructive"><TriangleAlert aria-hidden />{t("list.expired", { date })}</Badge>;
+  if (n <= 30) return <Badge variant="warning"><CalendarClock aria-hidden />{t("list.soon", { n })}</Badge>;
+  return <Badge variant="success"><CalendarClock aria-hidden />{t("list.expires", { date })}</Badge>;
 }
 
 // ---------- create / renew ----------
@@ -277,27 +302,41 @@ export function DocumentForm({ ctx, people: rows, renew }: { ctx: Ctx; people: P
   };
   if (gate) return gate;
   if (decrypted && people.length === 0) {
-    return <p className="text-sm">{f.t("new.needPerson")} <Link className="tap underline" href={`/${locale}/family/${ctx.familyId}/people`}>{f.t("people.add")}</Link></p>;
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon"><Users aria-hidden /></EmptyMedia>
+          <EmptyTitle>{f.t("new.needPerson")}</EmptyTitle>
+          <EmptyDescription>{f.t("new.needPersonHint")}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent><Button asChild><Link href={`/${locale}/family/${ctx.familyId}/people`}><UserPlus data-icon="inline-start" aria-hidden />{f.t("people.add")}</Link></Button></EmptyContent>
+      </Empty>
+    );
   }
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
-      {renew && <p className="text-sm text-muted-foreground">{f.t("new.renewIntro")}</p>}
-      <Label htmlFor="person">{f.t("fields.person")}</Label>
-      <select id="person" name="person" required className={selectCls} defaultValue={renew?.personId} key={`p-${people.length}`}>
-        {people.map((p) => <option key={p.id} value={p.id}>{p.p!.name}</option>)}
-      </select>
-      <Label htmlFor="category">{f.t("fields.category")}</Label>
-      <select id="category" name="category" required className={selectCls} defaultValue={renew?.category ?? "ktp"}>
-        {CATEGORIES.map((c) => <option key={c} value={c}>{f.t(`categories.${c}`)}</option>)}
-      </select>
-      <MetaFields meta={prev?.meta ?? undefined} key={prev ? "m" : "e"} />
-      <Field id="issuedAt" label={f.t("fields.issuedAt")} type="date" />
-      <Field id="expiresAt" label={f.t("fields.expiresAt")} type="date" />
-      {/* capture omitted on purpose: lets mobile users choose camera OR an existing photo/PDF */}
-      <Field id="files" label={f.t("fields.files")} type="file" multiple required accept={MIME_TYPES.join(",")} />
-      <Button type="submit" className="self-start" disabled={f.busy || !key}>{f.busy ? progress || f.t("busy") : f.t("new.submit")}</Button>
-      <Alert msg={f.error} />
-    </form>
+    <Panel>
+      <FormStack onSubmit={onSubmit}>
+        {renew && <p className="text-sm text-muted-foreground">{f.t("new.renewIntro")}</p>}
+        <SelectField id="person" label={f.t("fields.person")} required defaultValue={renew?.personId} key={`p-${people.length}`}>
+          {people.map((p) => <option key={p.id} value={p.id}>{p.p!.name}</option>)}
+        </SelectField>
+        <SelectField id="category" label={f.t("fields.category")} required defaultValue={renew?.category ?? "ktp"}>
+          {CATEGORIES.map((c) => <option key={c} value={c}>{f.t(`categories.${c}`)}</option>)}
+        </SelectField>
+        <MetaFields meta={prev?.meta ?? undefined} key={prev ? "m" : "e"} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field id="issuedAt" label={f.t("fields.issuedAt")} hint={f.t("hints.optional")} type="date" />
+          <Field id="expiresAt" label={f.t("fields.expiresAt")} hint={f.t("hints.expires")} type="date" />
+        </div>
+        {/* capture omitted on purpose: lets mobile users choose camera OR an existing photo/PDF */}
+        <Field id="files" label={f.t("fields.files")} hint={f.t("hints.files")} type="file" multiple required accept={MIME_TYPES.join(",")} />
+        <FormActions>
+          <Button type="submit" disabled={f.busy || !key}>{f.busy ? progress || f.t("busy") : f.t("new.submit")}</Button>
+          <Button asChild variant="outline"><Link href={`/${locale}/family/${ctx.familyId}/documents`}>{f.t("cancel")}</Link></Button>
+        </FormActions>
+        <Alert msg={f.error} />
+      </FormStack>
+    </Panel>
   );
 }
 const NONE: DocView[] = [];
@@ -306,14 +345,10 @@ function MetaFields({ meta }: { meta?: Meta }) {
   const t = useTranslations("Docs");
   return (
     <>
-      <Field id="title" label={t("fields.title")} required maxLength={200} defaultValue={meta?.title} />
-      <Field id="number" label={t("fields.number")} maxLength={100} defaultValue={meta?.number} autoComplete="off" />
-      <Field id="issuer" label={t("fields.issuer")} maxLength={200} defaultValue={meta?.issuer} />
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="notes">{t("fields.notes")}</Label>
-        <textarea id="notes" name="notes" rows={3} maxLength={2000} defaultValue={meta?.notes}
-          className="rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50" />
-      </div>
+      <Field id="title" label={t("fields.title")} placeholder={t("placeholders.title")} required maxLength={200} defaultValue={meta?.title} />
+      <Field id="number" label={t("fields.number")} hint={t("hints.number")} maxLength={100} defaultValue={meta?.number} autoComplete="off" />
+      <Field id="issuer" label={t("fields.issuer")} placeholder={t("placeholders.issuer")} maxLength={200} defaultValue={meta?.issuer} />
+      <TextareaField id="notes" label={t("fields.notes")} hint={t("hints.notes")} rows={3} maxLength={2000} defaultValue={meta?.notes} />
     </>
   );
 }
@@ -388,56 +423,71 @@ export function DocumentDetail({ ctx, doc, people: rows, links, role, userId }: 
   if (bad) return <Alert msg={f.t("errors.DECRYPT")} />;
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-      <h1 className="text-2xl font-semibold tracking-tight text-balance break-words sm:text-3xl">{meta?.title ?? "…"}</h1>
-      <p className="text-sm text-muted-foreground">{f.t(`categories.${doc.category}`)} · <Expiry d={doc.expiresAt} /></p>
-      </div>
-      <Section title={f.t("fields.files")}>
-        <ul className="flex flex-col gap-2">
+      <header className="flex flex-col gap-3 border-b pb-6">
+        <Link className="tap -ml-1 gap-1 self-start rounded-lg pr-2 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground" href={base}>
+          <ChevronLeft className="size-4" aria-hidden />{f.t("documents")}
+        </Link>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex min-w-0 flex-col gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-balance break-words sm:text-3xl">{meta?.title ?? "…"}</h1>
+            <p className="flex flex-wrap items-center gap-2 text-base text-muted-foreground">
+              {f.t(`categories.${doc.category}`)}<Expiry d={doc.expiresAt} badge />
+            </p>
+          </div>
+          {edit && !incomplete && <Button asChild className="shrink-0"><Link href={`${base}/new?renew=${doc.id}`}><RefreshCw data-icon="inline-start" aria-hidden />{f.t("detail.renew")}</Link></Button>}
+        </div>
+      </header>
+      <Section title={f.t("detail.filesTitle")}>
+        <ul className="flex flex-col gap-3">
           {doc.files.map((x, i) => (
-            <li key={x.id} className="flex flex-col gap-2">
-              <span className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span>{i + 1}. {x.mimeType} · {bytes(x.size, locale)}{x.ready ? "" : ` · ${f.t("detail.pending")}`}</span>
+            <li key={x.id} className="flex flex-col gap-3">
+              <span className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-medium">{f.t("detail.file", { n: i + 1 })}</span>
+                  <span className="text-muted-foreground">{x.mimeType} · {bytes(x.size, locale)}{x.ready ? "" : ` · ${f.t("detail.pending")}`}</span>
+                </span>
                 {x.ready && <Button size="sm" variant="outline" disabled={!dek || f.busy} onClick={() => open(x.id, x.mimeType, i)}>
+                  {PREVIEWABLE.has(x.mimeType) ? <Eye data-icon="inline-start" aria-hidden /> : <Download data-icon="inline-start" aria-hidden />}
                   {PREVIEWABLE.has(x.mimeType) ? f.t("detail.preview") : f.t("detail.download")}
                 </Button>}
               </span>
               {/* eslint-disable-next-line @next/next/no-img-element -- blob: URL of decrypted bytes; next/image can't optimise it */}
-              {preview?.id === x.id && <img src={preview.url} alt={`${meta?.title ?? ""} ${i + 1}`} className="max-h-[70vh] w-full rounded-xl border object-contain" />}
+              {preview?.id === x.id && <img src={preview.url} alt={`${meta?.title ?? ""} ${i + 1}`} className="max-h-[70vh] w-full rounded-lg border object-contain" />}
             </li>
           ))}
         </ul>
       </Section>
       {(links.renewedFrom || links.renewedInto.length > 0) && (
         <Section title={f.t("detail.history")}>
-          {links.renewedFrom && <Link className="tap text-sm underline" href={`${base}/${links.renewedFrom.id}`}>{f.t("detail.renewedFrom")}</Link>}
-          {links.renewedInto.map((l) => <Link key={l.id} className="tap text-sm underline" href={`${base}/${l.id}`}>{f.t("detail.renewedInto")}</Link>)}
+          {links.renewedFrom && <Link className="tap text-sm text-primary underline underline-offset-4" href={`${base}/${links.renewedFrom.id}`}>{f.t("detail.renewedFrom")}</Link>}
+          {links.renewedInto.map((l) => <Link key={l.id} className="tap text-sm text-primary underline underline-offset-4" href={`${base}/${l.id}`}>{f.t("detail.renewedInto")}</Link>)}
         </Section>
       )}
       {edit && meta && (
-        <Section title={f.t("detail.edit")}>
-          <form onSubmit={save} className="flex flex-col gap-3">
-            <Label htmlFor="person">{f.t("fields.person")}</Label>
-            <select id="person" name="person" required className={selectCls} defaultValue={doc.personId} key={`p-${people.length}`}>
+        <Section title={f.t("detail.editTitle")} description={f.t("detail.editHint")}>
+          <FormStack onSubmit={save}>
+            <SelectField id="person" label={f.t("fields.person")} required defaultValue={doc.personId} key={`p-${people.length}`}>
               {people.filter((p) => p.p && (!p.deleted || p.id === doc.personId)).map((p) => <option key={p.id} value={p.id}>{p.p!.name}</option>)}
-            </select>
-            <Label htmlFor="category">{f.t("fields.category")}</Label>
-            <select id="category" name="category" className={selectCls} defaultValue={doc.category}>
+            </SelectField>
+            <SelectField id="category" label={f.t("fields.category")} defaultValue={doc.category}>
               {CATEGORIES.map((c: Category) => <option key={c} value={c}>{f.t(`categories.${c}`)}</option>)}
-            </select>
+            </SelectField>
             <MetaFields meta={meta} />
-            <Field id="issuedAt" label={f.t("fields.issuedAt")} type="date" defaultValue={doc.issuedAt ?? ""} />
-            <Field id="expiresAt" label={f.t("fields.expiresAt")} type="date" defaultValue={doc.expiresAt ?? ""} />
-            <Button type="submit" className="self-start" disabled={f.busy}>{f.t("detail.edit")}</Button>
-          </form>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="issuedAt" label={f.t("fields.issuedAt")} hint={f.t("hints.optional")} type="date" defaultValue={doc.issuedAt ?? ""} />
+              <Field id="expiresAt" label={f.t("fields.expiresAt")} hint={f.t("hints.expires")} type="date" defaultValue={doc.expiresAt ?? ""} />
+            </div>
+            <FormActions><Button type="submit" disabled={f.busy}>{f.t("detail.edit")}</Button></FormActions>
+          </FormStack>
         </Section>
       )}
-      <div className="flex flex-wrap gap-2">
-        {edit && !incomplete && <Button asChild variant="outline"><Link href={`${base}/new?renew=${doc.id}`}>{f.t("detail.renew")}</Link></Button>}
-        {(discard || can(role, "doc.delete")) && (
-          <Button variant="destructive" disabled={f.busy} onClick={remove}>{discard ? f.t("detail.discard") : f.t("detail.delete")}</Button>
-        )}
-      </div>
+      {(discard || can(role, "doc.delete")) && (
+        <Panel tone="danger" title={f.t("detail.dangerTitle")} description={f.t("detail.dangerHint")}>
+          <Button variant="destructive" className="self-start max-sm:w-full" disabled={f.busy} onClick={remove}>
+            <Trash2 data-icon="inline-start" aria-hidden />{discard ? f.t("detail.discard") : f.t("detail.delete")}
+          </Button>
+        </Panel>
+      )}
       <Alert msg={f.error} />
     </div>
   );
