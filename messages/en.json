@@ -609,7 +609,8 @@
     "pickIntro": "You belong to more than one family. Pick one to open.",
     "manage": "Manage families",
     "noneIntro": "Create a family to start storing documents, or open the invitation link someone sent you.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "legal": "Legal"
   },
   "Legal": {
     "privacy": "Privacy Policy",

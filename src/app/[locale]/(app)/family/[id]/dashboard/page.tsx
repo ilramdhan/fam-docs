@@ -71,12 +71,12 @@ export default async function Page({ params }: P) {
       <ul className="grid gap-3 sm:grid-cols-3">
         {tiles.map(({ label, n, Icon, href, warn }) => (
           <li key={label}>
-            <Link href={href} className={cn("flex h-full flex-col gap-3 rounded-xl border bg-card p-4 transition-colors duration-150 hover:bg-accent",
+            <Link href={href} className={cn("flex h-full flex-col gap-3 rounded-2xl border bg-card p-5 shadow-xs transition-colors duration-150 hover:bg-accent",
               warn && "border-destructive/40")}>
               <span className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
                 {label}<Icon className={cn("size-4 shrink-0", warn && "text-destructive")} strokeWidth={1.5} aria-hidden />
               </span>
-              <span className={cn("text-3xl font-semibold tracking-tight tabular-nums", warn && "text-destructive")}>{n}</span>
+              <span className={cn("text-4xl font-semibold tracking-tight tabular-nums", warn && "text-destructive")}>{n}</span>
             </Link>
           </li>
         ))}

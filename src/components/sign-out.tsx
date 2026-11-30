@@ -9,7 +9,7 @@ import { authClient } from "@/lib/auth-client";
 import * as vault from "@/lib/crypto/session";
 
 /** Drops the in-memory vault keys and the server session. */
-export function SignOut({ className }: { className?: string }) {
+export function SignOut({ className, full }: { className?: string; full?: boolean }) {
   const t = useTranslations("Nav");
   const locale = useLocale();
   const router = useRouter();
@@ -23,7 +23,7 @@ export function SignOut({ className }: { className?: string }) {
   };
   return (
     <Button variant="ghost" size="sm" className={className} onClick={out} disabled={busy} aria-label={t("signOut")}>
-      <LogOut strokeWidth={1.5} aria-hidden /><span className="sr-only lg:not-sr-only">{t("signOut")}</span>
+      <LogOut strokeWidth={1.5} aria-hidden /><span className={full ? undefined : "sr-only lg:not-sr-only"}>{t("signOut")}</span>
     </Button>
   );
 }

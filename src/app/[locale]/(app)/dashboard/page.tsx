@@ -45,7 +45,7 @@ export default async function Page({ params }: P) {
           {items.map((x) => (
             <li key={x.id}>
               <Link href={`/${v.locale}/family/${x.id}/dashboard`}
-                className="flex min-h-16 items-center justify-between gap-3 rounded-xl border bg-card p-4 transition-colors duration-150 hover:bg-accent">
+                className="flex min-h-20 items-center justify-between gap-3 rounded-2xl border bg-card p-5 shadow-xs transition-colors duration-150 hover:bg-accent">
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate font-medium">{x.name}</span>
                   <span className="text-sm text-muted-foreground">{tf(`roles.${x.role}`)}</span>
