@@ -340,7 +340,17 @@
       "empty": "No pending invitations",
       "revokeFor": "Revoke invitation for {email}",
       "revokeConfirm": "Revoke the invitation for {email}? The link stops working.",
-      "revoked": "Invitation revoked."
+      "revoked": "Invitation revoked.",
+      "resend": "Resend",
+      "resendFor": "Resend invitation to {email}",
+      "resent": "Invitation renewed",
+      "resentIntro": "A new link was created and is valid for 7 days. The previous link no longer works.",
+      "expiresIn": "{days, plural, =0 {expires today} one {expires in # day} other {expires in # days}}",
+      "emailError": {
+        "not_configured": "Email sending is not set up on this server (RESEND_API_KEY). Share the link below yourself.",
+        "rejected": "The email provider refused the message. Usually the sender domain is not verified in Resend, or the Resend testing sender (onboarding@resend.dev) is used, which only delivers to your own address. See SETUP step 4.",
+        "network": "The email provider could not be reached. Try Resend again in a minute, or share the link below."
+      }
     },
     "settings": {
       "title": "Family settings",
@@ -373,7 +383,8 @@
       "STALE": "This member changed meanwhile. Reload and check the fingerprint again.",
       "EMAIL_FAILED": "The invitation was saved but the email could not be sent. Try inviting again.",
       "TWO_FACTOR": "Wrong password or code.",
-      "EMAIL_UNVERIFIED": "Verify your email address first (check your inbox), then accept again."
+      "EMAIL_UNVERIFIED": "Verify your email address first (check your inbox), then accept again.",
+      "RATE_LIMITED": "This invitation was just sent. Wait a minute before resending."
     },
     "nav": {
       "documents": "Documents",

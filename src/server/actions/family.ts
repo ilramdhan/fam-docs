@@ -8,18 +8,18 @@ import { z } from "zod";
 import { getEnv } from "@/env";
 import { routing } from "@/i18n/routing";
 import { fromBase64, type Bytes } from "@/lib/crypto/codec";
-import { canAssignRole, INVITE_TOKEN, INVITE_TTL_MS, inviteError, removeError, roleChangeError, ROLES, transferError } from "@/lib/rbac";
+import { canAssignRole, INVITE_TOKEN, INVITE_TTL_MS, inviteError, removeError, resendTooSoon, roleChangeError, ROLES, transferError } from "@/lib/rbac";
 import { hashToken } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { auditLogs, families, familyKeyGrants, invitations, memberships, userKeys, users } from "@/server/db/schema";
-import { sendEmail } from "@/server/email";
+import { EmailError, sendEmail, type EmailErrorCode } from "@/server/email";
 import { requireFamily, type Tx } from "@/server/family";
 import { getSession, isFresh } from "@/server/session";
 
 type Code =
   | "INVALID" | "REAUTH" | "NOT_FOUND" | "NEED_2FA" | "PENDING_KEY" | "FORBIDDEN" | "NO_KEYS" | "LAST_OWNER"
   | "ALREADY_MEMBER" | "USED" | "EXPIRED" | "WRONG_EMAIL" | "STALE" | "EMAIL_FAILED"
-  | "EMAIL_UNVERIFIED";
+  | "EMAIL_UNVERIFIED" | "RATE_LIMITED";
 type Result<T = object> = ({ ok: true } & T) | { error: Code };
 const fail = (error: Code) => ({ error }) as const;
 
@@ -100,7 +100,7 @@ export async function updateFamily(input: unknown): Promise<Result> {
  */
 // Returns the link to the inviter (who already holds member.invite and could forward it anyway) so it can be copied;
 // accept still requires the invited account's verified email. Email failure no longer fails the action.
-export async function createInvitation(input: unknown): Promise<Result<{ link: string; emailed: boolean }>> {
+export async function createInvitation(input: unknown): Promise<Result<Sent>> {
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, email: z.email().max(254), role, locale }).safeParse(input);
@@ -124,15 +124,55 @@ export async function createInvitation(input: unknown): Promise<Result<{ link: s
     return { ok: true, familyName: g.m.name } as const;
   });
   if ("error" in r) return r;
+  return { ok: true, ...(await mailInvite(d.email, r.familyName, d.locale, token)) };
+}
+
+type Sent = { link: string; emailed: boolean; emailError?: EmailErrorCode };
+
+/** Email failure never fails the action: the invitation stays and the inviter can copy the link. Never logs the link. */
+async function mailInvite(email: string, familyName: string, loc: string, token: string): Promise<Sent> {
   // APP_URL when configured; else the request Origin (Next already rejects server-action calls whose Origin ≠ Host).
   const base = getEnv().APP_URL ?? (await headers()).get("origin");
-  const link = `${base}/${d.locale}/invite/${token}`;
-  let emailed = true;
+  const link = `${base}/${loc}/invite/${token}`;
   try {
-    await sendEmail(d.email, "FamDocs: undangan keluarga / family invitation",
-      `Kamu diundang bergabung ke keluarga "${r.familyName}" di FamDocs. / You're invited to join the family "${r.familyName}" on FamDocs.\n\n${link}\n\nBerlaku 7 hari. / Valid for 7 days.`);
-  } catch { emailed = false; } // invitation stays; the inviter can still copy the link
-  return { ok: true, link, emailed };
+    const sent = await sendEmail(email, "FamDocs: undangan keluarga / family invitation",
+      `Kamu diundang bergabung ke keluarga "${familyName}" di FamDocs. / You're invited to join the family "${familyName}" on FamDocs.\n\n${link}\n\nBerlaku 7 hari. / Valid for 7 days.`);
+    return sent ? { link, emailed: true } : { link, emailed: false, emailError: "not_configured" };
+  } catch (e) {
+    // sendEmail already logged status + Resend error name; anything else is unexpected.
+    if (!(e instanceof EmailError)) console.error("[invite] email failed", e instanceof Error ? e.name : "error");
+    return { link, emailed: false, emailError: e instanceof EmailError ? e.code : "network" };
+  }
+}
+
+/**
+ * New token + fresh TTL for an open invitation (also revives an expired one); the old link dies. Same guards as
+ * revoke, plus canAssignRole (an admin can't re-issue an owner invitation). 60 s cooldown via resendTooSoon.
+ */
+export async function resendInvitation(input: unknown): Promise<Result<Sent>> {
+  const s = await session();
+  if (!s) return fail("REAUTH");
+  const p = z.strictObject({ familyId, invitationId: z.uuid(), locale }).safeParse(input);
+  if (!p.success) return fail("INVALID");
+  const d = p.data;
+  const token = randomBytes(32).toString("base64url");
+  const r = await getDb().transaction(async (tx) => {
+    const g = await requireFamily(s.user.id, d.familyId, "member.invite", tx);
+    if ("error" in g) return fail(g.error);
+    const i = invitations;
+    const [inv] = await tx.select({ email: i.email, role: i.role, expiresAt: i.expiresAt }).from(i)
+      .where(and(eq(i.id, d.invitationId), eq(i.familyId, d.familyId), isNull(i.acceptedAt))).for("update");
+    if (!inv) return fail("NOT_FOUND");
+    if (!canAssignRole(g.m.role, inv.role)) return fail("FORBIDDEN");
+    const now = Date.now();
+    if (resendTooSoon(inv.expiresAt, now)) return fail("RATE_LIMITED");
+    await tx.update(i).set({ tokenHash: hashToken(token), expiresAt: new Date(now + INVITE_TTL_MS), invitedBy: s.user.id })
+      .where(eq(i.id, d.invitationId));
+    await tx.insert(auditLogs).values({ ...audit(d.familyId, s.user.id, "invite.resend", undefined, { role: inv.role }), targetType: "invitation", targetId: d.invitationId });
+    return { ok: true, email: inv.email, familyName: g.m.name } as const;
+  });
+  if ("error" in r) return r;
+  return { ok: true, ...(await mailInvite(r.email, r.familyName, d.locale, token)) };
 }
 
 export async function revokeInvitation(input: unknown): Promise<Result> {

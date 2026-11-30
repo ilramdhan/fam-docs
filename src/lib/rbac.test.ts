@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  accessError, can, canAssignRole, inviteError, PERMISSIONS, removeError, roleChangeError, ROLES, transferError, type Perm,
+  accessError, can, canAssignRole, INVITE_TTL_MS, inviteError, PERMISSIONS, removeError, resendTooSoon, roleChangeError, ROLES, transferError, type Perm,
 } from "./rbac";
 
 describe("PERMISSIONS matrix (SPEC §5)", () => {
@@ -110,5 +110,15 @@ describe("inviteError", () => {
     expect(inviteError({ ...inv, acceptedAt: now }, "ani@example.com", now)).toBe("USED");
     expect(inviteError({ ...inv, expiresAt: now }, "ani@example.com", now)).toBe("EXPIRED");
     expect(inviteError(inv, "eve@example.com", now)).toBe("WRONG_EMAIL");
+  });
+});
+
+describe("resendTooSoon", () => {
+  it("blocks a resend within 60 s of the last (re)issue, allows after and for expired invites", () => {
+    const now = Date.now();
+    const issued = (msAgo: number) => new Date(now - msAgo + INVITE_TTL_MS);
+    expect(resendTooSoon(issued(10_000), now)).toBe(true);
+    expect(resendTooSoon(issued(60_000), now)).toBe(false);
+    expect(resendTooSoon(new Date(now - 1), now)).toBe(false); // expired
   });
 });

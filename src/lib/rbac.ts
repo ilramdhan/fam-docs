@@ -66,6 +66,9 @@ export function accessError(
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // SPEC §4.2
 export const INVITE_TOKEN = /^[A-Za-z0-9_-]{16,256}$/; // base64url; same length bounds as the sign-up gate
 
+/** expiresAt − TTL is when the invitation was last (re)issued; refuse another resend within 60 s (no extra column). */
+export const resendTooSoon = (expiresAt: Date, now = Date.now()) => expiresAt.getTime() - INVITE_TTL_MS > now - 60_000;
+
 /** Invitation looked up by token hash. Single use is enforced again atomically by the UPDATE … WHERE accepted_at IS NULL. */
 export function inviteError(
   inv: { email: string; expiresAt: Date; acceptedAt: Date | null } | undefined, userEmail: string, now = new Date(),
