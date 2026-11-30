@@ -29,7 +29,7 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 | 12 | Security review akhir + fix | opus | security-review, code-review-security, gha-security-review, supply-chain-risk-auditor | ✅ done |
 | 13 | Ubah role + transfer owner keluarga + suksesi instance owner (risiko k/gg) | opus | security-review | ✅ done |
 | 14 | Grant vault key bertanda tangan (risiko ii) | opus | security-review, sharp-edges | ✅ done |
-| 15 | Deploy produksi nyata + smoke test live (risiko y) | sonnet | — | ⏳ next — butuh kredensial user |
+| 15 | Deploy produksi nyata + smoke test live (risiko y) | sonnet | — | 🔄 in progress — skrip smoke siap, menunggu deploy user |
 
 ## Log
 - 2026-11-29 — Fase 0 selesai: SPEC.md disetujui (E2E zero-knowledge, Neon+R2+Resend, login email/2FA/passkey/Google, ID+EN, MVP lengkap).
@@ -158,6 +158,9 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
   - Diverifikasi orchestrator: lint/typecheck/test(93)/build hijau + review `src/lib/crypto/keys.ts`. Sub-agent uji nyata postgres:17 + rustfs S3 + next dev + Playwright: alur owner→invite→member→grant bertanda tangan→konfirmasi→baca dokumen; server jahat via SQL (wrapped ditukar, signer ditukar, signature dihapus) → ditolak/tidak auto-accept di perangkat ber-pin & baru; legacy simulasi OK. Hanya dinalar: race `saveSigningKey` 2 tab, migrasi di halaman recover (unit test), UI pasca-cutoff, locale id, mobile/axe bagian baru, runtime prod build.
   - Risiko terbuka baru: (rr) perlindungan bergantung user membandingkan fingerprint (2 tempat, TOFU); (ss) jendela downgrade legacy s/d 2027-02-01 untuk user pra-Fase-14 di perangkat baru; (tt) pin di localStorage hilang saat clear data/perangkat baru; (uu) fingerprint v2 mengubah semua fingerprint lama → sebut di release notes; (vv) member belum unlock sejak upgrade tak bisa diberi grant (UI `noSigningKey`); (ww) instance berdata wajib migrasi 0007 sebelum deploy. Risiko (ii) → tertangani (dengan asumsi rr).
 
+- **Fase 15 (2026-11-30, sonnet)** — jalur dipilih user: **user deploy sendiri via SETUP.id.md** (Vercel+Neon+R2+Resend+Turnstile+Google), orchestrator tak memegang secret. `scripts/smoke.mjs` (tanpa dep, read-only, tanpa akun): health publik + detail per cek (Bearer CRON_SECRET, risiko y), header + CSP (nonce, tanpa unsafe-eval, connect-src = 1 origin R2 https + Turnstile), statis HSTS/nosniff, sw.js no-cache, manifest, cookie `__Secure-`+Secure+HttpOnly+SameSite (via `/api/auth/passkey/generate-authenticate-options`), cron 401 tanpa auth, http→https, Google `redirect_uri`. Divalidasi lokal (postgres:17 + prod build): semua FAIL = env dummy (R2/Resend/APP_URL http), bukan bug skrip. Pakai: `APP_URL=https://… [CRON_SECRET=…] node scripts/smoke.mjs`.
+  - Sisa: jalankan smoke ke URL live; uji manual user di perangkat nyata (owner pertama, vault, upload/download R2, passkey Safari/iOS + Chrome, Google sign-in, email verifikasi + undangan terkirim); Turnstile `allowedHostnames` prod tidak dicek skrip.
+
 ## Catatan / keputusan terbuka
 - Lisensi default AGPL-3.0 (ganti ke MIT jika user minta).
 
@@ -166,7 +169,7 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 ```
 Lanjutkan proyek FamDocs di /Users/ilhamramadhan/WebstormProjects/fam-docs.
 Baca docs/STATE.md (aturan eksekusi, catatan Fase 12–14, risiko terbuka (jj)–(ww), pengecualian versi) lalu docs/SPEC.md §4.
-Fase 0–14 selesai. Sebelum mulai: `pnpm outdated` (cek typescript-eslint dukung TS 7).
-Berikutnya: Fase 15 deploy produksi (Vercel + Neon + R2 + Resend, butuh kredensial user; risiko y, https cookies, passkey/Google).
+Fase 0–14 selesai, Fase 15 berjalan (scripts/smoke.mjs siap). Sebelum mulai: `pnpm outdated` (cek typescript-eslint dukung TS 7).
+Berikutnya: user deploy sesuai SETUP.id.md lalu kirim URL produksi → jalankan `APP_URL=… node scripts/smoke.mjs` (+CRON_SECRET bila diberikan), checklist uji manual passkey/Google/email, tutup risiko y.
 Eksekusi via sub-agent sesuai aturan, uji nyata postgres:17 + Playwright, verifikasi orchestrator (pnpm lint && pnpm typecheck && pnpm test && SKIP_ENV_VALIDATION=1 pnpm build), update STATE.md, commit + push origin main.
 ```
