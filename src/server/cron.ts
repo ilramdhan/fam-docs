@@ -78,7 +78,7 @@ type Item = { documentId: string; category: Category; expiresAt: string; days: n
 type Recipient = { email: string; locale: string; first: string; items: Item[] };
 
 /**
- * Daily digest (SPEC §7). Recipients per document: active owner/admin/editor of its family, plus the person's linked
+ * Daily digest (SPEC §7). Recipients per document: active owner/admin/editor of its family (family-wide documents with no person included), plus the person's linked
  * user if they are an active member there (any role); only verified emails with email reminders on (missing prefs row =
  * defaults). Step = threshold(daysLeft, user's days) → catch-up after missed runs or a cap overflow.
  * Claim-then-send: rows are inserted ON CONFLICT DO NOTHING first and only claimed ones are mailed, so concurrent or
@@ -104,13 +104,15 @@ export async function sendReminders(deadline: number, appUrl: string) {
       documentId: documents.id, category: documents.category, expiresAt: documents.expiresAt,
       userId: users.id, email: users.email, locale: users.locale, days: notificationPrefs.reminderDays,
     }).from(documents)
-      .innerJoin(persons, and(eq(persons.id, documents.personId), isNull(persons.deletedAt)))
+      .leftJoin(persons, eq(persons.id, documents.personId))
       .innerJoin(families, and(eq(families.id, documents.familyId), isNull(families.deletedAt)))
       .innerJoin(memberships, and(eq(memberships.familyId, documents.familyId), eq(memberships.status, "active"),
         or(inArray(memberships.role, ["owner", "admin", "editor"]), eq(memberships.userId, persons.linkedUserId))))
       .innerJoin(users, and(eq(users.id, memberships.userId), eq(users.emailVerified, true)))
       .leftJoin(notificationPrefs, eq(notificationPrefs.userId, users.id))
-      .where(and(inArray(documents.id, ds.map((d) => d.id)), sql`coalesce(${notificationPrefs.emailEnabled}, true)`));
+      .where(and(inArray(documents.id, ds.map((d) => d.id)), sql`coalesce(${notificationPrefs.emailEnabled}, true)`,
+        // family-wide documents (no person) remind; a deleted person's documents don't
+        or(isNull(documents.personId), isNull(persons.deletedAt))));
     for (const r of rows) {
       const step = threshold(daysLeft(r.expiresAt!, today), r.days ?? DEFAULT_REMINDER_DAYS);
       if (step === null) continue;

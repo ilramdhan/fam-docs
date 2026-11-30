@@ -69,7 +69,7 @@ export function DocumentDetail({ ctx, doc: raw, people: rows, links, role, userI
   }, { refresh: false, toastError: true, success: t("detail.deleted") });
 
   const details: [string, ReactNode][] = [
-    [t("fields.person"), person ? personName(person, t) : "…"],
+    [t("fields.person"), !doc.personId ? t("list.family") : person ? personName(person, t) : "…"],
     [t("fields.category"), t(`categories.${doc.category}`)],
     [t("fields.number"), meta.number],
     [t("fields.issuer"), meta.issuer],
