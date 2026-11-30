@@ -91,7 +91,7 @@ export function NotificationForm({ initial }: { initial: Prefs }) {
 const val = (e: FormEvent<HTMLFormElement>, k: string) => String(new FormData(e.currentTarget).get(k) ?? "");
 
 /** TOTP enrolment: QR (+ text secret fallback) -> verify code. Lives in /settings; family pages with require_2fa link here. */
-export function TwoFactorSetup() {
+export function TwoFactorSetup({ hasPassword }: { hasPassword: boolean }) {
   const t = useTranslations("Settings.security");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -104,9 +104,9 @@ export function TwoFactorSetup() {
   };
   const start = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const password = val(e, "tf-password");
+    const password = hasPassword ? val(e, "tf-password") : undefined; // Google-only: allowPasswordless on the server
     void go(async () => {
-      const { data } = await authClient.twoFactor.enable({ password });
+      const { data } = await authClient.twoFactor.enable(password ? { password } : {});
       if (!data || !("totpURI" in data)) return false;
       setSetup({ uri: data.totpURI, secret: new URL(data.totpURI).searchParams.get("secret") ?? "", backupCodes: data.backupCodes });
       return true;
@@ -148,8 +148,11 @@ export function TwoFactorSetup() {
         </form>
       ) : (
         <form onSubmit={start} className="flex flex-col gap-3">
-          <Label htmlFor="tf-password">{t("password")}</Label>
-          <Input id="tf-password" name="tf-password" type="password" required autoComplete="current-password" />
+          {hasPassword ? <>
+            <Label htmlFor="tf-password">{t("password")}</Label>
+            <Input id="tf-password" name="tf-password" type="password" required autoComplete="current-password" />
+            <p className="text-sm text-muted-foreground">{t("passwordHint")}</p>
+          </> : <p className="text-sm text-muted-foreground">{t("noPassword")}</p>}
           <Button type="submit" className="self-start" disabled={busy}>{t("start")}</Button>
         </form>
       )}

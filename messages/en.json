@@ -475,7 +475,9 @@
       "code": "6-digit code",
       "verify": "Verify and enable",
       "wrong": "Wrong password or code.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "passwordHint": "This is your account password, not the vault passphrase.",
+      "noPassword": "You sign in with Google, so no password is needed. Want email + password sign-in too? Use \"Forgot password\" on the sign-in page to create one."
     },
     "privacy": {
       "title": "Privacy",
@@ -606,7 +608,8 @@
     "skip": "Skip to content",
     "pickIntro": "You belong to more than one family. Pick one to open.",
     "manage": "Manage families",
-    "noneIntro": "Create a family to start storing documents, or open the invitation link someone sent you."
+    "noneIntro": "Create a family to start storing documents, or open the invitation link someone sent you.",
+    "signOut": "Sign out"
   },
   "Legal": {
     "privacy": "Privacy Policy",

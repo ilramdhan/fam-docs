@@ -122,7 +122,8 @@ function makeAuth() {
       },
     },
     plugins: [
-      twoFactor({ issuer: "FamDocs" }),
+      // Google-only accounts have no password; better-auth still demands one when a credential account exists.
+      twoFactor({ issuer: "FamDocs", allowPasswordless: true }),
       passkey({
         rpName: "FamDocs",
         rpID: appUrl ? new URL(appUrl).hostname : "localhost",

@@ -475,7 +475,9 @@
       "code": "Kode 6 digit",
       "verify": "Verifikasi dan aktifkan",
       "wrong": "Kata sandi atau kode salah.",
-      "generic": "Terjadi kesalahan. Coba lagi."
+      "generic": "Terjadi kesalahan. Coba lagi.",
+      "passwordHint": "Ini kata sandi akun, bukan passphrase vault.",
+      "noPassword": "Akun Anda masuk lewat Google, jadi tidak perlu kata sandi. Ingin juga bisa masuk dengan email + kata sandi? Pakai \"Lupa kata sandi\" di halaman masuk untuk membuatnya."
     },
     "privacy": {
       "title": "Privasi",
@@ -606,7 +608,8 @@
     "skip": "Lewati ke konten",
     "pickIntro": "Anda tergabung di lebih dari satu keluarga. Pilih salah satu.",
     "manage": "Kelola keluarga",
-    "noneIntro": "Buat keluarga untuk mulai menyimpan dokumen, atau buka tautan undangan yang dikirim kepada Anda."
+    "noneIntro": "Buat keluarga untuk mulai menyimpan dokumen, atau buka tautan undangan yang dikirim kepada Anda.",
+    "signOut": "Keluar"
   },
   "Legal": {
     "privacy": "Kebijakan Privasi",

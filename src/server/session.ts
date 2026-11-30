@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getEnv } from "@/env";
@@ -7,10 +8,11 @@ import { routing } from "@/i18n/routing";
 import { getAuth, SESSION_FRESH_AGE } from "@/server/auth";
 
 /** For route handlers / API: null when signed out (caller returns 401). */
-export async function getSession() {
+// cache(): layout + page + guards all ask; one DB lookup per request instead of 3–4.
+export const getSession = cache(async () => {
   const h = await headers(); // first: bails out of prerender before getAuth() builds auth without env
   return getAuth().api.getSession({ headers: h });
-}
+});
 
 type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 /** Signed in within the last 10 min (SPEC §4.4 re-auth window). */

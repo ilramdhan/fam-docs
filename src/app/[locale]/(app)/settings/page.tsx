@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { hasLocale } from "next-intl";
@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/page-header";
 import { routing } from "@/i18n/routing";
 import { DEFAULT_REMINDER_DAYS } from "@/lib/reminders";
 import { getDb } from "@/server/db";
-import { notificationPrefs } from "@/server/db/schema";
+import { accounts, notificationPrefs } from "@/server/db/schema";
 import { requireSession } from "@/server/session";
 
 type P = { params: Promise<{ locale: string }> };
@@ -25,7 +25,10 @@ export default async function Page({ params }: P) {
   setRequestLocale(locale);
   const s = await requireSession(locale);
   const t = await getTranslations("Settings");
-  const [p] = await getDb().select().from(notificationPrefs).where(eq(notificationPrefs.userId, s.user.id));
+  const [[p], [cred]] = await Promise.all([
+    getDb().select().from(notificationPrefs).where(eq(notificationPrefs.userId, s.user.id)),
+    getDb().select({ id: accounts.id }).from(accounts).where(and(eq(accounts.userId, s.user.id), eq(accounts.providerId, "credential"))).limit(1),
+  ]);
   const initial = {
     emailEnabled: p?.emailEnabled ?? true,
     reminderDays: p?.reminderDays ?? [...DEFAULT_REMINDER_DAYS],
@@ -44,7 +47,7 @@ export default async function Page({ params }: P) {
       <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5">
         <h2 className="font-semibold tracking-tight">{t("security.title")}</h2>
         <p className="text-sm text-muted-foreground">{s.user.twoFactorEnabled ? t("security.enabled") : t("security.intro")}</p>
-        {!s.user.twoFactorEnabled && <TwoFactorSetup />}
+        {!s.user.twoFactorEnabled && <TwoFactorSetup hasPassword={Boolean(cred)} />}
       </section>
       <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5">
         <h2 className="font-semibold tracking-tight">{t("notifications.title")}</h2>

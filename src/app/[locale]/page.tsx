@@ -10,9 +10,8 @@ import { Logo } from "@/components/logo";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { VaultGate, VaultStatus } from "@/components/vault-forms";
+import { VaultStatus } from "@/components/vault-forms";
 import { getSession } from "@/server/session";
-import { vaultPage } from "@/server/vault";
 import { KDF_ITERATIONS } from "@/lib/crypto/kdf";
 import { CATEGORIES } from "@/lib/docs";
 
@@ -44,10 +43,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Home");
-  // Signed in: no keys -> /setup-vault; keys but locked -> VaultGate sends to /unlock.
+  // Landing stays viewable when signed in; /dashboard does the vault setup/unlock redirects.
   const signedIn = Boolean(await getSession());
-  const v = signedIn ? await vaultPage(locale) : null;
-  if (v && !v.keys) v.toSetup();
 
   const stackItems = STACK.map(([name, icon]) => (
     <span key={name} className="flex h-12 items-center gap-2.5 rounded-full bg-card px-5 text-sm font-medium whitespace-nowrap dark:ring-1 dark:ring-border">
@@ -88,9 +85,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h1 data-hero-title className="max-w-3xl text-5xl font-semibold tracking-tight text-balance sm:text-7xl">{t("title")}</h1>
             <p data-hero-fade className="max-w-xl text-lg text-muted-foreground text-balance sm:text-xl">{t("subtitle")}</p>
             {signedIn ? (
-              <div data-hero-fade><VaultGate>
+              <div data-hero-fade>
                 <Button asChild size="lg" className="press nudge rounded-full px-7"><Link href={`/${locale}/dashboard`}>{t("open")}<ArrowRight aria-hidden /></Link></Button>
-              </VaultGate></div>
+              </div>
             ) : (
               <>
                 <div data-hero-fade className="flex flex-wrap justify-center gap-3">
@@ -208,9 +205,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h2 id="cta" className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{t("ctaTitle")}</h2>
             <p className="max-w-xl text-lg text-white/75">{t("ctaBody")}</p>
             {signedIn ? (
-              <VaultGate>
-                <Button asChild size="lg" className="press nudge rounded-full bg-[#f2a541] px-7 text-[#1b2a4e] hover:bg-[#f2a541]/90"><Link href={`/${locale}/dashboard`}>{t("open")}<ArrowRight aria-hidden /></Link></Button>
-              </VaultGate>
+              <Button asChild size="lg" className="press nudge rounded-full bg-[#f2a541] px-7 text-[#1b2a4e] hover:bg-[#f2a541]/90"><Link href={`/${locale}/dashboard`}>{t("open")}<ArrowRight aria-hidden /></Link></Button>
             ) : (
               <>
                 <div className="flex flex-wrap gap-3">

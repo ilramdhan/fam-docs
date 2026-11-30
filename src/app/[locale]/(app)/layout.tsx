@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { AppNav } from "@/components/app-nav";
 import { Logo } from "@/components/logo";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { SignOut } from "@/components/sign-out";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { VaultStatus } from "@/components/vault-forms";
 import { PDP_CONSENT_VERSION } from "@/lib/signup";
@@ -21,7 +22,7 @@ export default async function AppLayout({ children, params }: { children: ReactN
       <a href="#main" className="sr-only z-50 rounded-xl bg-background p-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{t("skip")}</a>
       <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b bg-background/80 px-4 backdrop-blur-xl sm:px-6">
         <Link href={`/${locale}/dashboard`} className="tap -ml-2 gap-2 rounded-xl px-2 font-semibold tracking-tight transition-colors duration-150 hover:bg-accent"><Logo />FamDocs</Link>
-        <div className="flex items-center gap-1"><VaultStatus /><LocaleSwitcher /><ThemeToggle /></div>
+        <div className="flex items-center gap-1"><VaultStatus /><LocaleSwitcher /><ThemeToggle /><SignOut className="min-w-11" /></div>
       </header>
       <div className="mx-auto flex w-full max-w-6xl flex-1">
         <AppNav variant="side" />
