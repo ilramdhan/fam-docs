@@ -38,6 +38,8 @@ FamDocs adalah brankas dokumen keluarga tempat Anda menyimpan salinan dokumen pr
 | Nama dan detail anggota keluarga (person) | Ciphertext |
 | Kunci enkripsi pribadi Anda | Dibungkus (terenkripsi) dengan passphrase brankas atau recovery key |
 
+Profil anggota keluarga (person) dapat berisi nama, hubungan, jenis kelamin, tanggal dan tempat lahir, tanggal wafat, catatan, relasi keluarga (orang tua, pasangan), dan thumbnail foto kecil. Semuanya dienkripsi bersama di browser Anda sebagai satu ciphertext. Server hanya dapat melihat ukuran ciphertext, yang mungkin menunjukkan ada tidaknya foto.
+
 Pengendali dan server hanya menyimpan ciphertext untuk data ini. Mereka tidak dapat mendekripsinya tanpa passphrase atau recovery key Anda.
 
 ### 3.2 Data yang disimpan dalam bentuk plaintext (dibutuhkan untuk fitur)

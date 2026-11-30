@@ -427,7 +427,18 @@
       "removed": "removed",
       "edit": "Edit",
       "emptyHint": "Add family members so documents can be linked to their owner.",
-      "addHint": "Names and birth dates are encrypted on your device."
+      "addHint": "Names, dates, relationships and photos are encrypted on your device.",
+      "photoRemove": "Remove photo",
+      "photoInvalid": "Choose a photo (JPEG, PNG, WebP…).",
+      "photoTooBig": "This photo could not be made small enough. Try another one.",
+      "deathBeforeBirth": "Date of death can't be before the date of birth.",
+      "relErrors": {
+        "SELF": "A person can't be their own parent or spouse.",
+        "MAX_PARENTS": "Choose at most 2 parents.",
+        "MISSING": "One of the chosen people no longer exists. Reload and try again.",
+        "CYCLE": "A descendant of this person can't be their parent.",
+        "PARENT_SPOUSE": "Someone can't be both parent (or child) and spouse of this person."
+      }
     },
     "back": "Back to family",
     "categories": {
@@ -459,7 +470,13 @@
       "files": "Files (photos or PDF, max 10 MB each)",
       "name": "Name",
       "birthDate": "Date of birth",
-      "relation": "Relation"
+      "relation": "Relation",
+      "photo": "Photo",
+      "gender": "Gender",
+      "birthPlace": "Place of birth",
+      "deathDate": "Date of death",
+      "parents": "Parents",
+      "spouses": "Spouses"
     },
     "list": {
       "empty": "No documents yet.",
@@ -559,11 +576,24 @@
       "number": "Optional. Encrypted too.",
       "notes": "Optional. Only family members can see it.",
       "files": "Photos or PDF, max 10 MB each. Encrypted on your device before upload.",
-      "person": "Optional. Choose “Whole family” for shared documents such as the Family Card (KK)."
+      "person": "Optional. Choose “Whole family” for shared documents such as the Family Card (KK).",
+      "photo": "Optional. Shrunk to a small thumbnail and encrypted on your device.",
+      "parents": "Optional. Up to 2.",
+      "spouses": "Optional. Up to 4."
+    },
+    "genders": {
+      "unset": "Not set",
+      "m": "Male",
+      "f": "Female",
+      "x": "Other"
     }
   },
   "Settings": {
-    "tabs": { "profile": "Profile", "security": "Security", "privacy": "Privacy" },
+    "tabs": {
+      "profile": "Profile",
+      "security": "Security",
+      "privacy": "Privacy"
+    },
     "title": "Settings",
     "save": "Save",
     "saved": "Saved.",
@@ -766,7 +796,8 @@
     "noFamily": "No family selected",
     "new": "New",
     "detail": "Details",
-    "home": "Home"
+    "home": "Home",
+    "tree": "Family tree"
   },
   "Legal": {
     "privacy": "Privacy Policy",
@@ -793,5 +824,34 @@
       "INVALID": "This policy version is no longer current. Reload the page and try again.",
       "GENERIC": "Something went wrong. Please try again."
     }
+  },
+  "Tree": {
+    "title": "Family tree",
+    "intro": "See how everyone is related. Click a person for details and their documents.",
+    "tabTree": "Tree",
+    "tabList": "List",
+    "empty": "No people yet",
+    "emptyHint": "Add the people in your family, then link parents and spouses to build the tree.",
+    "goPeople": "Go to People",
+    "noRelations": "No relations yet. Add parents or spouses to people to draw the tree.",
+    "nodeLabel": "{name}, {years}. Open details",
+    "graphLabel": "Family tree diagram. A list version is under the List tab.",
+    "controls": "Tree view controls",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit tree to view",
+    "exportPng": "Export PNG",
+    "exportFailed": "Could not export the image.",
+    "print": "Print / PDF",
+    "generation": "Generation {n}",
+    "parents": "Parents",
+    "spouses": "Spouses",
+    "children": "Children",
+    "panel": "Person details",
+    "close": "Close",
+    "documents": "Documents",
+    "noDocs": "No documents for this person.",
+    "openDocs": "Open documents",
+    "edit": "Edit"
   }
 }

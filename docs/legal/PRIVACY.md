@@ -38,6 +38,8 @@ FamDocs is a family document vault where you store copies of personal documents 
 | Family member (person) names and details | Ciphertext |
 | Your private encryption keys | Wrapped (encrypted) with your vault passphrase or recovery key |
 
+A family member (person) profile may include name, relation, gender, date and place of birth, date of death, notes, family relationships (parents, spouses) and a small photo thumbnail. All of it is encrypted together in your browser as one ciphertext. The server can see only the ciphertext size, which may reveal whether a photo is attached.
+
 The controller and the server hold only ciphertext for these items. They cannot decrypt them without your passphrase or recovery key.
 
 ### 3.2 Data stored in plaintext (needed for features)

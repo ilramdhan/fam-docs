@@ -171,3 +171,13 @@
 
 .wrap { width: min(72rem, 100% - 2rem); margin-inline: auto; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+/* Family tree "Print / PDF": hide the app shell, print the outline in light colours. */
+@media print {
+  [data-slot="sidebar"], [data-slot="sidebar-gap"], [data-slot="sidebar-container"], header.sticky { display: none !important; }
+  html, body { background: #fff !important; color: #000 !important; }
+  .tree-print * { color: #000 !important; border-color: #999 !important; background: transparent !important; }
+}
+
+/* React Flow attribution: readable contrast and a 44px target. */
+.react-flow__attribution a { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; color: var(--muted-foreground); }

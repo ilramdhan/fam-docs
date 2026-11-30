@@ -63,7 +63,7 @@ const livePerson = async (tx: Tx, familyId: string, personId: string | null) => 
 
 // ---------- persons (vault-key encrypted profile, purpose `person|<personId>`) ----------
 
-const personSchema = z.strictObject({ familyId: id, id, profile: envelope(4096) });
+const personSchema = z.strictObject({ familyId: id, id, profile: envelope(48 * 1024) }); // ~24 KB photo data URL + fields + JSON
 
 /** Id comes from the client (crypto.randomUUID) because it is bound into the AAD before the server sees it (risk i). */
 export async function createPerson(input: unknown): Promise<Result> {

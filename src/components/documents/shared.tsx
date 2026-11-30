@@ -11,11 +11,12 @@ import { fromBase64 } from "@/lib/crypto/codec";
 import { decryptJson, unwrapDek } from "@/lib/crypto/file";
 import type { GrantB64 } from "@/lib/crypto/keys";
 import { can, type Role } from "@/lib/rbac";
+import { openProfile, type Profile } from "@/lib/person";
 import type { DocView } from "@/server/documents";
 
 export type Ctx = { familyId: string; grant: GrantB64 };
 export type PersonRow = { id: string; profile: string; deleted: boolean };
-export type Profile = { name: string; birthDate?: string; relation?: string };
+export type { Profile };
 export type Person = PersonRow & { p: Profile | null };
 export type Meta = { title: string; number?: string; issuer?: string; notes?: string };
 /** A document with its DEK unwrapped and meta decrypted in the browser; both null if this device can't decrypt it. */
@@ -23,14 +24,14 @@ export type Decrypted = DocView & { meta: Meta | null; dek: CryptoKey | null };
 export type Links = { renewedFrom: { id: string } | null; renewedInto: { id: string }[] };
 type Res = { ok: true } | { error: string };
 
-/** Decrypt person profiles (null until done); unreadable ones get `p: null` (shown as "cannot decrypt"). */
+/** Decrypt + validate person profiles (null until done); unreadable or invalid ones get `p: null` (shown as "cannot decrypt"). */
 export function usePeople(key: CryptoKey | null, rows: PersonRow[]) {
   const [out, setOut] = useState<Person[] | null>(null);
   useEffect(() => {
     if (!key) return;
     let live = true;
     void Promise.all(rows.map(async (r) => ({
-      ...r, p: await decryptJson<Profile>(key, fromBase64(r.profile), `person|${r.id}`).catch(() => null),
+      ...r, p: await openProfile(key, r.id, r.profile),
     }))).then((x) => { if (live) setOut(x); });
     return () => { live = false; };
   }, [key, rows]);
