@@ -1,17 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="FamDocs">
-  <defs>
-    <linearGradient id="fd-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2997ff"/>
-      <stop offset="1" stop-color="#0058c2"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="114" fill="url(#fd-bg)"/>
-  <!-- back document: the family's other papers -->
-  <rect x="118" y="132" width="208" height="272" rx="28" fill="#fff" opacity=".38" transform="rotate(-9 222 268)"/>
-  <!-- front document with folded corner -->
-  <path d="M190 112H306L366 172V372a28 28 0 0 1-28 28H190a28 28 0 0 1-28-28V140a28 28 0 0 1 28-28Z" fill="#fff"/>
-  <path d="M306 112V152a20 20 0 0 0 20 20H366Z" fill="#b9d8ff"/>
-  <!-- keyhole: only the family holds the key -->
-  <circle cx="264" cy="248" r="32" fill="#0066cc"/>
-  <path d="M248 266 237 330H291L280 266Z" fill="#0066cc"/>
+  <rect width="512" height="512" rx="112" fill="#1b2a4e"/>
+  <!-- folder back with tab -->
+  <path fill="#33456f" d="M104 168a24 24 0 0 1 24-24h74a24 24 0 0 1 18 8l18 22h146a24 24 0 0 1 24 24v190H104Z"/>
+  <!-- family peeking out: parent, parent, child (head + shoulders) -->
+  <g fill="#f2a541">
+    <circle cx="196" cy="214" r="34"/><path d="M140 300a56 56 0 0 1 112 0Z"/>
+    <circle cx="296" cy="200" r="38"/><path d="M234 300a62 62 0 0 1 124 0Z"/>
+    <circle cx="374" cy="246" r="24"/><path d="M334 306a40 40 0 0 1 80 0Z"/>
+  </g>
+  <!-- folder front: cream paper, slightly open -->
+  <path fill="#f6f1e7" d="M92 290a18 18 0 0 1 17-18l292-10a18 18 0 0 1 19 19l-8 112a24 24 0 0 1-24 22H124a24 24 0 0 1-24-22Z"/>
+  <!-- one label line on the folder -->
+  <rect x="140" y="330" width="96" height="16" rx="8" fill="#1b2a4e" opacity=".18"/>
 </svg>

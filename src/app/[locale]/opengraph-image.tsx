@@ -15,12 +15,12 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const tiles = [t("e2eTitle"), t("remindTitle"), t("familyTitle")];
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, background: "#f5f5f7", color: "#1d1d1f", fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, background: "#f6f1e7", color: "#1b2a4e", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <img src={logo} width={88} height={88} alt="" />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1 }}>FamDocs</span>
-            <span style={{ fontSize: 24, color: "#0066cc" }}>{t("eyebrow")}</span>
+            <span style={{ fontSize: 24, color: "#b86e12" }}>{t("eyebrow")}</span>
           </div>
         </div>
         <div style={{ display: "flex", marginTop: 44, fontSize: 64, fontWeight: 700, letterSpacing: -2, lineHeight: 1.08, maxWidth: 1000 }}>{t("title")}</div>

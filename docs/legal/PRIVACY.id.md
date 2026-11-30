@@ -1,14 +1,14 @@
 # Kebijakan Privasi — Instance FamDocs
 
-> 🌐 **English**: [PRIVACY.md](PRIVACY.md) (terjemahan; versi Bahasa Indonesia ini yang berlaku)
+> **English**: [PRIVACY.md](PRIVACY.md) (terjemahan; versi Bahasa Indonesia ini yang berlaku)
 
 > Versi Bahasa Indonesia ini adalah teks utama dan yang berlaku.
 
-| Field | Nilai |
-|---|---|
-| Versi kebijakan | `2026-11-30` |
-| Tanggal berlaku | 30 November 2026 |
-| Domain instance | [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev) |
+Berlaku sejak 30 November 2026 untuk [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev). Versi `2026-11-30`.
+
+## Ringkasan
+
+FamDocs (famdocs.ilramdhan.dev) adalah brankas dokumen keluarga yang dioperasikan oleh Ilham Ramadhan. FamDocs mengumpulkan **email dan nama akun**, data keamanan untuk masuk, dan dokumen yang Anda unggah. Dokumen beserta detailnya **dienkripsi di browser Anda** sebelum diunggah, sehingga kami tidak dapat membacanya. Bila Anda memakai **Masuk dengan Google**, kami hanya menerima ID akun Google, email, nama, dan foto profil Anda (lihat bagian 3.4). Data hanya dipakai untuk menjalankan layanan dan mengirim pengingat yang Anda minta. Kami **tidak menjual** data, tidak menampilkan iklan, dan tidak memakai pelacak. Anda dapat mengekspor atau menghapus data kapan saja. Kontak: [me@ilramdhan.dev](mailto:me@ilramdhan.dev).
 
 ---
 
@@ -63,6 +63,28 @@ Kami tidak menyimpan nama dokumen, nomor dokumen, atau isi file dalam bentuk pla
 ### 3.3 Cookie
 
 FamDocs hanya menggunakan **cookie sesi dan keamanan yang esensial** (untuk masuk, menjaga sesi, dan melindungi dari permintaan palsu). Instance ini tidak menggunakan cookie atau pelacak analitik maupun iklan. Bila ini berubah, kebijakan ini diperbarui dan persetujuan Anda diminta.
+
+### 3.4 Data pengguna Google (Masuk dengan Google)
+
+Bila Anda memilih **Masuk dengan Google**, FamDocs hanya meminta cakupan dasar `openid`, `email`, dan `profile` dari Google. FamDocs tidak meminta akses ke Gmail, Google Drive, Kontak, Kalender, atau layanan Google lainnya.
+
+| Data Google yang diterima | Cara FamDocs menggunakannya | Tempat disimpan |
+|---|---|---|
+| ID akun Google (`sub`) | Menautkan masuk dengan Google ke akun FamDocs Anda | Basis data, sampai akun dihapus |
+| Alamat email dan status verifikasinya | Mengidentifikasi akun; dicocokkan dengan undangan; dipakai untuk undangan, reset kata sandi, dan pengingat kedaluwarsa | Basis data, sebagai email akun |
+| Nama | Ditampilkan di aplikasi dan kepada anggota keluarga Anda | Basis data, sebagai nama akun |
+| URL foto profil | Disimpan bersama profil; tidak dibagikan ke pihak di luar keluarga Anda | Basis data |
+| Token akses, refresh, dan ID OAuth | Hanya untuk menyelesaikan proses masuk; FamDocs tidak memanggil API Google lain dengan token ini | Basis data, **terenkripsi** |
+
+**Cara kami menggunakan, membagikan, dan melindungi data pengguna Google:**
+
+- Data pengguna Google **hanya** dipakai untuk memasukkan Anda dan menjalankan akun Anda di aplikasi ini. Data tidak dipakai untuk iklan, profiling, dijual, atau melatih model AI/machine learning.
+- Data tidak dibagikan ke pihak ketiga, kecuali sub-prosesor di bagian 5 yang meng-host aplikasi dan basis data, semata untuk menyediakan layanan, atau bila diwajibkan hukum.
+- Tidak ada orang yang membaca data pengguna Google Anda, kecuali atas permintaan bantuan dari Anda, untuk investigasi keamanan, atau bila diwajibkan hukum.
+- Data dilindungi TLS saat transit, enkripsi saat disimpan oleh penyedia basis data, dan enkripsi tambahan untuk token OAuth.
+- **Masa simpan dan penghapusan:** data disimpan selama akun Anda ada. Menghapus akun (**Pengaturan > Privasi**) langsung menghapusnya dari basis data. Anda juga dapat mencabut akses FamDocs kapan saja di [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
+
+Penggunaan dan transfer informasi yang diterima FamDocs dari Google API mematuhi [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), termasuk persyaratan Limited Use.
 
 ## 4. Tujuan dan dasar pemrosesan
 
