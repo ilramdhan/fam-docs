@@ -11,3 +11,6 @@ coverage
 
 # design-taste-frontend gate state (local only)
 .taste-skill/
+
+# local setup notes
+log-setup.md
