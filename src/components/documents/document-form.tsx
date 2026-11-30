@@ -96,7 +96,7 @@ export function DocumentFormDialog({ ctx, vaultKey, people, renew, ...dialog }: 
         <EmptyState icon={Users} title={f.t("new.needPerson")} description={f.t("new.needPersonHint")}
           action={<Button asChild><Link href={`/${locale}/family/${ctx.familyId}/people`}><UserPlus data-icon="inline-start" aria-hidden />{f.t("people.add")}</Link></Button>} />
       ) : (
-        <FormStack onSubmit={onSubmit} className="-mx-1 px-1 pb-4 md:max-h-[70dvh] md:overflow-y-auto" aria-busy={f.busy}>
+        <FormStack onSubmit={onSubmit} className="-mx-1 px-1 pb-4" aria-busy={f.busy}>
           <PersonCategory people={live} doc={renew} key={`p-${live.length}`} />
           <MetaFields meta={renew?.meta ?? undefined} />
           <Dates />
@@ -135,7 +135,7 @@ export function EditDocumentDialog({ ctx, doc, people, ...dialog }: DialogProps 
   };
   return (
     <ResponsiveDialog {...dialog} title={f.t("detail.editTitle")} description={f.t("detail.editHint")}>
-      <FormStack onSubmit={save} className="-mx-1 px-1 pb-4 md:max-h-[70dvh] md:overflow-y-auto" aria-busy={f.busy}>
+      <FormStack onSubmit={save} className="-mx-1 px-1 pb-4" aria-busy={f.busy}>
         <PersonCategory people={options} doc={doc} key={`p-${options.length}`} />
         <MetaFields meta={doc.meta ?? undefined} />
         <Dates doc={doc} />

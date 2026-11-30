@@ -716,7 +716,7 @@
       "title": "Daily job",
       "last": "last run {at}: {sent} sent, {failed} failed, {deferred} deferred",
       "flags": {
-        "never": "has not run yet. Check that the Vercel cron is enabled.",
+        "never": "not run yet. It runs daily at 01:00 UTC (08:00 WIB).",
         "stale": "No run in the last 36 hours. Check Vercel → Cron Jobs.",
         "error": "The last run stopped with an error ({code}). Check the Vercel function logs.",
         "failed": "Some reminder emails failed. They are retried on the next run; check Resend.",

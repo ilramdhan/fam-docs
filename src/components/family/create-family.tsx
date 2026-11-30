@@ -4,7 +4,7 @@ import { useLocale } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ResponsiveDialog } from "@/components/common/responsive-dialog";
 import { BusyLabel, useRun, vaultOrThrow } from "@/components/family-forms";
-import { FormAlert } from "@/components/form-ui";
+import { FormActions, FormAlert } from "@/components/form-ui";
 import { Button } from "@/components/ui/button";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -54,10 +54,10 @@ export function CreateFamilyDialog({ trigger, open, onOpenChange }: { trigger?: 
   };
   return (
     <ResponsiveDialog open={isOpen} onOpenChange={setOpen} trigger={trigger} title={f.t("create.title")} description={f.t("create.intro")}>
-      <form onSubmit={onSubmit} className="flex flex-col gap-6 pb-4 md:pb-0">
+      <form onSubmit={onSubmit} className="flex flex-col gap-6">
         <FamilyFields prefix="create-family" require2fa={false} />
         <FormAlert msg={f.error} />
-        <Button type="submit" disabled={f.busy} className="md:self-end"><BusyLabel busy={f.busy}>{f.t("create.submit")}</BusyLabel></Button>
+        <FormActions className="md:justify-end"><Button type="submit" disabled={f.busy}><BusyLabel busy={f.busy}>{f.t("create.submit")}</BusyLabel></Button></FormActions>
       </form>
     </ResponsiveDialog>
   );

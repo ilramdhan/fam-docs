@@ -177,7 +177,7 @@ export function DocumentDetail({ ctx, doc: raw, people: rows, links, role, userI
       </div>
 
       <Dialog open={preview !== null} onOpenChange={(o) => { if (!o) setPreview(null); }}>
-        <DialogContent className="sm:max-w-4xl" onCloseAutoFocus={restoreFocus}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl" onCloseAutoFocus={restoreFocus}>
           <DialogHeader>
             <DialogTitle>{meta.title} · {t("detail.file", { n: preview?.n ?? 1 })}</DialogTitle>
             <DialogDescription className="sr-only">{t("detail.preview")}</DialogDescription>

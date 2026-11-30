@@ -41,7 +41,7 @@ export function CheckField({ id, label, hint, ...p }: { id: string; label: React
 
 /** Primary first (left / top on mobile), cancel or secondary beside it. Full-width stack under sm. */
 export const FormActions = ({ className, ...p }: ComponentProps<"div">) => (
-  <div className={cn("flex flex-col gap-2 pt-1 sm:flex-row sm:items-center *:max-sm:w-full", className)} {...p} />
+  <div data-slot="form-actions" className={cn("flex flex-col gap-2 pt-1 sm:flex-row sm:items-center *:max-sm:w-full", className)} {...p} />
 );
 
 /** Error text style: sm, destructive, live region always mounted so changes are announced. */

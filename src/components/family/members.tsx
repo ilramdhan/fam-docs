@@ -12,7 +12,7 @@ import {
   BusyLabel, ConfirmCheck, Fingerprint, RoleSelect, useFamilyKey, useMyFingerprint, useRun, vaultOrThrow,
 } from "@/components/family-forms";
 import { initials } from "@/components/app-shell/types";
-import { FormAlert } from "@/components/form-ui";
+import { FormActions, FormAlert } from "@/components/form-ui";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -211,16 +211,18 @@ function GrantDialog({ familyId, member, myGrant, onOpenChange }: { familyId: st
   }, { ok: f.t("grant.done", { name: member.name }) });
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} title={f.t("grant.title")} description={why ? undefined : f.t("grant.intro")}>
-      <div className="flex flex-col gap-4 pb-4 md:pb-0">
+      <div className="flex flex-col gap-4">
         <p className="text-sm font-medium">{member.name} <span className="font-normal text-muted-foreground">({member.email})</span></p>
         {why ? <p className="text-sm text-muted-foreground">{member.name}: {f.t(why)}</p> : (
           <>
             <Fingerprint value={fp} />
             <ConfirmCheck id={`fp-${member.userId}`} label={f.t("grant.confirm", { name: member.name })} checked={ok} onChange={setOk} />
             <FormAlert msg={f.error} />
-            <Button className="md:self-end" disabled={!ok || !fp || f.busy} onClick={() => void grant()}>
-              <KeyRound data-icon="inline-start" aria-hidden /><BusyLabel busy={f.busy}>{f.t("grant.submit")}</BusyLabel>
-            </Button>
+            <FormActions className="md:justify-end">
+              <Button disabled={!ok || !fp || f.busy} onClick={() => void grant()}>
+                <KeyRound data-icon="inline-start" aria-hidden /><BusyLabel busy={f.busy}>{f.t("grant.submit")}</BusyLabel>
+              </Button>
+            </FormActions>
           </>
         )}
       </div>
@@ -252,7 +254,7 @@ function InviteDialog({ familyId, myRole, open, onOpenChange }: { familyId: stri
   return (
     <ResponsiveDialog open={open} onOpenChange={setOpen} title={f.t("invites.new")} description={f.t("invites.intro")}>
       {sent ? (
-        <div className="flex flex-col gap-4 pb-4 md:pb-0">
+        <div className="flex flex-col gap-4">
           <p role="status" className="text-sm">{sent.emailed ? f.t("invites.sentTo", { email: sent.email }) : f.t("invites.notEmailed", { email: sent.email })}</p>
           <Field>
             <FieldLabel htmlFor="invite-link">{f.t("invites.link")}</FieldLabel>
@@ -264,13 +266,13 @@ function InviteDialog({ familyId, myRole, open, onOpenChange }: { familyId: stri
             </div>
             <FieldDescription aria-live="polite">{copied ? f.t("invites.copied") : f.t("invites.linkHint", { email: sent.email })}</FieldDescription>
           </Field>
-          <div className="flex flex-col gap-2 md:flex-row md:justify-end">
+          <FormActions className="md:justify-end">
             <Button variant="outline" onClick={() => { setSent(null); setCopied(false); }}>{f.t("invites.another")}</Button>
             <Button onClick={() => setOpen(false)}>{f.t("done")}</Button>
-          </div>
+          </FormActions>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="flex flex-col gap-6 pb-4 md:pb-0">
+        <form onSubmit={onSubmit} className="flex flex-col gap-6">
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="invite-email">{f.t("fields.email")}</FieldLabel>
@@ -284,7 +286,7 @@ function InviteDialog({ familyId, myRole, open, onOpenChange }: { familyId: stri
             </Field>
           </FieldGroup>
           <FormAlert msg={f.error} />
-          <Button type="submit" disabled={f.busy} className="md:self-end"><BusyLabel busy={f.busy}>{f.t("invites.submit")}</BusyLabel></Button>
+          <FormActions className="md:justify-end"><Button type="submit" disabled={f.busy}><BusyLabel busy={f.busy}>{f.t("invites.submit")}</BusyLabel></Button></FormActions>
         </form>
       )}
     </ResponsiveDialog>

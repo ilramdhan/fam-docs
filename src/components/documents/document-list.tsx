@@ -84,7 +84,7 @@ export function DocumentList({ ctx, docs, people: rows, quota, role, userId, bac
                 <Input type="search" className="pl-9" aria-label={t("list.search")} placeholder={t("list.searchHint")} value={q} onChange={(e) => setQ(e.target.value)} />
               </div>
               <Select value={person} onValueChange={setPerson}>
-                <SelectTrigger className="h-11 w-full" aria-label={t("fields.person")}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full" aria-label={t("fields.person")}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     <SelectItem value={ALL}>{t("list.allPeople")}</SelectItem>
@@ -93,7 +93,7 @@ export function DocumentList({ ctx, docs, people: rows, quota, role, userId, bac
                 </SelectContent>
               </Select>
               <Select value={cat} onValueChange={setCat}>
-                <SelectTrigger className="h-11 w-full" aria-label={t("fields.category")}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full" aria-label={t("fields.category")}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     <SelectItem value={ALL}>{t("list.allCategories")}</SelectItem>

@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { ResponsiveDialog } from "@/components/common/responsive-dialog";
 import { initials } from "@/components/app-shell/types";
 import { BusyLabel, useFamilyKey, useRun } from "@/components/family-forms";
-import { FormAlert } from "@/components/form-ui";
+import { FormActions, FormAlert } from "@/components/form-ui";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -149,7 +149,7 @@ function PersonDialog({ familyId, vaultKey, person, onClose }: { familyId: strin
   };
   return (
     <ResponsiveDialog open onOpenChange={(o) => { if (!o) onClose(); }} title={person ? f.t("people.edit") : f.t("people.add")} description={f.t("people.addHint")}>
-      <form onSubmit={onSubmit} className="flex flex-col gap-6 pb-4 md:pb-0">
+      <form onSubmit={onSubmit} className="flex flex-col gap-6">
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="person-name">{f.t("fields.name")}</FieldLabel>
@@ -167,7 +167,7 @@ function PersonDialog({ familyId, vaultKey, person, onClose }: { familyId: strin
           </Field>
         </FieldGroup>
         <FormAlert msg={f.error} />
-        <Button type="submit" disabled={f.busy} className="md:self-end"><BusyLabel busy={f.busy}>{person ? f.t("people.save") : f.t("people.add")}</BusyLabel></Button>
+        <FormActions className="md:justify-end"><Button type="submit" disabled={f.busy}><BusyLabel busy={f.busy}>{person ? f.t("people.save") : f.t("people.add")}</BusyLabel></Button></FormActions>
       </form>
     </ResponsiveDialog>
   );

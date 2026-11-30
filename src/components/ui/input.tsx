@@ -1,4 +1,5 @@
 import * as React from "react"
+import { ChevronDownIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
@@ -21,7 +22,12 @@ const control = "w-full min-w-0 rounded-lg border border-input bg-card px-3 text
 
 /** Native <select>: same look/height as Input, native picker on mobile. */
 function Select({ className, ...props }: React.ComponentProps<"select">) {
-  return <select data-slot="select" className={cn(control, "h-11", className)} {...props} />
+  return (
+    <div className="relative">
+      <select data-slot="select" className={cn(control, "h-11 appearance-none pr-9", className)} {...props} />
+      <ChevronDownIcon aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 opacity-50" />
+    </div>
+  )
 }
 
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
