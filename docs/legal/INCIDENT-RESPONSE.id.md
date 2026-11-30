@@ -1,6 +1,6 @@
 # Panduan Respons Insiden untuk Pengendali Data — Instance FamDocs
 
-> 🌐 **English**: [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md) (terjemahan; versi Bahasa Indonesia ini yang berlaku)
+> **English**: [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md) (terjemahan; versi Bahasa Indonesia ini yang berlaku)
 
 > **Templat, bukan nasihat hukum.** Panduan ini untuk orang atau organisasi yang men-deploy instance FamDocs, yang merupakan **Pengendali Data Pribadi** berdasarkan Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Isi placeholder di `[KURUNG SIKU]`, sesuaikan dengan pengaturan Anda, dan tinjau kewajiban pemberitahuan bersama pengacara.
 > Proyek FamDocs dan para penulisnya **bukan** pengendali data dan tidak menjalankan instance Anda. Mereka tidak dapat memberitahu pengguna atau lembaga berwenang atas nama Anda.

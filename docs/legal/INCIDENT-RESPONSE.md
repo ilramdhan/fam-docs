@@ -1,6 +1,6 @@
 # Incident Response Guide for the Data Controller — FamDocs Instance
 
-> 🌐 **Bahasa Indonesia**: [INCIDENT-RESPONSE.id.md](INCIDENT-RESPONSE.id.md) (versi utama / governing text)
+> **Bahasa Indonesia**: [INCIDENT-RESPONSE.id.md](INCIDENT-RESPONSE.id.md) (versi utama / governing text)
 
 > **Template, not legal advice.** This guide is for the person or organisation that deploys a FamDocs instance, who is the **data controller** (*Pengendali Data Pribadi*) under Indonesia's Law No. 27/2022 on Personal Data Protection (UU PDP). Fill the placeholders in `[BRACKETS]`, adapt it to your setup, and review your notification obligations with a lawyer.
 > The FamDocs project and its authors are **not** the controller and do not run your instance. They cannot notify your users or the authority for you.

@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    theme_color: "#0066cc",
+    theme_color: "#1b2a4e",
     background_color: "#ffffff",
     // Icons are full-bleed blue with the glyph inside the safe zone, so they serve as "any" and "maskable".
     icons: [

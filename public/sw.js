@@ -2,7 +2,7 @@
 // Everything else goes straight to the network, uncached: /api/*, cross-origin (R2 blobs), non-GET,
 // Server Actions (Next-Action header), RSC payloads (RSC header / _rsc param) and any HTML page
 // (may contain user data). Decrypted documents are blob: URLs created in-page and never reach the SW.
-const V = "famdocs-v1";
+const V = "famdocs-v2"; // bump when cached assets (offline page, icon) change
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (e) => {

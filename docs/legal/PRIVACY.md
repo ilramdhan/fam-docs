@@ -1,14 +1,14 @@
 # Privacy Policy (Kebijakan Privasi) — FamDocs Instance
 
-> 🌐 **Bahasa Indonesia**: [PRIVACY.id.md](PRIVACY.id.md) (versi utama / governing text)
+> **Bahasa Indonesia**: [PRIVACY.id.md](PRIVACY.id.md) (versi utama / governing text)
 
 > The Indonesian version is the primary and governing text. This English version is a translation for convenience.
 
-| Field | Value |
-|---|---|
-| Policy version | `2026-11-30` |
-| Effective date | 30 November 2026 |
-| Instance domain | [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev) |
+Effective 30 November 2026 for [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev). Version `2026-11-30`.
+
+## Summary
+
+FamDocs (famdocs.ilramdhan.dev) is a family document vault operated by Ilham Ramadhan. It collects your **account email and name**, sign-in security data, and the documents you upload. Documents and their details are **encrypted in your browser** before upload, so we cannot read them. If you use **Sign in with Google**, we receive only your Google account ID, email, name and profile picture (see section 3.4). We use data only to run the service and send the reminders you ask for. We **do not sell** data, show ads, or use trackers. You can export or delete your data at any time. Contact: [me@ilramdhan.dev](mailto:me@ilramdhan.dev).
 
 ---
 
@@ -63,6 +63,28 @@ We do not store document names, numbers, or file contents in plaintext.
 ### 3.3 Cookies
 
 FamDocs uses only **essential session and security cookies** (signing in, keeping the session, protecting against forged requests). This instance uses no analytics or advertising cookies or trackers. If that changes, this policy will be updated and your consent requested.
+
+### 3.4 Google user data (Sign in with Google)
+
+If you choose **Sign in with Google**, FamDocs asks Google only for the basic scopes `openid`, `email` and `profile`. FamDocs does not request access to Gmail, Google Drive, Contacts, Calendar or any other Google service.
+
+| Google data received | How FamDocs uses it | Where it is stored |
+|---|---|---|
+| Google account ID (`sub`) | Links your Google sign-in to your FamDocs account | Database, until you delete your account |
+| Email address and its verified status | Identifies your account; matched against your invitation; used for invitations, password reset and expiry reminders | Database, as your account email |
+| Name | Shown in the app and to members of your family | Database, as your account name |
+| Profile picture URL | Stored with your profile; not shared with anyone outside your family | Database |
+| OAuth access, refresh and ID tokens | Completing sign-in only; FamDocs does not call other Google APIs with them | Database, **encrypted** at rest |
+
+**How we use, share and protect Google user data:**
+
+- Google user data is used **only** to sign you in and to run your account in this app. It is not used for advertising, profiling, selling, or training AI or machine learning models, and it is never sold.
+- It is not shared with third parties, except the sub-processors in section 5 that host the app and database, solely to provide the service, or where required by law.
+- No person reads your Google user data except when you ask for support, for security investigation, or when required by law.
+- It is protected by TLS in transit, encryption at rest by the database provider, and additional encryption of OAuth tokens.
+- **Retention and deletion:** it is kept while your account exists. Deleting your account (**Settings > Privacy**) removes it from the database at once. You can also revoke FamDocs' access at any time at [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
+
+FamDocs' use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 
 ## 4. Purposes and legal basis
 

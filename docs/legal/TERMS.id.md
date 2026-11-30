@@ -1,14 +1,10 @@
 # Syarat & Ketentuan — Instance FamDocs
 
-> 🌐 **English**: [TERMS.md](TERMS.md) (terjemahan; versi Bahasa Indonesia ini yang berlaku)
+> **English**: [TERMS.md](TERMS.md) (terjemahan; versi Bahasa Indonesia ini yang berlaku)
 
 > Versi Bahasa Indonesia ini adalah teks utama dan yang berlaku.
 
-| Field | Nilai |
-|---|---|
-| Versi syarat | `2026-11-30` |
-| Tanggal berlaku | 30 November 2026 |
-| Domain instance | [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev) |
+Berlaku sejak 30 November 2026 untuk [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev). Versi `2026-11-30`.
 
 ---
 

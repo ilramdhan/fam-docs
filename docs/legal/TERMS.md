@@ -1,14 +1,10 @@
 # Terms of Service (Syarat & Ketentuan) — FamDocs Instance
 
-> 🌐 **Bahasa Indonesia**: [TERMS.id.md](TERMS.id.md) (versi utama / governing text)
+> **Bahasa Indonesia**: [TERMS.id.md](TERMS.id.md) (versi utama / governing text)
 
 > The Indonesian version is the primary and governing text. This English version is a translation for convenience.
 
-| Field | Value |
-|---|---|
-| Terms version | `2026-11-30` |
-| Effective date | 30 November 2026 |
-| Instance domain | [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev) |
+Effective 30 November 2026 for [famdocs.ilramdhan.dev](https://famdocs.ilramdhan.dev). Version `2026-11-30`.
 
 ---
 
