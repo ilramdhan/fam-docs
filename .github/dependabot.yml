@@ -4,11 +4,13 @@ updates:
     directory: /
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+    commit-message: { prefix: fix, prefix-development: chore, include: scope }
     groups:
       npm-all: { patterns: ["*"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+    commit-message: { prefix: ci, include: scope }
     groups:
       actions-all: { patterns: ["*"] }
