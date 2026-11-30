@@ -5,6 +5,13 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     commit-message: { prefix: fix, prefix-development: chore, include: scope }
+    ignore:
+      # Runtime is Node 22 (.nvmrc); newer @types/node would allow APIs that don't exist there.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # ponytail: remove once typescript-eslint supports TS 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-all: { patterns: ["*"] }
   - package-ecosystem: github-actions
