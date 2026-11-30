@@ -26,6 +26,7 @@ import { bytes, canRemove, Expiry, expiryStatus, IncompleteBadge, personName, us
 import { useDocumentFiles } from "./use-document-files";
 
 const ALL = "all";
+const FAMILY = "family"; // filter value for family-wide documents (personId null); can't collide with a uuid
 const STATUSES: ExpiryStatus[] = ["expired", "soon", "valid", "none"];
 
 export function DocumentList({ ctx, docs, people: rows, quota, role, userId, back }: {
@@ -48,12 +49,13 @@ export function DocumentList({ ctx, docs, people: rows, quota, role, userId, bac
   const [removing, setRemoving] = useState<Decrypted | null>(null);
   const dq = useDeferredValue(q.trim().toLowerCase());
   const names = new Map((people ?? []).map((p) => [p.id, personName(p, t)]));
+  const owner = (d: Decrypted) => d.personId ? names.get(d.personId) : t("list.family");
   const base = `/${locale}/family/${ctx.familyId}/documents`;
   const create = can(role, "doc.create");
   const filtering = Boolean(dq || person !== ALL || cat !== ALL || status !== ALL);
-  const shown = (list ?? []).filter((d) => (person === ALL || d.personId === person) && (cat === ALL || d.category === cat) &&
+  const shown = (list ?? []).filter((d) => (person === ALL || (d.personId ?? FAMILY) === person) && (cat === ALL || d.category === cat) &&
     (status === ALL || expiryStatus(d.expiresAt) === status) &&
-    (!dq || [d.meta?.title, d.meta?.number, d.meta?.issuer, names.get(d.personId), t(`categories.${d.category}`)]
+    (!dq || [d.meta?.title, d.meta?.number, d.meta?.issuer, owner(d), t(`categories.${d.category}`)]
       .some((s) => s?.toLowerCase().includes(dq))));
   const pct = quota.quota > 0 ? Math.min(100, (quota.used / quota.quota) * 100) : 0;
   const storage = t("list.storage", { used: bytes(quota.used, locale), quota: bytes(quota.quota, locale) });
@@ -84,16 +86,17 @@ export function DocumentList({ ctx, docs, people: rows, quota, role, userId, bac
                 <Input type="search" className="pl-9" aria-label={t("list.search")} placeholder={t("list.searchHint")} value={q} onChange={(e) => setQ(e.target.value)} />
               </div>
               <Select value={person} onValueChange={setPerson}>
-                <SelectTrigger className="h-11 w-full" aria-label={t("fields.person")}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full" aria-label={t("fields.person")}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     <SelectItem value={ALL}>{t("list.allPeople")}</SelectItem>
+                    <SelectItem value={FAMILY}>{t("list.family")}</SelectItem>
                     {(people ?? []).map((p) => <SelectItem key={p.id} value={p.id}>{personName(p, t)}</SelectItem>)}
                   </SelectGroup>
                 </SelectContent>
               </Select>
               <Select value={cat} onValueChange={setCat}>
-                <SelectTrigger className="h-11 w-full" aria-label={t("fields.category")}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full" aria-label={t("fields.category")}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     <SelectItem value={ALL}>{t("list.allCategories")}</SelectItem>
@@ -103,8 +106,8 @@ export function DocumentList({ ctx, docs, people: rows, quota, role, userId, bac
               </Select>
             </div>
             <ToggleGroup type="single" variant="outline" value={status} onValueChange={(v) => setStatus(v || ALL)} aria-label={t("list.status")} className="flex-wrap">
-              <ToggleGroupItem value={ALL}>{t("list.statusAll")}</ToggleGroupItem>
-              {STATUSES.map((s) => <ToggleGroupItem key={s} value={s}>{t(`list.status_${s}`)}</ToggleGroupItem>)}
+              <ToggleGroupItem value={ALL} className="h-11 min-w-11">{t("list.statusAll")}</ToggleGroupItem>
+              {STATUSES.map((s) => <ToggleGroupItem key={s} value={s} className="h-11">{t(`list.status_${s}`)}</ToggleGroupItem>)}
             </ToggleGroup>
           </div>
 
@@ -135,13 +138,13 @@ export function DocumentList({ ctx, docs, people: rows, quota, role, userId, bac
                         <TableCell className="max-w-0 min-w-40 whitespace-normal">
                           <Link href={`${base}/${d.id}`} className="font-medium break-words underline-offset-4 hover:underline">{title}</Link>
                           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                            <span className="md:hidden">{names.get(d.personId) ?? "…"}</span>
+                            <span className="md:hidden">{owner(d) ?? "…"}</span>
                             <span className="lg:hidden">{t(`categories.${d.category}`)}</span>
                             <span className="sm:hidden"><Expiry d={d.expiresAt} /></span>
                             {incomplete && <IncompleteBadge />}
                           </div>
                         </TableCell>
-                        <TableCell className="max-md:hidden">{names.get(d.personId) ?? "…"}</TableCell>
+                        <TableCell className="max-md:hidden">{owner(d) ?? "…"}</TableCell>
                         <TableCell className="max-lg:hidden">{t(`categories.${d.category}`)}</TableCell>
                         <TableCell className="max-sm:hidden"><Expiry d={d.expiresAt} /></TableCell>
                         <TableCell className="text-right tabular-nums max-lg:hidden">{d.files.length}</TableCell>

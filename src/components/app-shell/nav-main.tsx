@@ -32,7 +32,7 @@ export function NavMain({ family }: { family?: SidebarFamily }) {
       <SidebarMenu>
         {items.map(({ href, label: l, Icon, active }) => (
           <SidebarMenuItem key={href}>
-            <SidebarMenuButton asChild isActive={active} tooltip={l}>
+            <SidebarMenuButton asChild isActive={active} tooltip={l} className="max-md:h-11">
               <Link href={href} aria-current={active ? "page" : undefined}><Icon aria-hidden /><span>{l}</span></Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

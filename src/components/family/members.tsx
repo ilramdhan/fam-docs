@@ -12,7 +12,7 @@ import {
   BusyLabel, ConfirmCheck, Fingerprint, RoleSelect, useFamilyKey, useMyFingerprint, useRun, vaultOrThrow,
 } from "@/components/family-forms";
 import { initials } from "@/components/app-shell/types";
-import { FormAlert } from "@/components/form-ui";
+import { FormActions, FormAlert } from "@/components/form-ui";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,14 +28,15 @@ import { fromBase64, toBase64 } from "@/lib/crypto/codec";
 import { fingerprint, grantVaultKey, type GrantB64 } from "@/lib/crypto/keys";
 import { can, canAssignRole, roleChangeError, ROLES, transferError, type Role } from "@/lib/rbac";
 import {
-  changeRole, createInvitation, grantFamilyKey, removeMember, revokeInvitation, transferOwnership, updateFamily,
+  changeRole, createInvitation, grantFamilyKey, removeMember, resendInvitation, revokeInvitation, transferOwnership, updateFamily,
 } from "@/server/actions/family";
 
 type Member = {
   userId: string; name: string; email: string; role: Role; status: "pending_key" | "active"; hasKeys: boolean;
   publicKey: string | null; signingPublicKey: string | null;
 };
-type Invite = { id: string; email: string; role: Role; expiresAt: string; expired: boolean };
+type Invite = { id: string; email: string; role: Role; expiresAt: string; expired: boolean; daysLeft: number };
+type Sent = { email: string; link: string; emailed: boolean; emailError?: "not_configured" | "rejected" | "network" };
 type Props = {
   family: { id: string; name: string; require2fa: boolean };
   me: { userId: string; role: Role; status: "pending_key" | "active" };
@@ -72,7 +73,7 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
         </TabsContent>
         {canInvite && (
           <TabsContent value="invites">
-            <InvitesTable familyId={family.id} invites={invites} onInvite={() => setInviteOpen(true)} />
+            <InvitesTable familyId={family.id} myRole={me.role} invites={invites} onInvite={() => setInviteOpen(true)} />
           </TabsContent>
         )}
         <TabsContent value="settings" className="flex flex-col gap-6">
@@ -211,16 +212,18 @@ function GrantDialog({ familyId, member, myGrant, onOpenChange }: { familyId: st
   }, { ok: f.t("grant.done", { name: member.name }) });
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} title={f.t("grant.title")} description={why ? undefined : f.t("grant.intro")}>
-      <div className="flex flex-col gap-4 pb-4 md:pb-0">
+      <div className="flex flex-col gap-4">
         <p className="text-sm font-medium">{member.name} <span className="font-normal text-muted-foreground">({member.email})</span></p>
         {why ? <p className="text-sm text-muted-foreground">{member.name}: {f.t(why)}</p> : (
           <>
             <Fingerprint value={fp} />
             <ConfirmCheck id={`fp-${member.userId}`} label={f.t("grant.confirm", { name: member.name })} checked={ok} onChange={setOk} />
             <FormAlert msg={f.error} />
-            <Button className="md:self-end" disabled={!ok || !fp || f.busy} onClick={() => void grant()}>
-              <KeyRound data-icon="inline-start" aria-hidden /><BusyLabel busy={f.busy}>{f.t("grant.submit")}</BusyLabel>
-            </Button>
+            <FormActions className="md:justify-end">
+              <Button disabled={!ok || !fp || f.busy} onClick={() => void grant()}>
+                <KeyRound data-icon="inline-start" aria-hidden /><BusyLabel busy={f.busy}>{f.t("grant.submit")}</BusyLabel>
+              </Button>
+            </FormActions>
           </>
         )}
       </div>
@@ -233,44 +236,29 @@ function InviteDialog({ familyId, myRole, open, onOpenChange }: { familyId: stri
   const locale = useLocale();
   const roles = ROLES.filter((r) => canAssignRole(myRole, r));
   const [role, setRole] = useState<Role>("viewer");
-  const [sent, setSent] = useState<{ email: string; link: string; emailed: boolean } | null>(null);
-  const [copied, setCopied] = useState(false);
-  const setOpen = (o: boolean) => { if (!o) { setSent(null); setCopied(false); f.setError(""); setRole("viewer"); } onOpenChange(o); };
-  const copy = async () => {
-    if (!sent) return;
-    try { await navigator.clipboard.writeText(sent.link); setCopied(true); } catch { /* clipboard blocked: field stays selectable */ }
-  };
+  const [sent, setSent] = useState<Sent | null>(null);
+  const setOpen = (o: boolean) => { if (!o) { setSent(null); f.setError(""); setRole("viewer"); } onOpenChange(o); };
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const email = String(new FormData(e.currentTarget).get("email") ?? "");
     void f.run(async () => {
       const r = await createInvitation({ familyId, email, role, locale });
-      if (!("error" in r)) setSent({ email, link: r.link, emailed: r.emailed });
+      if (!("error" in r)) setSent({ email, ...r });
       return r;
     });
   };
   return (
     <ResponsiveDialog open={open} onOpenChange={setOpen} title={f.t("invites.new")} description={f.t("invites.intro")}>
       {sent ? (
-        <div className="flex flex-col gap-4 pb-4 md:pb-0">
-          <p role="status" className="text-sm">{sent.emailed ? f.t("invites.sentTo", { email: sent.email }) : f.t("invites.notEmailed", { email: sent.email })}</p>
-          <Field>
-            <FieldLabel htmlFor="invite-link">{f.t("invites.link")}</FieldLabel>
-            <div className="flex gap-2">
-              <Input id="invite-link" readOnly value={sent.link} onFocus={(e) => e.currentTarget.select()} className="font-mono text-xs" />
-              <Button type="button" variant="outline" size="icon" onClick={copy} aria-label={f.t("invites.copy")}>
-                {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-              </Button>
-            </div>
-            <FieldDescription aria-live="polite">{copied ? f.t("invites.copied") : f.t("invites.linkHint", { email: sent.email })}</FieldDescription>
-          </Field>
-          <div className="flex flex-col gap-2 md:flex-row md:justify-end">
-            <Button variant="outline" onClick={() => { setSent(null); setCopied(false); }}>{f.t("invites.another")}</Button>
+        <div className="flex flex-col gap-4">
+          <SentLink sent={sent} />
+          <FormActions className="md:justify-end">
+            <Button variant="outline" onClick={() => setSent(null)}>{f.t("invites.another")}</Button>
             <Button onClick={() => setOpen(false)}>{f.t("done")}</Button>
-          </div>
+          </FormActions>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="flex flex-col gap-6 pb-4 md:pb-0">
+        <form onSubmit={onSubmit} className="flex flex-col gap-6">
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="invite-email">{f.t("fields.email")}</FieldLabel>
@@ -284,17 +272,49 @@ function InviteDialog({ familyId, myRole, open, onOpenChange }: { familyId: stri
             </Field>
           </FieldGroup>
           <FormAlert msg={f.error} />
-          <Button type="submit" disabled={f.busy} className="md:self-end"><BusyLabel busy={f.busy}>{f.t("invites.submit")}</BusyLabel></Button>
+          <FormActions className="md:justify-end"><Button type="submit" disabled={f.busy}><BusyLabel busy={f.busy}>{f.t("invites.submit")}</BusyLabel></Button></FormActions>
         </form>
       )}
     </ResponsiveDialog>
   );
 }
 
-function InvitesTable({ familyId, invites, onInvite }: { familyId: string; invites: Invite[]; onInvite: () => void }) {
+/** Delivery status + copyable link, shared by the invite and resend dialogs. */
+function SentLink({ sent }: { sent: Sent }) {
+  const f = useRun();
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(sent.link); setCopied(true); } catch { /* clipboard blocked: field stays selectable */ }
+  };
+  const status = sent.emailed ? f.t("invites.sentTo", { email: sent.email }) : f.t("invites.notEmailed", { email: sent.email });
+  return (
+    <>
+      <p role="status" className="text-sm">{status}</p>
+      {!sent.emailed && sent.emailError && <p className="text-sm text-muted-foreground">{f.t(`invites.emailError.${sent.emailError}`)}</p>}
+      <Field>
+        <FieldLabel htmlFor="invite-link">{f.t("invites.link")}</FieldLabel>
+        <div className="flex gap-2">
+          <Input id="invite-link" readOnly value={sent.link} onFocus={(e) => e.currentTarget.select()} className="font-mono text-xs" />
+          <Button type="button" variant="outline" size="icon" onClick={copy} aria-label={f.t("invites.copy")}>
+            {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+          </Button>
+        </div>
+        <FieldDescription aria-live="polite">{copied ? f.t("invites.copied") : f.t("invites.linkHint", { email: sent.email })}</FieldDescription>
+      </Field>
+    </>
+  );
+}
+
+function InvitesTable({ familyId, myRole, invites, onInvite }: { familyId: string; myRole: Role; invites: Invite[]; onInvite: () => void }) {
   const f = useRun();
   const locale = useLocale();
   const [revoke, setRevoke] = useState<Invite | null>(null);
+  const [resent, setResent] = useState<Sent | null>(null);
+  const resend = (i: Invite) => void f.run(async () => {
+    const r = await resendInvitation({ familyId, invitationId: i.id, locale });
+    if (!("error" in r)) setResent({ email: i.email, ...r });
+    return r;
+  }, { toastError: true });
   if (invites.length === 0) {
     return (
       <Card><CardContent>
@@ -322,9 +342,12 @@ function InvitesTable({ familyId, invites, onInvite }: { familyId: string; invit
                 <TableCell><Badge variant="brand">{f.t(`roles.${i.role}`)}</Badge></TableCell>
                 <TableCell className="max-sm:hidden">
                   {i.expired ? <Badge variant="destructive">{f.t("invites.expired")}</Badge>
-                    : <span className="text-muted-foreground">{new Date(i.expiresAt).toLocaleDateString(locale)}</span>}
+                    : <time dateTime={i.expiresAt} title={new Date(i.expiresAt).toLocaleString(locale)} className="text-muted-foreground">{f.t("invites.expiresIn", { days: i.daysLeft })}</time>}
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="whitespace-nowrap text-right">
+                  {canAssignRole(myRole, i.role) && (
+                    <Button variant="ghost" size="sm" disabled={f.busy} onClick={() => resend(i)} aria-label={f.t("invites.resendFor", { email: i.email })}>{f.t("invites.resend")}</Button>
+                  )}
                   <Button variant="ghost" size="sm" disabled={f.busy} onClick={() => setRevoke(i)} aria-label={f.t("invites.revokeFor", { email: i.email })}>{f.t("invites.revoke")}</Button>
                 </TableCell>
               </TableRow>
@@ -337,6 +360,14 @@ function InvitesTable({ familyId, invites, onInvite }: { familyId: string; invit
         title={f.t("invites.revoke")} description={revoke ? f.t("invites.revokeConfirm", { email: revoke.email }) : undefined}
         confirmLabel={f.t("invites.revoke")} cancelLabel={f.t("cancel")}
         onConfirm={() => revoke && void f.run(() => revokeInvitation({ familyId, invitationId: revoke.id }), { ok: f.t("invites.revoked"), toastError: true })} />
+      <ResponsiveDialog open={resent !== null} onOpenChange={(o) => { if (!o) setResent(null); }} title={f.t("invites.resent")} description={f.t("invites.resentIntro")}>
+        {resent && (
+          <div className="flex flex-col gap-4">
+            <SentLink sent={resent} />
+            <FormActions className="md:justify-end"><Button onClick={() => setResent(null)}>{f.t("done")}</Button></FormActions>
+          </div>
+        )}
+      </ResponsiveDialog>
     </Card>
   );
 }

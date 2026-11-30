@@ -53,7 +53,7 @@ Daftar diurutkan agar dokumen yang sudah dan akan segera kedaluwarsa muncul pali
 
 | Anggota keluarga | Orang |
 |---|---|
-| <img src="docs/screenshots/family.png" alt="Halaman keluarga dengan anggota, peran, dan formulir undangan"> | <img src="docs/screenshots/people.png" alt="Daftar orang"> |
+| <img src="docs/screenshots/family.png" alt="Halaman keluarga dengan anggota, peran, dan undangan"> | <img src="docs/screenshots/people.png" alt="Daftar orang"> |
 | Perannya owner, admin, editor, dan viewer. Anggota baru baru mendapat kunci keluarga setelah admin mengonfirmasi fingerprint kunci mereka. | Orang adalah pemilik dokumen (Anda, pasangan, anak). Nama dienkripsi. |
 
 <img src="docs/screenshots/audit.png" alt="Tabel log audit dengan filter" width="100%">

@@ -1,6 +1,6 @@
 import "server-only";
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { CircleCheck, CircleX, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleX, Clock, TriangleAlert } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CHECKS, cronFlags } from "@/lib/health";
@@ -45,7 +45,8 @@ export async function InstallStatus() {
           );
         })}
         <li className="flex gap-2">
-          <span className="mt-0.5">{flags.length ? <TriangleAlert strokeWidth={1.5} aria-hidden className="size-4 shrink-0 text-destructive" /> : ok(true)}</span>
+          <span className="mt-0.5">{flags.some((f) => f !== "never") ? <TriangleAlert strokeWidth={1.5} aria-hidden className="size-4 shrink-0 text-destructive" />
+            : last ? ok(true) : <Clock strokeWidth={1.5} aria-hidden className="size-4 shrink-0 text-muted-foreground" />}</span>
           <div>
             <span className="font-medium">{t("cron.title")}</span>
             {" · "}{last

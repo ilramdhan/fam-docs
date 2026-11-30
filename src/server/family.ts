@@ -74,7 +74,10 @@ export async function familyView(userId: string, familyId: string, m: { role: Ro
         signingPublicKey: show && signingPublicKey ? toBase64(signingPublicKey) : null,
       };
     }),
-    invites: invites.map((i) => ({ ...i, expiresAt: i.expiresAt.toISOString(), expired: i.expiresAt <= new Date() })),
+    invites: invites.map((i) => {
+      const left = i.expiresAt.getTime() - Date.now();
+      return { ...i, expiresAt: i.expiresAt.toISOString(), expired: left <= 0, daysLeft: Math.max(0, Math.ceil(left / 864e5)) };
+    }),
     myGrant: await myGrant(userId, familyId),
   };
 }

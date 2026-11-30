@@ -53,7 +53,7 @@ The list is sorted so expired and soon-to-expire documents come first. Each row 
 
 | Family members | People |
 |---|---|
-| <img src="docs/screenshots/family.png" alt="Family page with members, roles and invite form"> | <img src="docs/screenshots/people.png" alt="People list"> |
+| <img src="docs/screenshots/family.png" alt="Family page with members, roles and invitations"> | <img src="docs/screenshots/people.png" alt="People list"> |
 | Roles are owner, admin, editor and viewer. New members get the family key only after an admin confirms their key fingerprint. | People are the owners of documents (you, your spouse, your kids). Names are encrypted. |
 
 <img src="docs/screenshots/audit.png" alt="Audit log table with filters" width="100%">

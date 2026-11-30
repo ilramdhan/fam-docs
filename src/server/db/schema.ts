@@ -254,7 +254,7 @@ export const documents = pgTable(
   {
     id: id(),
     familyId: uuid("family_id").notNull().references(() => families.id, { onDelete: "cascade" }),
-    personId: uuid("person_id").notNull().references(() => persons.id),
+    personId: uuid("person_id").references(() => persons.id), // NULL = family-wide document (e.g. KK)
     category: categoryEnum("category").notNull(),
     wrappedDek: bytea("wrapped_dek").notNull(),
     encryptedMeta: bytea("encrypted_meta").notNull(),

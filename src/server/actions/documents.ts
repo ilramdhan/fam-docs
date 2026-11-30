@@ -34,7 +34,7 @@ const envelope = (maxPlain: number) => b64(ENVELOPE_OVERHEAD + 1, ENVELOPE_OVERH
 const wrappedDek = b64(ENVELOPE_OVERHEAD + 32, ENVELOPE_OVERHEAD + 32); // sealed raw 32-byte DEK
 const day = z.iso.date().nullable();
 const docFields = {
-  familyId: id, personId: id, category: z.enum(CATEGORIES), encryptedMeta: envelope(16 * 1024), issuedAt: day, expiresAt: day,
+  familyId: id, personId: id.nullable(), category: z.enum(CATEGORIES), encryptedMeta: envelope(16 * 1024), issuedAt: day, expiresAt: day,
 };
 
 type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
@@ -56,7 +56,8 @@ async function guarded<S extends z.ZodType<{ familyId: string }>, R>(
   });
 }
 
-const livePerson = (tx: Tx, familyId: string, personId: string) =>
+/** null = family-wide document (no person) → nothing to check; otherwise same family + not deleted (IDOR guard). */
+const livePerson = async (tx: Tx, familyId: string, personId: string | null) => personId === null ||
   tx.select({ id: persons.id }).from(persons)
     .where(and(eq(persons.id, personId), eq(persons.familyId, familyId), isNull(persons.deletedAt))).then((r) => r.length > 0);
 
@@ -85,7 +86,7 @@ export async function updatePerson(input: unknown): Promise<Result> {
   });
 }
 
-/** Soft delete: documents.person_id is NOT NULL + restrict, so their documents keep pointing at the tombstone. */
+/** Soft delete: documents.person_id is restrict, so their documents keep pointing at the tombstone. */
 export async function deletePerson(input: unknown): Promise<Result> {
   return guarded(input, z.strictObject({ familyId: id, id }), "person.manage", async (tx, d, uid) => {
     const rows = await tx.update(persons).set({ deletedAt: new Date() })

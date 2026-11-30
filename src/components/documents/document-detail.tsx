@@ -69,7 +69,7 @@ export function DocumentDetail({ ctx, doc: raw, people: rows, links, role, userI
   }, { refresh: false, toastError: true, success: t("detail.deleted") });
 
   const details: [string, ReactNode][] = [
-    [t("fields.person"), person ? personName(person, t) : "…"],
+    [t("fields.person"), !doc.personId ? t("list.family") : person ? personName(person, t) : "…"],
     [t("fields.category"), t(`categories.${doc.category}`)],
     [t("fields.number"), meta.number],
     [t("fields.issuer"), meta.issuer],
@@ -177,7 +177,7 @@ export function DocumentDetail({ ctx, doc: raw, people: rows, links, role, userI
       </div>
 
       <Dialog open={preview !== null} onOpenChange={(o) => { if (!o) setPreview(null); }}>
-        <DialogContent className="sm:max-w-4xl" onCloseAutoFocus={restoreFocus}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl" onCloseAutoFocus={restoreFocus}>
           <DialogHeader>
             <DialogTitle>{meta.title} · {t("detail.file", { n: preview?.n ?? 1 })}</DialogTitle>
             <DialogDescription className="sr-only">{t("detail.preview")}</DialogDescription>

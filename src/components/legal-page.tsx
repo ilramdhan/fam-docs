@@ -5,6 +5,7 @@ import Link from "next/link";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LegalMarkdown } from "@/components/legal-md";
+import { LegalToc } from "@/components/legal-toc";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -58,13 +59,9 @@ export const legalPage = (doc: Doc) => async function Page({ params }: P) {
         </div>
 
         <div className="grid gap-10 py-12 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
-          <nav aria-label={t("contents")} className="min-w-0 lg:sticky lg:top-20 lg:self-start">
+          <nav aria-label={t("contents")} className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto">
             <p className="mb-3 text-sm font-medium">{t("contents")}</p>
-            <ol className="flex flex-col gap-1 border-l border-border text-sm text-muted-foreground">
-              {toc.map((h) => (
-                <li key={h}><a href={`#${slug(h)}`} className="-ml-px block border-l border-transparent py-1 pl-4 hover:border-foreground hover:text-foreground">{h.replace(/\*\*/g, "")}</a></li>
-              ))}
-            </ol>
+            <LegalToc items={toc.map((h) => ({ id: slug(h), label: h.replace(/\*\*/g, "") }))} />
           </nav>
           <article className="min-w-0 max-w-[68ch] text-[1.0625rem] [overflow-wrap:anywhere]">
             <LegalMarkdown source={source} locale={locale} slug={slug} />

@@ -340,7 +340,17 @@
       "empty": "Tidak ada undangan tertunda",
       "revokeFor": "Batalkan undangan untuk {email}",
       "revokeConfirm": "Batalkan undangan untuk {email}? Tautannya tidak akan berfungsi lagi.",
-      "revoked": "Undangan dibatalkan."
+      "revoked": "Undangan dibatalkan.",
+      "resend": "Kirim ulang",
+      "resendFor": "Kirim ulang undangan ke {email}",
+      "resent": "Undangan diperbarui",
+      "resentIntro": "Tautan baru dibuat dan berlaku 7 hari. Tautan sebelumnya tidak berfungsi lagi.",
+      "expiresIn": "{days, plural, =0 {berakhir hari ini} other {berakhir dalam # hari}}",
+      "emailError": {
+        "not_configured": "Pengiriman email belum disiapkan di server ini (RESEND_API_KEY). Bagikan tautan di bawah secara manual.",
+        "rejected": "Penyedia email menolak pesan. Biasanya domain pengirim belum terverifikasi di Resend, atau masih memakai pengirim uji Resend (onboarding@resend.dev) yang hanya bisa mengirim ke alamat Anda sendiri. Lihat SETUP langkah 4.",
+        "network": "Penyedia email tidak bisa dihubungi. Coba Kirim ulang sebentar lagi, atau bagikan tautan di bawah."
+      }
     },
     "settings": {
       "title": "Pengaturan keluarga",
@@ -373,7 +383,8 @@
       "STALE": "Data anggota ini berubah. Muat ulang dan cek fingerprint lagi.",
       "EMAIL_FAILED": "Undangan tersimpan tapi email gagal dikirim. Coba undang lagi.",
       "TWO_FACTOR": "Password atau kode salah.",
-      "EMAIL_UNVERIFIED": "Verifikasi alamat emailmu dulu (cek inbox), lalu terima lagi."
+      "EMAIL_UNVERIFIED": "Verifikasi alamat emailmu dulu (cek inbox), lalu terima lagi.",
+      "RATE_LIMITED": "Undangan ini baru saja dikirim. Tunggu satu menit sebelum mengirim ulang."
     },
     "nav": {
       "documents": "Dokumen",
@@ -477,7 +488,8 @@
       "files": "File",
       "actions": "Aksi",
       "actionsFor": "Aksi untuk {title}",
-      "open": "Buka"
+      "open": "Buka",
+      "family": "Seluruh keluarga"
     },
     "new": {
       "title": "Tambah dokumen",
@@ -485,8 +497,6 @@
       "renewIntro": "Dokumen baru ditautkan ke dokumen lama, yang tetap tersimpan sebagai riwayat.",
       "submit": "Unggah",
       "uploading": "Mengunggah {n} dari {total}…",
-      "needPerson": "Tambahkan orang terlebih dulu.",
-      "needPersonHint": "Dokumen harus dikaitkan ke seorang anggota keluarga.",
       "created": "Dokumen terunggah.",
       "renewed": "Dokumen diperpanjang."
     },
@@ -548,7 +558,8 @@
       "expires": "Opsional. Kami ingatkan sebelum tanggal ini.",
       "number": "Opsional. Ikut terenkripsi.",
       "notes": "Opsional. Hanya terlihat oleh anggota keluarga.",
-      "files": "Foto atau PDF, maks 10 MB per file. Dienkripsi di perangkat Anda sebelum diunggah."
+      "files": "Foto atau PDF, maks 10 MB per file. Dienkripsi di perangkat Anda sebelum diunggah.",
+      "person": "Opsional. Pilih “Seluruh keluarga” untuk dokumen bersama seperti Kartu Keluarga (KK)."
     }
   },
   "Settings": {
@@ -716,7 +727,7 @@
       "title": "Tugas harian",
       "last": "terakhir {at}: {sent} terkirim, {failed} gagal, {deferred} ditunda",
       "flags": {
-        "never": "belum pernah berjalan. Pastikan cron Vercel aktif.",
+        "never": "belum pernah berjalan. Berjalan harian pukul 01.00 UTC (08.00 WIB).",
         "stale": "Tidak ada run dalam 36 jam terakhir. Periksa Vercel → Cron Jobs.",
         "error": "Run terakhir berhenti karena error ({code}). Periksa log fungsi Vercel.",
         "failed": "Sebagian email pengingat gagal. Dicoba lagi pada run berikutnya; periksa Resend.",

@@ -39,10 +39,10 @@ export function LegalMarkdown({ source, locale, slug }: { source: string; locale
     if (!l.trim()) { i++; continue; }
     let m: RegExpExecArray | null;
     if ((m = /^(#{1,6}) (.*)/.exec(l))) {
-      const n = Math.min((m[1] ?? "").length + 1, 6); // page title is the h1
-      const cls = n === 2 ? "mt-14 scroll-mt-24 text-2xl font-semibold tracking-tight first:mt-0" : "mt-8 text-lg font-semibold tracking-tight";
+      const lvl = (m[1] ?? "").length, n = Math.max(lvl, 2); // markdown H1 preamble is stripped; the page title is the only h1
+      const cls = lvl === 2 ? "mt-14 scroll-mt-24 text-2xl font-semibold tracking-tight first:mt-0" : "mt-8 text-lg font-semibold tracking-tight";
       const H = `h${n}` as "h2";
-      out.push(<H key={k} id={n === 2 && slug ? slug(m[2] ?? "") : undefined} className={cls}>{inline(m[2] ?? "", locale)}</H>); i++;
+      out.push(<H key={k} id={lvl === 2 && slug ? slug(m[2] ?? "") : undefined} className={cls}>{inline(m[2] ?? "", locale)}</H>); i++;
     } else if (/^---+$/.test(l)) { out.push(<hr key={k} className="my-2 border-transparent" />); i++; }
     else if (l.startsWith(">")) {
       const b: string[] = [];
