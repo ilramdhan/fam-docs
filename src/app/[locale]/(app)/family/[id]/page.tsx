@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Link from "next/link";
 import { z } from "zod";
-import { FamilyPage } from "@/components/family-forms";
+import { FamilyPage } from "@/components/family/members";
 import { VaultGate } from "@/components/vault-forms";
 import { familyView, requireFamily } from "@/server/family";
 import { requireSession } from "@/server/session";

@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { CircleCheck, CircleX, TriangleAlert } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CHECKS, cronFlags } from "@/lib/health";
 import { getDb } from "@/server/db";
 import { auditLogs } from "@/server/db/schema";
@@ -27,9 +28,9 @@ export async function InstallStatus() {
     : <CircleX strokeWidth={1.5} aria-hidden className="size-4 shrink-0 text-destructive" />;
 
   return (
-    <section aria-labelledby="install-status" className="flex flex-col gap-3 rounded-xl border p-4">
-      <h2 id="install-status" className="font-semibold">{t("title")}</h2>
-      <ul className="flex flex-col gap-2 text-sm">
+    <Card>
+      <CardHeader><CardTitle>{t("title")}</CardTitle></CardHeader>
+      <CardContent><ul className="flex flex-col gap-2 text-sm">
         {CHECKS.map((name) => {
           const c = report.checks[name];
           return (
@@ -55,7 +56,7 @@ export async function InstallStatus() {
             ))}
           </div>
         </li>
-      </ul>
-    </section>
+      </ul></CardContent>
+    </Card>
   );
 }

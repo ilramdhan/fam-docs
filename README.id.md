@@ -44,10 +44,10 @@ Daftar diurutkan agar dokumen yang sudah dan akan segera kedaluwarsa muncul pali
 
 <img src="docs/screenshots/documents.png" alt="Daftar dokumen dengan badge masa berlaku, pencarian, dan filter" width="100%">
 
-| Detail dokumen | Tambah dokumen |
-|---|---|
-| <img src="docs/screenshots/document-detail.png" alt="Detail dokumen dengan pratinjau gambar yang sudah didekripsi"> | <img src="docs/screenshots/document-new.png" alt="Formulir dokumen baru"> |
-| Pratinjau gambar didekripsi di memori. Perpanjangan menyimpan versi lama di riwayat. | Judul, nomor, dan catatan dienkripsi. Kategori dan tanggal tidak, agar pengingat bisa berjalan. |
+| Detail dokumen |
+|---|
+| <img src="docs/screenshots/document-detail.png" alt="Detail dokumen dengan pratinjau gambar yang sudah didekripsi"> |
+| Pratinjau gambar didekripsi di memori. Perpanjangan menyimpan versi lama di riwayat. |
 
 ### Keluarga, orang, dan audit
 

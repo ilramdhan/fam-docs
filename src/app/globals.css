@@ -30,6 +30,14 @@
   --border: #dfe3ec;
   --input: #bcc3d2;
   --ring: #1b2a4e;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #121a2e;
+  --sidebar-primary: #1b2a4e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e7ebf3;
+  --sidebar-accent-foreground: #1b2a4e;
+  --sidebar-border: #dfe3ec;
+  --sidebar-ring: #1b2a4e;
 }
 
 .dark {
@@ -57,6 +65,14 @@
   --border: #29335a;
   --input: #3d4973;
   --ring: #a8bcf0;
+  --sidebar: #0f1629;
+  --sidebar-foreground: #eef1f8;
+  --sidebar-primary: #a8bcf0;
+  --sidebar-primary-foreground: #0b1020;
+  --sidebar-accent: #222d4c;
+  --sidebar-accent-foreground: #eef1f8;
+  --sidebar-border: #29335a;
+  --sidebar-ring: #a8bcf0;
 }
 
 @theme inline {
@@ -88,6 +104,14 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
 }
 
 @layer base {

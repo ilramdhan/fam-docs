@@ -252,14 +252,37 @@
       "empty": "You are not in a family yet. Create one, or open an invitation link.",
       "back": "All families",
       "open": "Families",
-      "intro": "Pick a family to open its documents, or create a new one below."
+      "intro": "Pick a family to open its documents, or create a new one.",
+      "emptyTitle": "No families yet"
     },
     "create": {
       "title": "Create a family",
       "nameHint": "Not encrypted, and shown in invitation emails. Use a short label (e.g. “Home”), not full names.",
       "submit": "Create family",
       "intro": "One family = one shared document vault.",
-      "placeholder": "e.g. Home"
+      "placeholder": "e.g. Home",
+      "done": "Family created."
+    },
+    "cancel": "Cancel",
+    "done": "Done",
+    "tabs": {
+      "members": "Members",
+      "invites": "Invitations",
+      "settings": "Settings"
+    },
+    "columns": {
+      "member": "Member",
+      "role": "Role",
+      "status": "Status",
+      "actions": "Actions",
+      "expires": "Expires"
+    },
+    "people": {
+      "actions": "Actions",
+      "actionsFor": "Actions for {name}",
+      "added": "Person added.",
+      "saved": "Changes saved.",
+      "deleted": "Person removed."
     },
     "members": {
       "title": "Members",
@@ -273,7 +296,14 @@
       "transfer": "Make owner",
       "transferConfirm": "Make {name} the owner of this family? You become an admin and cannot undo this yourself.",
       "myFingerprint": "Your fingerprint (read it out when someone verifies you):",
-      "intro": "Everyone who has access to this family."
+      "intro": "Everyone who has access to this family.",
+      "pendingCount": "{count, plural, one {# member waiting for a key} other {# members waiting for a key}}",
+      "actions": "Actions for {name}",
+      "roleChanged": "Role of {name} changed.",
+      "removeTitle": "Remove {name}?",
+      "removed": "Member removed.",
+      "left": "You left the family.",
+      "transferred": "{name} is now the owner."
     },
     "grant": {
       "title": "Waiting for a key",
@@ -282,7 +312,8 @@
       "submit": "Give vault access",
       "noVault": "has not set up their vault yet.",
       "noOwnGrant": "your own access to this vault is missing.",
-      "noSigningKey": "must unlock their vault once more (security update) before they can get access."
+      "noSigningKey": "must unlock their vault once more (security update) before they can get access.",
+      "done": "{name} can now open the family vault."
     },
     "pending": {
       "intro": "You joined this family. An owner or admin must give you access to the family vault. Read them this fingerprint so they can confirm it is really you:"
@@ -297,12 +328,25 @@
       "intro": "Invite members by email. Links are valid for 7 days.",
       "emailHint": "Must be the email they sign in with.",
       "roleHint": "Viewers can only look, Editors can add documents.",
-      "pending": "Pending invitations"
+      "pending": "Pending invitations",
+      "new": "Invite member",
+      "sentTo": "Invitation emailed to {email}. The link is valid for 7 days.",
+      "another": "Invite another",
+      "notEmailed": "Invitation saved, but the email to {email} could not be sent. Share the link below yourself.",
+      "link": "Invitation link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "linkHint": "Only share it with {email}: they must sign in with that email to join. Valid for 7 days.",
+      "empty": "No pending invitations",
+      "revokeFor": "Revoke invitation for {email}",
+      "revokeConfirm": "Revoke the invitation for {email}? The link stops working.",
+      "revoked": "Invitation revoked."
     },
     "settings": {
       "title": "Family settings",
       "submit": "Save",
-      "intro": "Family name and security."
+      "intro": "Family name and security.",
+      "saved": "Settings saved."
     },
     "accept": {
       "title": "Family invitation",
@@ -420,7 +464,20 @@
       "allCategories": "All categories",
       "noMatch": "No documents match.",
       "emptyHint": "Keep IDs, passports and other key documents safe and encrypted.",
-      "soon": "{n, plural, =0 {expires today} one {expires in # day} other {expires in # days}}"
+      "soon": "{n, plural, =0 {expires today} one {expires in # day} other {expires in # days}}",
+      "storageLabel": "Storage used",
+      "searchHint": "Search title, number, person…",
+      "status": "Expiry status",
+      "statusAll": "All",
+      "status_expired": "Expired",
+      "status_soon": "Expiring soon",
+      "status_valid": "Valid",
+      "status_none": "No expiry",
+      "expiry": "Expiry",
+      "files": "Files",
+      "actions": "Actions",
+      "actionsFor": "Actions for {title}",
+      "open": "Open"
     },
     "new": {
       "title": "Add document",
@@ -429,7 +486,9 @@
       "submit": "Upload",
       "uploading": "Uploading {n} of {total}…",
       "needPerson": "Add a person first.",
-      "needPersonHint": "A document has to belong to a family member."
+      "needPersonHint": "A document has to belong to a family member.",
+      "created": "Document uploaded.",
+      "renewed": "Document renewed."
     },
     "detail": {
       "download": "Download",
@@ -448,7 +507,17 @@
       "editHint": "Edit the document's details. Changes are encrypted before saving.",
       "dangerTitle": "Danger zone",
       "dangerHint": "Deleting a document also permanently deletes all of its files.",
-      "filesTitle": "Files"
+      "filesTitle": "Files",
+      "downloadAll": "Download all",
+      "downloaded": "{n, plural, one {# file downloaded.} other {# files downloaded.}}",
+      "deleted": "Document deleted.",
+      "saved": "Changes saved.",
+      "deleteTitle": "Delete “{title}”?",
+      "editButton": "Edit",
+      "filesHint": "Decrypted on this device when you preview or download.",
+      "previewFile": "Preview file {n}",
+      "downloadFile": "Download file {n}",
+      "added": "Added on"
     },
     "errors": {
       "GENERIC": "Something went wrong. Please try again.",
@@ -483,6 +552,7 @@
     }
   },
   "Settings": {
+    "tabs": { "profile": "Profile", "security": "Security", "privacy": "Privacy" },
     "title": "Settings",
     "save": "Save",
     "saved": "Saved.",
@@ -599,7 +669,13 @@
     "emptyIntro": "Add your first document to start tracking expiry dates.",
     "add": "Add document",
     "open": "All documents",
-    "noActivity": "No activity yet."
+    "noActivity": "No activity yet.",
+    "people": "People",
+    "upcoming": "Upcoming expiries",
+    "upcomingHint": "Within 30 days or already expired. Titles stay encrypted.",
+    "soonBadge": "Soon",
+    "needsAttention": "Need attention",
+    "loading": "Loading"
   },
   "Health": {
     "title": "Installation status",
@@ -663,7 +739,23 @@
     "manage": "Manage families",
     "noneIntro": "Create a family to start storing documents, or open the invitation link someone sent you.",
     "signOut": "Sign out",
-    "legal": "Legal"
+    "legal": "Legal",
+    "platform": "Menu",
+    "people": "People",
+    "members": "Members",
+    "audit": "Audit log",
+    "createFamily": "Create family",
+    "families": "Families",
+    "switchFamily": "Switch family",
+    "account": "Account",
+    "language": "Language",
+    "theme": "Theme",
+    "breadcrumb": "Breadcrumb",
+    "toggleSidebar": "Toggle sidebar",
+    "noFamily": "No family selected",
+    "new": "New",
+    "detail": "Details",
+    "home": "Home"
   },
   "Legal": {
     "privacy": "Privacy Policy",

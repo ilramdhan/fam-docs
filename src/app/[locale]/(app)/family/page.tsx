@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { InstallStatus } from "@/components/install-status";
-import { FamilyList } from "@/components/family-forms";
+import { FamilyList } from "@/components/family/family-list";
 import { VaultGate } from "@/components/vault-forms";
 import { myFamilies } from "@/server/family";
 import { requireSession } from "@/server/session";
@@ -20,8 +20,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <VaultGate>
       <div className="flex flex-col gap-6">
-        {s.user.instanceRole === "owner" && <InstallStatus />}
         <FamilyList items={await myFamilies(s.user.id)} />
+        {s.user.instanceRole === "owner" && <InstallStatus />}
       </div>
     </VaultGate>
   );

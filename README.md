@@ -44,10 +44,10 @@ The list is sorted so expired and soon-to-expire documents come first. Each row 
 
 <img src="docs/screenshots/documents.png" alt="Document list with expiry badges, search and filters" width="100%">
 
-| Document detail | Add a document |
-|---|---|
-| <img src="docs/screenshots/document-detail.png" alt="Document detail with decrypted image preview"> | <img src="docs/screenshots/document-new.png" alt="New document form"> |
-| The image preview is decrypted in memory. Renew keeps the old version in history. | Title, number and notes are encrypted. Category and dates are not, so reminders can work. |
+| Document detail |
+|---|
+| <img src="docs/screenshots/document-detail.png" alt="Document detail with decrypted image preview"> |
+| The image preview is decrypted in memory. Renew keeps the old version in history. |
 
 ### Family, people and audit
 
