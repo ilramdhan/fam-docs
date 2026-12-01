@@ -1,0 +1,44 @@
+name: Demo reset
+# Nightly reset of the public demo database (docs/DEMO.id.md). Runs only where the repo variable
+# DEMO_NEON_PROJECT_ID is set (repo-level: environment vars are not visible to a job-level `if`).
+on:
+  schedule:
+    - cron: "0 17 * * *" # 00:00 WIB (UTC+7)
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: demo-reset
+  cancel-in-progress: false
+jobs:
+  reset:
+    # Forks inherit the schedule but not the secrets: skip there instead of failing every night.
+    if: vars.DEMO_NEON_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Reset live branch from seed
+        env:
+          NEON_API_KEY: ${{ secrets.DEMO_NEON_API_KEY }}
+          PROJECT_ID: ${{ vars.DEMO_NEON_PROJECT_ID }}
+        run: npx --yes neonctl@9.5.1 branches reset live --parent --project-id "$PROJECT_ID"
+      # The seed snapshot keeps the schema of the day it was taken: re-apply newer migrations (journaled, idempotent).
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrate
+        env:
+          DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+        run: pnpm db:migrate
+      - name: Shift document dates to today
+        env:
+          DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+          SEEDED_ON: ${{ vars.DEMO_SEEDED_ON }}
+        run: psql "$DATABASE_URL" -v seeded_on="$SEEDED_ON" -f scripts/demo-shift-dates.sql

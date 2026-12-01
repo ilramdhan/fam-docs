@@ -240,6 +240,7 @@ docs/                    spec, setup guide, legal texts, screenshots
 ## Documentation
 
 - [Setup guide](docs/SETUP.md) ([Indonesian](docs/SETUP.id.md))
+- [Public demo instance](docs/DEMO.id.md) (Indonesian): `DEMO_MODE`, shared demo account, nightly reset
 - [Specification and threat model](docs/SPEC.md)
 - [Security policy](SECURITY.md): how to report a vulnerability
 - [Contributing](CONTRIBUTING.md)

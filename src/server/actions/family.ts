@@ -56,6 +56,7 @@ const audit = (familyId: string, actorUserId: string, action: string, targetId?:
  * The server can't check the wrapped key really opens with the creator's private key; garbage only hurts the creator.
  */
 export async function createFamily(input: unknown): Promise<Result<{ id: string }>> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ id: familyId, name, require2fa: z.boolean(), wrappedVaultKey: wrappedKey, signature }).safeParse(input);
@@ -78,6 +79,7 @@ export async function createFamily(input: unknown): Promise<Result<{ id: string 
 
 /** Owner only, fresh session. Turning require_2fa on without 2FA yourself would lock you out, so it's refused. */
 export async function updateFamily(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO"); // shared family: renames/revokes would show to every visitor
   const s = await session(true);
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, name, require2fa: z.boolean() }).safeParse(input);
@@ -178,6 +180,7 @@ export async function resendInvitation(input: unknown): Promise<Result<Sent>> {
 }
 
 export async function revokeInvitation(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO"); // shared family: renames/revokes would show to every visitor
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, invitationId: z.uuid() }).safeParse(input);
@@ -232,6 +235,7 @@ export async function acceptInvitation(input: unknown): Promise<Result<{ familyI
  * family, and `publicKey` (what the client actually encrypted to) is the target's current public key.
  */
 export async function grantFamilyKey(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({
@@ -267,6 +271,7 @@ export async function grantFamilyKey(input: unknown): Promise<Result> {
  * meanwhile, nothing happens (STALE). The recipient's client is the only verifier, so no further server checks matter.
  */
 export async function acceptGrant(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO"); // re-signing with junk would break the shared grant for every visitor
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, keyVersion: z.number().int().min(1), wrappedVaultKey: wrappedKey, signature }).safeParse(input);

@@ -8,7 +8,8 @@ export const DEMO = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 const BLOCKED_AUTH = new Set([
   "/sign-up/email", "/change-password", "/change-email", "/update-user", "/delete-user",
   "/request-password-reset", "/reset-password", "/send-verification-email",
-  "/revoke-session", "/revoke-sessions", "/revoke-other-sessions", "/link-social", "/unlink-account",
+  // list-sessions: every visitor shares one user, so it would expose other visitors' IP + user agent.
+  "/list-sessions", "/revoke-session", "/revoke-sessions", "/revoke-other-sessions", "/link-social", "/unlink-account",
   "/two-factor/enable", "/two-factor/disable", "/two-factor/generate-backup-codes",
   "/passkey/generate-register-options", "/passkey/verify-registration", "/passkey/update-passkey", "/passkey/delete-passkey",
 ]);

@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray, isNull, sql, TransactionRollbackError } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, sql, TransactionRollbackError } from "drizzle-orm";
 import { z } from "zod";
 import { getEnv } from "@/env";
 import { fromBase64, type Bytes } from "@/lib/crypto/codec";
@@ -15,6 +15,7 @@ import { deleteObjects, headSize, presignGet, presignPut } from "@/server/storag
 type Code =
   | "INVALID" | "REAUTH" | "NOT_FOUND" | "NEED_2FA" | "PENDING_KEY" | "FORBIDDEN" | "QUOTA" | "DATES"
   | "UPLOAD_MISSING" | "STORAGE" | "DEMO";
+const DEMO_MAX_PERSONS = 50;
 type Result<T = object> = ({ ok: true } & T) | { error: Code };
 const fail = (error: Code) => ({ error }) as const;
 
@@ -69,6 +70,10 @@ const personSchema = z.strictObject({ familyId: id, id, profile: envelope(48 * 1
 /** Id comes from the client (crypto.randomUUID) because it is bound into the AAD before the server sees it (risk i). */
 export async function createPerson(input: unknown): Promise<Result> {
   return guarded(input, personSchema, "person.manage", async (tx, d, uid) => {
+    if (getEnv().DEMO_MODE) { // shared demo family: cap visitor spam until the nightly reset (racy by design, soft cap)
+      const [n] = await tx.select({ n: count() }).from(persons).where(eq(persons.familyId, d.familyId));
+      if ((n?.n ?? 0) >= DEMO_MAX_PERSONS) return fail("DEMO");
+    }
     const rows = await tx.insert(persons).values({ id: d.id, familyId: d.familyId, encryptedProfile: d.profile })
       .onConflictDoNothing().returning({ id: persons.id });
     if (rows.length === 0) return fail("INVALID"); // taken id (any family): never overwrite

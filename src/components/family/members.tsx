@@ -78,7 +78,7 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
           </TabsContent>
         )}
         <TabsContent value="settings" className="flex flex-col gap-6">
-          {can(me.role, "family.settings") && <SettingsCard family={family} />}
+          {!DEMO && can(me.role, "family.settings") && <SettingsCard family={family} />}
           {!DEMO && <LeaveCard familyId={family.id} userId={me.userId} />}
         </TabsContent>
       </Tabs>
@@ -349,7 +349,7 @@ function InvitesTable({ familyId, myRole, invites, onInvite }: { familyId: strin
                   {!DEMO && canAssignRole(myRole, i.role) && (
                     <Button variant="ghost" size="sm" disabled={f.busy} onClick={() => resend(i)} aria-label={f.t("invites.resendFor", { email: i.email })}>{f.t("invites.resend")}</Button>
                   )}
-                  <Button variant="ghost" size="sm" disabled={f.busy} onClick={() => setRevoke(i)} aria-label={f.t("invites.revokeFor", { email: i.email })}>{f.t("invites.revoke")}</Button>
+                  {!DEMO && <Button variant="ghost" size="sm" disabled={f.busy} onClick={() => setRevoke(i)} aria-label={f.t("invites.revokeFor", { email: i.email })}>{f.t("invites.revoke")}</Button>}
                 </TableCell>
               </TableRow>
             ))}

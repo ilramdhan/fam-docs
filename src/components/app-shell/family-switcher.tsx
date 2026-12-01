@@ -8,6 +8,7 @@ import { CreateFamilyDialog } from "@/components/family/create-family";
 import { Logo } from "@/components/logo";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { DEMO } from "@/lib/demo";
 import type { SidebarFamily } from "./types";
 
 export function FamilySwitcher({ families, current }: { families: SidebarFamily[]; current?: SidebarFamily }) {
@@ -41,10 +42,12 @@ export function FamilySwitcher({ families, current }: { families: SidebarFamily[
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
+            {!DEMO && <>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem onSelect={() => setCreate(true)}><Plus aria-hidden />{t("createFamily")}</DropdownMenuItem>
             </DropdownMenuGroup>
+            </>}
           </DropdownMenuContent>
         </DropdownMenu>
         <CreateFamilyDialog open={create} onOpenChange={setCreate} />
