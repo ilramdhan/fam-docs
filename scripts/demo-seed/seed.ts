@@ -178,7 +178,7 @@ async function download(page: Page) {
 // ---------- main ----------
 async function familyId(page: Page, name: string): Promise<string> {
   await go(page, "/family");
-  const link = page.getByRole("link", { name: new RegExp(name.replace(/[()]/g, "\\$&")) }).first();
+  const link = page.getByRole("link").filter({ hasText: name }).first(); // plain substring match, no regex from input
   if (await link.count()) { await link.click(); await page.waitForURL(/\/family\/[0-9a-f-]{36}/); return page.url().match(/family\/([0-9a-f-]{36})/)![1]!; }
   return createFamily(page, name);
 }
