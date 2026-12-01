@@ -14,6 +14,11 @@ updates:
         update-types: ["version-update:semver-major"]
     groups:
       npm-all: { patterns: ["*"] }
+  # Local-only demo seeder (scripts/demo-seed): never deployed, so security updates only.
+  - package-ecosystem: npm
+    directory: /scripts/demo-seed
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

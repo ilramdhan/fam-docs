@@ -96,7 +96,8 @@ Lakukan di domain demo, dengan `DEMO_MODE=false` dan `DATABASE_URL` = branch **`
 2. **Buat passphrase brankas**, mis. `demo passphrase famdocs`. Unduh kit pemulihan dan simpan **untuk Anda sendiri** (jika snapshot perlu diperbaiki).
 3. **Jangan aktifkan 2FA atau passkey** untuk akun ini. Pengunjung tidak punya kode TOTP Anda.
 4. **Buat keluarga**, mis. "Keluarga Santoso (Demo)". **Jangan centang "wajib 2FA"**.
-5. Tambahkan **orang** (4–6 orang dengan relasi untuk silsilah, beri foto fiktif/ilustrasi).
+5. Isi orang dan dokumen. **Cara cepat:** jalankan seeder otomatis [`scripts/demo-seed`](../scripts/demo-seed/README.md) (9 + 2 orang dengan silsilah, 19 dokumen + 1 perpanjangan, semua fiktif; ~2 menit). Langkah 5–6 di bawah adalah cara manualnya.
+   Tambahkan **orang** (4–6 orang dengan relasi untuk silsilah, beri foto fiktif/ilustrasi).
 6. Tambahkan **dokumen** dengan file contoh (gambar/PDF palsu bertanda "CONTOH"/"SPECIMEN"), sebar tanggal kedaluwarsa:
    - sudah lewat (mis. 10 hari lalu),
    - segera (7 dan 30 hari lagi),
@@ -108,6 +109,12 @@ Lakukan di domain demo, dengan `DEMO_MODE=false` dan `DATABASE_URL` = branch **`
 Catat tanggal hari ini dalam format `YYYY-MM-DD`. Ini menjadi `DEMO_SEEDED_ON`.
 
 ## 5. Pindahkan aplikasi ke `live`, lalu kunci demo
+
+> **Cek dulu sebelum reset.** *Reset from parent* menimpa `live` dengan isi `seed`. Jika data demo ternyata masuk ke `live` (karena `DATABASE_URL` masih menunjuk ke `live`), reset **menghapusnya** dan tidak bisa dipulihkan: kuncinya ikut terhapus bersama akun. Pastikan:
+> - Neon → branch **`seed`** → **Tables** → `documents` dan `persons` berisi baris, `users` = 1.
+> - Host di `DATABASE_URL` Vercel sama dengan host branch `seed` (bandingkan `ep-…` di halaman **Connect**).
+>
+> Jika data ada di `live` dan `seed` kosong, **jangan reset**: arahkan `DATABASE_URL` ke `seed`, redeploy, lalu ulangi langkah 4.
 
 1. Logout dari demo.
 2. Neon → project demo → **Branches** → **`live`** → **Reset from parent**. Sekarang `live` = salinan persis `seed`.
@@ -164,7 +171,9 @@ Di project Vercel **pribadi**, tambahkan `DEMO_URL=https://demo-famdocs.example.
 | Gejala | Penyebab | Solusi |
 |---|---|---|
 | Banner tidak muncul / tombol masih ada | `DEMO_MODE` diubah tanpa redeploy | Redeploy project demo |
-| Login demo gagal "email atau kata sandi salah" | `DEMO_EMAIL`/`DEMO_PASSWORD` tidak cocok dengan snapshot | Samakan env dengan akun di `seed`, lalu Redeploy |
+| Login demo gagal "email atau kata sandi salah" | `DEMO_EMAIL`/`DEMO_PASSWORD` tidak cocok dengan snapshot, **atau `seed` kosong** (data dulu terisi ke `live`, lalu terhapus oleh reset) | Cek tabel `users` di branch `seed`. Kosong: ulangi langkah 4 dengan `DATABASE_URL` = `seed`. Ada: samakan env dengan akun itu, lalu Redeploy |
+| Seeder: `ECONNREFUSED 127.0.0.1:9222` | Chrome debug belum dibuka | Lihat [`scripts/demo-seed`](../scripts/demo-seed/README.md) langkah 2 |
+| Turnstile "verifikasi gagal" saat seeder | Browser yang diluncurkan otomasi ditolak Turnstile | Seeder menyambung ke Chrome biasa yang Anda buka sendiri; login manual di sana |
 | Minta kode 2FA saat login | 2FA aktif di akun demo | Perbarui snapshot (langkah 8) tanpa 2FA |
 | Halaman keluarga minta 2FA | Keluarga demo "wajib 2FA" | Perbarui snapshot, matikan "wajib 2FA" |
 | Workflow gagal di `branches reset` | API key salah, atau `live` bukan anak `seed` | Cek `DEMO_NEON_API_KEY`, `DEMO_NEON_PROJECT_ID`, dan struktur branch |
