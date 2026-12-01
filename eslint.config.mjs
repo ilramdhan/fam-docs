@@ -7,5 +7,5 @@ export default defineConfig([
   ...next,
   ...vitals,
   ...ts,
-  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts", "src/components/ui/**"]),
+  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts", "src/components/ui/**", "video/**"]),
 ]);
