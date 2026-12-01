@@ -11,12 +11,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { initials } from "@/components/app-shell/types";
+import { DEMO } from "@/lib/demo";
 import type { Role } from "@/lib/rbac";
 
 export function FamilyList({ items }: { items: { id: string; name: string; role: Role; status: string }[] }) {
   const t = useTranslations("Family");
   const locale = useLocale();
-  const create = (
+  const create = !DEMO && (
     <CreateFamilyDialog trigger={<Button><Plus data-icon="inline-start" aria-hidden />{t("create.submit")}</Button>} />
   );
   return (

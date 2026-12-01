@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fromBase64, toBase64 } from "@/lib/crypto/codec";
 import { fingerprint, grantVaultKey, type GrantB64 } from "@/lib/crypto/keys";
 import { can, canAssignRole, roleChangeError, ROLES, transferError, type Role } from "@/lib/rbac";
+import { DEMO } from "@/lib/demo";
 import {
   changeRole, createInvitation, grantFamilyKey, removeMember, resendInvitation, revokeInvitation, transferOwnership, updateFamily,
 } from "@/server/actions/family";
@@ -51,7 +52,7 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
   const vk = useFamilyKey(family.id, me.status === "active" ? myGrant : null);
   const [inviteOpen, setInviteOpen] = useState(false);
   if (me.status === "pending_key") return <PendingKey name={family.name} familyId={family.id} userId={me.userId} />;
-  const canInvite = can(me.role, "member.invite");
+  const canInvite = !DEMO && can(me.role, "member.invite");
   const pending = members.filter((m) => m.status === "pending_key").length;
   return (
     <div className="flex flex-col gap-6">
@@ -77,8 +78,8 @@ export function FamilyPage({ family, me, members, invites, myGrant }: Props) {
           </TabsContent>
         )}
         <TabsContent value="settings" className="flex flex-col gap-6">
-          {can(me.role, "family.settings") && <SettingsCard family={family} />}
-          <LeaveCard familyId={family.id} userId={me.userId} />
+          {!DEMO && can(me.role, "family.settings") && <SettingsCard family={family} />}
+          {!DEMO && <LeaveCard familyId={family.id} userId={me.userId} />}
         </TabsContent>
       </Tabs>
     </div>
@@ -92,8 +93,8 @@ function MembersTable({ family, me, members, myGrant, vaultKey }: Omit<Props, "i
   const [dlg, setDlg] = useState<Dlg>(null);
   const close = (o: boolean) => { if (!o) setDlg(null); };
   const self = (m: Member) => m.userId === me.userId;
-  const removable = (m: Member) => !self(m) && can(me.role, "member.remove") && (m.role !== "owner" || me.role === "owner");
-  const assignable = (m: Member) => ROLES.filter((r) => !roleChangeError(me.role, m.role, r, self(m)));
+  const removable = (m: Member) => !DEMO && !self(m) && can(me.role, "member.remove") && (m.role !== "owner" || me.role === "owner");
+  const assignable = (m: Member) => DEMO ? [] : ROLES.filter((r) => !roleChangeError(me.role, m.role, r, self(m)));
   const grantable = (m: Member) => vaultKey !== null && can(me.role, "member.grant") && m.status === "pending_key";
   const setRole = (m: Member, role: Role) =>
     void f.run(() => changeRole({ familyId: family.id, userId: m.userId, role }), { ok: f.t("members.roleChanged", { name: m.name }), toastError: true });
@@ -119,8 +120,8 @@ function MembersTable({ family, me, members, myGrant, vaultKey }: Omit<Props, "i
           <TableBody>
             {members.map((m) => {
               const roles = assignable(m);
-              const canTransfer = !transferError(me.role, m, self(m));
-              const actions = grantable(m) || canTransfer || removable(m) || self(m);
+              const canTransfer = !DEMO && !transferError(me.role, m, self(m));
+              const actions = grantable(m) || canTransfer || removable(m) || (!DEMO && self(m));
               return (
                 <TableRow key={m.userId}>
                   <TableCell>
@@ -319,7 +320,7 @@ function InvitesTable({ familyId, myRole, invites, onInvite }: { familyId: strin
     return (
       <Card><CardContent>
         <EmptyState icon={MailPlus} title={f.t("invites.empty")} description={f.t("invites.intro")}
-          action={<Button variant="outline" onClick={onInvite}>{f.t("invites.new")}</Button>} />
+          action={!DEMO && <Button variant="outline" onClick={onInvite}>{f.t("invites.new")}</Button>} />
       </CardContent></Card>
     );
   }
@@ -345,10 +346,10 @@ function InvitesTable({ familyId, myRole, invites, onInvite }: { familyId: strin
                     : <time dateTime={i.expiresAt} title={new Date(i.expiresAt).toLocaleString(locale)} className="text-muted-foreground">{f.t("invites.expiresIn", { days: i.daysLeft })}</time>}
                 </TableCell>
                 <TableCell className="whitespace-nowrap text-right">
-                  {canAssignRole(myRole, i.role) && (
+                  {!DEMO && canAssignRole(myRole, i.role) && (
                     <Button variant="ghost" size="sm" disabled={f.busy} onClick={() => resend(i)} aria-label={f.t("invites.resendFor", { email: i.email })}>{f.t("invites.resend")}</Button>
                   )}
-                  <Button variant="ghost" size="sm" disabled={f.busy} onClick={() => setRevoke(i)} aria-label={f.t("invites.revokeFor", { email: i.email })}>{f.t("invites.revoke")}</Button>
+                  {!DEMO && <Button variant="ghost" size="sm" disabled={f.busy} onClick={() => setRevoke(i)} aria-label={f.t("invites.revokeFor", { email: i.email })}>{f.t("invites.revoke")}</Button>}
                 </TableCell>
               </TableRow>
             ))}

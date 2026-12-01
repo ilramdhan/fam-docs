@@ -19,7 +19,7 @@ import { getSession, isFresh } from "@/server/session";
 type Code =
   | "INVALID" | "REAUTH" | "NOT_FOUND" | "NEED_2FA" | "PENDING_KEY" | "FORBIDDEN" | "NO_KEYS" | "LAST_OWNER"
   | "ALREADY_MEMBER" | "USED" | "EXPIRED" | "WRONG_EMAIL" | "STALE" | "EMAIL_FAILED"
-  | "EMAIL_UNVERIFIED" | "RATE_LIMITED";
+  | "EMAIL_UNVERIFIED" | "RATE_LIMITED" | "DEMO";
 type Result<T = object> = ({ ok: true } & T) | { error: Code };
 const fail = (error: Code) => ({ error }) as const;
 
@@ -56,6 +56,7 @@ const audit = (familyId: string, actorUserId: string, action: string, targetId?:
  * The server can't check the wrapped key really opens with the creator's private key; garbage only hurts the creator.
  */
 export async function createFamily(input: unknown): Promise<Result<{ id: string }>> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ id: familyId, name, require2fa: z.boolean(), wrappedVaultKey: wrappedKey, signature }).safeParse(input);
@@ -78,6 +79,7 @@ export async function createFamily(input: unknown): Promise<Result<{ id: string 
 
 /** Owner only, fresh session. Turning require_2fa on without 2FA yourself would lock you out, so it's refused. */
 export async function updateFamily(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO"); // shared family: renames/revokes would show to every visitor
   const s = await session(true);
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, name, require2fa: z.boolean() }).safeParse(input);
@@ -101,6 +103,7 @@ export async function updateFamily(input: unknown): Promise<Result> {
 // Returns the link to the inviter (who already holds member.invite and could forward it anyway) so it can be copied;
 // accept still requires the invited account's verified email. Email failure no longer fails the action.
 export async function createInvitation(input: unknown): Promise<Result<Sent>> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, email: z.email().max(254), role, locale }).safeParse(input);
@@ -150,6 +153,7 @@ async function mailInvite(email: string, familyName: string, loc: string, token:
  * revoke, plus canAssignRole (an admin can't re-issue an owner invitation). 60 s cooldown via resendTooSoon.
  */
 export async function resendInvitation(input: unknown): Promise<Result<Sent>> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, invitationId: z.uuid(), locale }).safeParse(input);
@@ -176,6 +180,7 @@ export async function resendInvitation(input: unknown): Promise<Result<Sent>> {
 }
 
 export async function revokeInvitation(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO"); // shared family: renames/revokes would show to every visitor
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, invitationId: z.uuid() }).safeParse(input);
@@ -230,6 +235,7 @@ export async function acceptInvitation(input: unknown): Promise<Result<{ familyI
  * family, and `publicKey` (what the client actually encrypted to) is the target's current public key.
  */
 export async function grantFamilyKey(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({
@@ -265,6 +271,7 @@ export async function grantFamilyKey(input: unknown): Promise<Result> {
  * meanwhile, nothing happens (STALE). The recipient's client is the only verifier, so no further server checks matter.
  */
 export async function acceptGrant(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO"); // re-signing with junk would break the shared grant for every visitor
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, keyVersion: z.number().int().min(1), wrappedVaultKey: wrappedKey, signature }).safeParse(input);
@@ -291,6 +298,7 @@ export async function acceptGrant(input: unknown): Promise<Result> {
  * Upgrade: "Rotate vault key" = new key_version, re-wrap all DEKs and re-grant remaining members.
  */
 export async function removeMember(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await session(true);
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, userId: z.uuid() }).safeParse(input);
@@ -329,6 +337,7 @@ const setRole = (tx: Tx, familyId: string, userId: string, r: (typeof ROLES)[num
 
 /** Change another member's role (SPEC §5 "change role ≤ own role"). Fresh session. Never touches owner (see transferOwnership). */
 export async function changeRole(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await session(true);
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, userId: z.uuid(), role }).safeParse(input);
@@ -351,6 +360,7 @@ export async function changeRole(input: unknown): Promise<Result> {
 
 /** Owner hands ownership to an active (key granted) member: target → owner, actor → admin. Owner count is unchanged. */
 export async function transferOwnership(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await session(true);
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId, userId: z.uuid() }).safeParse(input);

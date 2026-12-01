@@ -127,6 +127,8 @@ Resend sends invitations and reminder emails.
    FamDocs <no-reply@yourdomain.com>
    ```
 
+   Enter it **without quotes** in Vercel: the value is stored exactly as typed, so `"FamDocs <…>"` sends the quotes too and Resend rejects it. After changing any environment variable, **Redeploy**; the old deployment keeps the old values.
+
 Important: without a verified domain, Resend only delivers email to your own account address. Invitations to other people will then fail.
 
 Email must work **before anyone signs up**, including you. Sign-up sends a verification link that is valid for 1 hour. Accepting an invitation requires a verified email (error `EMAIL_UNVERIFIED`). Reminders are not sent to unverified accounts. You can resend the verification link from **Settings**.
@@ -237,7 +239,7 @@ The privacy features need no new environment variables.
 | Build fails during `migrate` | The pooled connection string does not work for migrations | Set `DATABASE_URL` to the **unpooled** Neon string, then redeploy |
 | Upload fails with a CORS error | The R2 CORS origin does not match your address exactly | Check scheme, host, and no trailing slash in the R2 CORS JSON |
 | Captcha fails | Your domain is not in the Turnstile hostname list | Add the production domain to the Turnstile widget |
-| Invitation email does not arrive | The sender domain is not verified in Resend, or `EMAIL_FROM` uses the testing sender `onboarding@resend.dev` (it only delivers to your own Resend account address). The invite dialog says why sending failed | Finish the DNS verification in step 4 and set `EMAIL_FROM` to an address on that domain. Check the server logs (Vercel → Logs) for `[email] Resend failed <status> <name>`. Meanwhile copy the link from the dialog and send it yourself. **Resend** in the Invitations tab issues a fresh 7-day link (also for expired ones) and mails it again |
+| Invitation email does not arrive | The sender domain is not verified in Resend, or `EMAIL_FROM` uses the testing sender `onboarding@resend.dev` (it only delivers to your own Resend account address). The invite dialog says why sending failed | Finish the DNS verification in step 4 and set `EMAIL_FROM` to an address on that domain, without quotes, then Redeploy. Check the server logs (Vercel → Logs) for `[email] Resend failed <status> <name>`. Meanwhile copy the link from the dialog and send it yourself. **Resend** in the Invitations tab issues a fresh 7-day link (also for expired ones) and mails it again |
 | Verification email does not arrive, or the link expired | Resend is not set up, or more than 1 hour passed | Fix Resend (step 4), then resend the link from **Settings** |
 | Accepting an invitation shows `EMAIL_UNVERIFIED` | The invited account has not verified its email | Verify the email (resend from **Settings**), then open the invitation link again |
 | No reminder emails | The account email is unverified, or email is turned off in Settings | Verify the email and check notifications in **Settings** |

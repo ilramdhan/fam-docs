@@ -15,6 +15,7 @@ export class EmailError extends Error {
  */
 export async function sendEmail(to: string, subject: string, text: string): Promise<boolean> {
   const env = getEnv();
+  if (env.DEMO_MODE) return false; // demo: never mail anyone (seed addresses are fake; visitors are anonymous)
   if (!env.RESEND_API_KEY) {
     if (process.env.NODE_ENV === "production") { console.error("[email] RESEND_API_KEY missing"); throw new EmailError("not_configured"); }
     console.info(`[email:dev] to=${to} subject=${subject}\n${text}`); // dev only: may contain a one-time link

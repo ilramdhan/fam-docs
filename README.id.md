@@ -240,6 +240,7 @@ docs/                    spec, setup guide, legal texts, screenshots
 ## Dokumentasi
 
 - [Panduan setup](docs/SETUP.md) ([Bahasa Indonesia](docs/SETUP.id.md))
+- [Instance demo publik](docs/DEMO.id.md): `DEMO_MODE`, akun demo bersama, reset tiap malam
 - [Spesifikasi dan threat model](docs/SPEC.md)
 - [Kebijakan keamanan](SECURITY.md): cara melaporkan kerentanan
 - [Kontribusi](CONTRIBUTING.md)

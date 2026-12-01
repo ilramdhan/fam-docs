@@ -2,12 +2,13 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, getOAuthState } from "better-auth/api";
+import { APIError, createAuthMiddleware, getOAuthState } from "better-auth/api";
 import { captcha, twoFactor } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getEnv } from "@/env";
+import { demoBlocksAuth } from "@/lib/demo";
 import { decideSignup, hasConsent, PDP_CONSENT_VERSION } from "@/lib/signup";
 import { getDb } from "@/server/db";
 import * as schema from "@/server/db/schema";
@@ -95,6 +96,11 @@ function makeAuth() {
         "/send-verification-email": { window: 300, max: 3 },
         "/passkey/verify-authentication": { window: 60, max: 10 },
       },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (env.DEMO_MODE && demoBlocksAuth(ctx.path)) throw new APIError("FORBIDDEN", { code: "DEMO_MODE", message: "Disabled in the demo" });
+      }),
     },
     databaseHooks: {
       user: {

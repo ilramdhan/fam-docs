@@ -12,5 +12,5 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { locale } = await params;
   setRequestLocale(locale);
   const { invite, error } = await searchParams;
-  return <><OAuthError error={error} locale={locale} /><SignUpForm {...await authPageProps()} inviteToken={typeof invite === "string" ? invite : undefined} /></>;
+  return <><OAuthError error={error} locale={locale} /><SignUpForm {...{ ...await authPageProps(), demo: undefined }} inviteToken={typeof invite === "string" ? invite : undefined} /></>;
 }

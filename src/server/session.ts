@@ -33,5 +33,6 @@ export async function authPageProps() {
   return {
     captcha: { siteKey: env.NEXT_PUBLIC_TURNSTILE_SITE_KEY, nonce: (await headers()).get("x-nonce") ?? undefined },
     google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    demo: env.DEMO_MODE && env.DEMO_EMAIL && env.DEMO_PASSWORD ? { email: env.DEMO_EMAIL, password: env.DEMO_PASSWORD } : undefined,
   };
 }

@@ -16,7 +16,7 @@ type AuthError = { code?: string; status?: number } | null | undefined;
 const KNOWN = [
   "INVALID_EMAIL_OR_PASSWORD", "SIGNUP_CLOSED", "PDP_CONSENT_REQUIRED", "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
   "PASSWORD_TOO_SHORT", "INVALID_TOKEN", "INVALID_CODE", "INVALID_BACKUP_CODE", "VERIFICATION_FAILED", "MISSING_RESPONSE",
-  "ACCOUNT_TEMPORARILY_LOCKED", "EMAIL_NOT_VERIFIED",
+  "ACCOUNT_TEMPORARILY_LOCKED", "EMAIL_NOT_VERIFIED", "DEMO_MODE",
 ];
 
 /** Shared state: busy flag, translated error, and a Turnstile token that is reset after every attempt. */
@@ -59,7 +59,7 @@ const linkCls = "tap px-1 font-medium text-foreground underline-offset-4 hover:u
 const go = (path: string) => window.location.assign(path);
 const val = (e: FormEvent<HTMLFormElement>, k: string) => String(new FormData(e.currentTarget).get(k) ?? "");
 
-export function SignInForm({ captcha, google, inviteToken }: { captcha: Captcha; google: boolean; inviteToken?: string }) {
+export function SignInForm({ captcha, google, inviteToken, demo }: { captcha: Captcha; google: boolean; inviteToken?: string; demo?: { email: string; password: string } }) {
   const f = useAuthForm();
   const locale = useLocale();
   // ponytail: invite hop is lost on the TOTP / Google paths (they land on /dashboard); user reopens the email link.
@@ -83,16 +83,17 @@ export function SignInForm({ captcha, google, inviteToken }: { captcha: Captcha;
     <AuthCard
       title={f.t("signIn.title")}
       description={f.t("signIn.description")}
-      footer={<>{f.t("signIn.noAccount")}<Link className={linkCls} href={`/${locale}/sign-up`}>{f.t("signIn.toSignUp")}</Link></>}
+      footer={!demo && <>{f.t("signIn.noAccount")}<Link className={linkCls} href={`/${locale}/sign-up`}>{f.t("signIn.toSignUp")}</Link></>}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
-        <TextField id="email" label={f.t("fields.email")} type="email" autoComplete="username webauthn" spellCheck={false} error={f.on("email")} />
-        <TextField id="password" label={f.t("fields.password")} password autoComplete="current-password" error={f.on("password")}
-          aside={<Link className="tap -my-3 text-sm text-primary underline-offset-4 hover:underline" href={`/${locale}/forgot-password`}>{f.t("signIn.forgot")}</Link>} />
+        <TextField id="email" label={f.t("fields.email")} type="email" autoComplete="username webauthn" spellCheck={false} error={f.on("email")} defaultValue={demo?.email} />
+        <TextField id="password" label={f.t("fields.password")} password autoComplete="current-password" error={f.on("password")} defaultValue={demo?.password}
+          aside={!demo && <Link className="tap -my-3 text-sm text-primary underline-offset-4 hover:underline" href={`/${locale}/forgot-password`}>{f.t("signIn.forgot")}</Link>} />
         <CaptchaSlot><Turnstile key={f.widget} siteKey={captcha.siteKey} nonce={captcha.nonce} onToken={f.setToken} /></CaptchaSlot>
         <FormError msg={f.formError} />
         <SubmitButton busy={f.busy} disabled={f.busy || !f.token}>{f.t("signIn.submit")}</SubmitButton>
       </form>
+      {!demo && <>
       <OrSeparator label={f.t("or")} />
       <div className="flex flex-col gap-3">
         <Button type="button" variant="outline" className="w-full" disabled={f.busy} onClick={passkey}>
@@ -110,6 +111,7 @@ export function SignInForm({ captcha, google, inviteToken }: { captcha: Captcha;
           </Button>
         )}
       </div>
+      </>}
     </AuthCard>
   );
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Download, Lock, LockOpen, Printer } from "lucide-react";
+import { DEMO } from "@/lib/demo";
 import { AuthCard, CheckField, FormError, SubmitButton, TextField } from "@/components/auth-ui";
 import { Button } from "@/components/ui/button";
 import { FieldLabel } from "@/components/ui/field";
@@ -160,7 +161,7 @@ export function SetupVaultForm({ userId }: { userId: string }) {
   );
 }
 
-export function UnlockForm({ keys, userId }: { keys: VaultKeysB64; userId: string }) {
+export function UnlockForm({ keys, userId, demoPassphrase }: { keys: VaultKeysB64; userId: string; demoPassphrase?: string }) {
   const f = useRun();
   const locale = useLocale();
   const router = useRouter();
@@ -181,9 +182,9 @@ export function UnlockForm({ keys, userId }: { keys: VaultKeysB64; userId: strin
   };
   return (
     <AuthCard title={f.t("unlock.title")} description={f.t("unlock.description")}
-      footer={<Link className={linkCls} href={`/${locale}/recover`}>{f.t("unlock.forgot")}</Link>}>
+      footer={!DEMO && <Link className={linkCls} href={`/${locale}/recover`}>{f.t("unlock.forgot")}</Link>}>
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
-        <TextField id="passphrase" label={f.t("fields.passphrase")} password autoComplete="current-password" autoFocus
+        <TextField id="passphrase" label={f.t("fields.passphrase")} password autoComplete="current-password" autoFocus defaultValue={demoPassphrase}
           error={f.error === f.t("errors.WRONG_PASSPHRASE") ? f.error : undefined} />
         <FormError msg={f.error === f.t("errors.WRONG_PASSPHRASE") ? "" : f.error} />
         <SubmitButton busy={f.busy} disabled={f.busy}>{f.busy ? f.t("busy") : f.t("unlock.submit")}</SubmitButton>

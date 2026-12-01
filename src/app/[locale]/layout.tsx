@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
+import { DemoBanner } from "@/components/demo-banner";
 import { SwRegister } from "@/components/sw-register";
 import { Toaster } from "@/components/ui/sonner";
 import { routing } from "@/i18n/routing";
@@ -23,6 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     alternates: { canonical: `/${locale}`, languages: { id: "/id", en: "/en" } },
     openGraph: { type: "website", siteName: "FamDocs", title: `FamDocs · ${t("eyebrow")}`, description, locale: locale === "id" ? "id_ID" : "en_US" },
     twitter: { card: "summary_large_image", title: `FamDocs · ${t("eyebrow")}`, description },
+    // Demo instance: keep it out of search so it never competes with the real site.
+    ...(process.env.DEMO_MODE === "true" && { robots: { index: false, follow: false } }),
   };
 }
 
@@ -55,6 +58,7 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem nonce={nonce}>
+            {process.env.DEMO_MODE === "true" && <DemoBanner mainUrl={process.env.MAIN_URL || undefined} />}
             {children}
             <Toaster />
             <SwRegister />
