@@ -19,6 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CATEGORIES } from "@/lib/docs";
 import { can, type Role } from "@/lib/rbac";
+import { DEMO } from "@/lib/demo";
 import { deleteDocument } from "@/server/actions/documents";
 import type { DocView } from "@/server/documents";
 import { DocumentFormDialog } from "./document-form";
@@ -54,7 +55,7 @@ export function DocumentList({ ctx, docs, people: rows, quota, role, userId, bac
   const names = new Map((people ?? []).map((p) => [p.id, personName(p, t)]));
   const owner = (d: Decrypted) => d.personId ? names.get(d.personId) : t("list.family");
   const base = `/${locale}/family/${ctx.familyId}/documents`;
-  const create = can(role, "doc.create");
+  const create = !DEMO && can(role, "doc.create"); // demo: no uploads (create + renew both upload files)
   const filtering = Boolean(dq || person !== ALL || cat !== ALL || status !== ALL);
   const shown = (list ?? []).filter((d) => (person === ALL || (d.personId ?? FAMILY) === person) && (cat === ALL || d.category === cat) &&
     (status === ALL || expiryStatus(d.expiresAt) === status) &&
@@ -166,7 +167,7 @@ export function DocumentList({ ctx, docs, people: rows, quota, role, userId, bac
                                   <DropdownMenuItem onSelect={() => setRenewing(d)}><RefreshCw aria-hidden />{t("detail.renew")}</DropdownMenuItem>
                                 )}
                               </DropdownMenuGroup>
-                              {canRemove(d, role, userId) && (
+                              {!DEMO && canRemove(d, role, userId) && (
                                 <>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuGroup>

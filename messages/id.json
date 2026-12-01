@@ -73,7 +73,8 @@
     "faqTitle": "Pertanyaan seputar FamDocs",
     "ctaTitle": "Simpan dokumen keluarga di satu tempat yang aman",
     "ctaBody": "Masuk untuk membuka brankas, atau gunakan undangan dari keluarga Anda.",
-    "faqAria": "Pertanyaan yang sering diajukan"
+    "faqAria": "Pertanyaan yang sering diajukan",
+    "tryDemo": "Coba demo"
   },
   "Theme": {
     "toggle": "Ganti tema",
@@ -152,7 +153,8 @@
       "MISSING_RESPONSE": "Selesaikan verifikasi bot terlebih dahulu.",
       "ACCOUNT_TEMPORARILY_LOCKED": "Terlalu banyak kode salah. Coba lagi dalam 15 menit.",
       "EMAIL_NOT_VERIFIED": "Verifikasi email kamu terlebih dahulu.",
-      "INVALID_BACKUP_CODE": "Kode cadangan salah atau sudah pernah dipakai."
+      "INVALID_BACKUP_CODE": "Kode cadangan salah atau sudah pernah dipakai.",
+      "DEMO_MODE": "Dinonaktifkan di demo."
     },
     "or": "atau",
     "shell": {
@@ -226,7 +228,8 @@
       "NO_KEYS": "Vault untuk akun ini tidak ditemukan.",
       "REAUTH": "Demi keamanan, masuk ulang di tab lain, lalu tekan tombol di sini lagi. Kunci pemulihan Anda masih ditampilkan.",
       "SIGNING_RACE": "Kunci keamanan kamu baru saja diperbarui di tab lain. Muat ulang halaman ini lalu buka vault lagi.",
-      "SIGNING_MISSING": "Kunci tanda tangan vault kamu hilang dari server, padahal perangkat ini pernah melihatnya. Ini bisa berarti server dimanipulasi; buka vault dihentikan. Hubungi pemilik instance."
+      "SIGNING_MISSING": "Kunci tanda tangan vault kamu hilang dari server, padahal perangkat ini pernah melihatnya. Ini bisa berarti server dimanipulasi; buka vault dihentikan. Hubungi pemilik instance.",
+      "DEMO": "Dinonaktifkan di demo: semua pengunjung memakai akun yang sama."
     }
   },
   "Family": {
@@ -384,7 +387,8 @@
       "EMAIL_FAILED": "Undangan tersimpan tapi email gagal dikirim. Coba undang lagi.",
       "TWO_FACTOR": "Password atau kode salah.",
       "EMAIL_UNVERIFIED": "Verifikasi alamat emailmu dulu (cek inbox), lalu terima lagi.",
-      "RATE_LIMITED": "Undangan ini baru saja dikirim. Tunggu satu menit sebelum mengirim ulang."
+      "RATE_LIMITED": "Undangan ini baru saja dikirim. Tunggu satu menit sebelum mengirim ulang.",
+      "DEMO": "Dinonaktifkan di demo."
     },
     "nav": {
       "documents": "Dokumen",
@@ -559,7 +563,8 @@
       "UPLOAD_MISSING": "Sebagian file belum selesai terunggah. Coba lagi.",
       "STORAGE": "Penyimpanan file sedang tidak tersedia. Coba lagi nanti.",
       "TOO_BIG": "Setiap file maksimal 10 MB (maks 10 file).",
-      "DECRYPT": "File ini tidak bisa didekripsi."
+      "DECRYPT": "File ini tidak bisa didekripsi.",
+      "DEMO": "Dinonaktifkan di demo: unggah dan hapus tidak tersedia."
     },
     "documentsIntro": "Dokumen terenkripsi keluarga ini, diurutkan dari yang perlu perhatian.",
     "cancel": "Batal",
@@ -670,9 +675,11 @@
         "GENERIC": "Terjadi kesalahan. Silakan coba lagi.",
         "INVALID": "Email tidak cocok dengan akun Anda.",
         "REAUTH": "Demi keamanan, masuk lagi di tab lain lalu coba lagi.",
-        "LAST_OWNER": "Anda pemilik terakhir {n} keluarga yang punya anggota lain. Serahkan kepemilikan atau keluarkan anggota terlebih dahulu."
+        "LAST_OWNER": "Anda pemilik terakhir {n} keluarga yang punya anggota lain. Serahkan kepemilikan atau keluarkan anggota terlebih dahulu.",
+        "DEMO": "Dinonaktifkan di demo."
       }
-    }
+    },
+    "demoDisabled": "Dinonaktifkan di demo: semua pengunjung memakai akun yang sama."
   },
   "Audit": {
     "title": "Log audit",
@@ -853,5 +860,10 @@
     "noDocs": "Belum ada dokumen untuk orang ini.",
     "openDocs": "Buka dokumen",
     "edit": "Ubah"
+  },
+  "Demo": {
+    "label": "Mode demo",
+    "body": "Semua data di sini fiktif, terlihat oleh semua pengunjung, dan direset setiap malam. Undangan, unggah file, hapus, dan perubahan akun dinonaktifkan. Jangan masukkan data asli.",
+    "toMain": "Ke situs utama →"
   }
 }

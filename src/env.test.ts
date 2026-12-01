@@ -25,6 +25,11 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...valid, NODE_ENV: "production" })).toThrow(/APP_URL/);
     expect(parseEnv({ ...valid, NODE_ENV: "production", APP_URL: "https://x.example" }).APP_URL).toBe("https://x.example");
   });
+  it("drops demo credentials unless DEMO_MODE=true", () => {
+    const creds = { DEMO_EMAIL: "demo@example.com", DEMO_PASSWORD: "p", DEMO_PASSPHRASE: "q" };
+    expect(parseEnv({ ...valid, ...creds }).DEMO_PASSWORD).toBeUndefined();
+    expect(parseEnv({ ...valid, ...creds, DEMO_MODE: "true" }).DEMO_PASSPHRASE).toBe("q");
+  });
   it("rejects missing/short values and names them", () => {
     expect(() => parseEnv({ ...valid, DATABASE_URL: "", BETTER_AUTH_SECRET: "short" })).toThrow(
       /DATABASE_URL[\s\S]*BETTER_AUTH_SECRET|BETTER_AUTH_SECRET[\s\S]*DATABASE_URL/,

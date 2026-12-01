@@ -44,7 +44,8 @@ export async function headSize(key: string): Promise<number | null> {
 
 /** Best effort, after the DB commit. ponytail: a failure leaves an orphan object (not counted in quota); a sweep can list `f/<familyId>/` later. */
 export async function deleteObjects(keys: string[]) {
-  if (keys.length === 0) return;
+  // Demo: objects belong to the seed snapshot; deleting them would break documents after the nightly DB reset.
+  if (keys.length === 0 || getEnv().DEMO_MODE) return;
   const { client, base } = r2();
   await Promise.allSettled(keys.map((k) => client.fetch(`${base}${k}`, { method: "DELETE" })));
 }

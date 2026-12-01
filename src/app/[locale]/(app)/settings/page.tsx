@@ -1,3 +1,4 @@
+import { DEMO } from "@/lib/demo";
 import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -57,7 +58,7 @@ export default async function Page({ params }: P) {
                 <Badge variant={s.user.emailVerified ? "success" : "warning"}>{s.user.emailVerified ? t("verify.badgeOk") : t("verify.badgePending")}</Badge>
                 {s.user.emailVerified ? t("verify.ok", { email: s.user.email }) : t("verify.pending", { email: s.user.email })}
               </p>
-              {!s.user.emailVerified && <ResendVerification email={s.user.email} />}
+              {!DEMO && !s.user.emailVerified && <ResendVerification email={s.user.email} />}
             </CardContent>
           </Card>
           <Card>
@@ -74,7 +75,7 @@ export default async function Page({ params }: P) {
             <CardContent>
               {s.user.twoFactorEnabled
                 ? <p className="flex items-center gap-2 text-sm"><Badge variant="success">{t("verify.badgeOk")}</Badge>{t("security.enabled")}</p>
-                : <TwoFactorSetup hasPassword={Boolean(cred)} />}
+                : DEMO ? <p className="text-sm text-muted-foreground">{t("demoDisabled")}</p> : <TwoFactorSetup hasPassword={Boolean(cred)} />}
             </CardContent>
           </Card>
         </TabsContent>
@@ -90,10 +91,10 @@ export default async function Page({ params }: P) {
               <ExportData />
             </CardContent>
           </Card>
-          <Card className="border-destructive/40">
+          {!DEMO && <Card className="border-destructive/40">
             <CardHeader><CardTitle className="text-destructive">{t("privacy.delete.title")}</CardTitle></CardHeader>
             <CardContent><DeleteAccount email={s.user.email} /></CardContent>
-          </Card>
+          </Card>}
         </TabsContent>
       </Tabs>
     </div>

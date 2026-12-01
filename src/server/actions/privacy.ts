@@ -2,6 +2,7 @@
 
 import { asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
+import { getEnv } from "@/env";
 import { deletionPlan } from "@/lib/privacy";
 import { PDP_CONSENT_VERSION } from "@/lib/signup";
 import { getDb } from "@/server/db";
@@ -9,7 +10,7 @@ import { auditLogs, documentFiles, families, invitations, memberships, users } f
 import { getSession, isFresh } from "@/server/session";
 import { deleteObjects } from "@/server/storage";
 
-type Code = "INVALID" | "REAUTH" | "LAST_OWNER";
+type Code = "INVALID" | "REAUTH" | "LAST_OWNER" | "DEMO";
 type Result<T = object> = ({ ok: true } & T) | { error: Code; families?: string[] };
 const fail = (error: Code) => ({ error }) as const;
 
@@ -42,6 +43,7 @@ export async function acceptConsent(input: unknown): Promise<Result> {
  * reads /api/health). Upgrade: explicit "transfer instance owner" in settings.
  */
 export async function deleteAccount(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await getSession();
   if (!s || !isFresh(s)) return fail("REAUTH");
   const p = z.strictObject({ confirmEmail: z.string().max(254) }).safeParse(input);

@@ -73,7 +73,8 @@
     "faqTitle": "FamDocs questions, answered",
     "ctaTitle": "Put your family's papers in one safe place",
     "ctaBody": "Sign in to open your vault, or use the invitation your family sent you.",
-    "faqAria": "Frequently asked questions"
+    "faqAria": "Frequently asked questions",
+    "tryDemo": "Try the demo"
   },
   "Theme": {
     "toggle": "Toggle theme",
@@ -152,7 +153,8 @@
       "MISSING_RESPONSE": "Please complete the bot check.",
       "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
       "EMAIL_NOT_VERIFIED": "Please verify your email first.",
-      "INVALID_BACKUP_CODE": "Backup code is wrong or already used."
+      "INVALID_BACKUP_CODE": "Backup code is wrong or already used.",
+      "DEMO_MODE": "Disabled in the demo."
     },
     "or": "or",
     "shell": {
@@ -226,7 +228,8 @@
       "NO_KEYS": "No vault found for this account.",
       "REAUTH": "For your security, sign in again in another tab, then press the button here again. Your recovery key is still shown.",
       "SIGNING_RACE": "Your security keys were just updated in another tab. Reload this page and unlock again.",
-      "SIGNING_MISSING": "Your vault's signing key is missing on the server, although this device has seen it before. This can mean the server was tampered with; unlock was stopped. Contact the instance owner."
+      "SIGNING_MISSING": "Your vault's signing key is missing on the server, although this device has seen it before. This can mean the server was tampered with; unlock was stopped. Contact the instance owner.",
+      "DEMO": "Disabled in the demo: every visitor shares the same account."
     }
   },
   "Family": {
@@ -384,7 +387,8 @@
       "EMAIL_FAILED": "The invitation was saved but the email could not be sent. Try inviting again.",
       "TWO_FACTOR": "Wrong password or code.",
       "EMAIL_UNVERIFIED": "Verify your email address first (check your inbox), then accept again.",
-      "RATE_LIMITED": "This invitation was just sent. Wait a minute before resending."
+      "RATE_LIMITED": "This invitation was just sent. Wait a minute before resending.",
+      "DEMO": "Disabled in the demo."
     },
     "nav": {
       "documents": "Documents",
@@ -559,7 +563,8 @@
       "UPLOAD_MISSING": "Some files didn't finish uploading. Try again.",
       "STORAGE": "File storage is unavailable. Try again later.",
       "TOO_BIG": "Each file must be 10 MB or smaller (max 10 files).",
-      "DECRYPT": "This file could not be decrypted."
+      "DECRYPT": "This file could not be decrypted.",
+      "DEMO": "Disabled in the demo: upload and delete are unavailable."
     },
     "documentsIntro": "Encrypted documents for this family, sorted by what needs attention first.",
     "cancel": "Cancel",
@@ -670,9 +675,11 @@
         "GENERIC": "Something went wrong. Please try again.",
         "INVALID": "The email does not match your account.",
         "REAUTH": "For your security, sign in again in another tab, then try again.",
-        "LAST_OWNER": "You are the last owner of {n, plural, one {# family} other {# families}} with other members. Hand over ownership or remove the members first."
+        "LAST_OWNER": "You are the last owner of {n, plural, one {# family} other {# families}} with other members. Hand over ownership or remove the members first.",
+        "DEMO": "Disabled in the demo."
       }
-    }
+    },
+    "demoDisabled": "Disabled in the demo: every visitor shares the same account."
   },
   "Audit": {
     "title": "Audit log",
@@ -853,5 +860,10 @@
     "noDocs": "No documents for this person.",
     "openDocs": "Open documents",
     "edit": "Edit"
+  },
+  "Demo": {
+    "label": "Demo mode",
+    "body": "All data here is fictional, visible to every visitor, and reset every night. Invites, file uploads, deletes and account changes are disabled. Do not enter real data.",
+    "toMain": "Go to the main site →"
   }
 }

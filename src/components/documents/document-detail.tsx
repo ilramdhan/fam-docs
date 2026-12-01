@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { PREVIEWABLE } from "@/lib/docs";
 import { can, type Role } from "@/lib/rbac";
+import { DEMO } from "@/lib/demo";
 import { deleteDocument } from "@/server/actions/documents";
 import type { DocView } from "@/server/documents";
 import { DocumentFormDialog, EditDocumentDialog } from "./document-form";
@@ -55,7 +56,7 @@ export function DocumentDetail({ ctx, doc: raw, people: rows, links, role, userI
   const incomplete = doc.files.some((x) => !x.ready);
   const ready = doc.files.filter((x) => x.ready);
   const edit = can(role, "doc.create");
-  const removable = canRemove(doc, role, userId);
+  const removable = !DEMO && canRemove(doc, role, userId);
   const discard = incomplete && !can(role, "doc.delete");
   const person = people?.find((p) => p.id === doc.personId);
   const openPreview = async (id: string, n: number) => {
@@ -90,7 +91,7 @@ export function DocumentDetail({ ctx, doc: raw, people: rows, links, role, userI
             </Button>
           )}
           {edit && <Button variant="outline" onClick={() => setDialog("edit")}><Pencil data-icon="inline-start" aria-hidden />{t("detail.editButton")}</Button>}
-          {edit && !incomplete && <Button onClick={() => setDialog("renew")}><RefreshCw data-icon="inline-start" aria-hidden />{t("detail.renew")}</Button>}
+          {edit && !DEMO && !incomplete && <Button onClick={() => setDialog("renew")}><RefreshCw data-icon="inline-start" aria-hidden />{t("detail.renew")}</Button>}
         </>} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

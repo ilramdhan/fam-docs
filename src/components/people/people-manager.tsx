@@ -25,6 +25,7 @@ import type { GrantB64 } from "@/lib/crypto/keys";
 import { descendants, GENDERS, graph, relationError, sealProfile } from "@/lib/person";
 import { thumbnail } from "@/lib/photo";
 import { can, type Role } from "@/lib/rbac";
+import { DEMO } from "@/lib/demo";
 import { createPerson, deletePerson, updatePerson } from "@/server/actions/documents";
 
 const txt = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -87,7 +88,7 @@ export function PeopleTable({ familyId, grant, rows, role, back }: {
                                 <DropdownMenuContent align="end">
                                   <DropdownMenuGroup>
                                     <DropdownMenuItem onSelect={() => setEdit(p)}><Pencil aria-hidden />{f.t("people.edit")}</DropdownMenuItem>
-                                    <DropdownMenuItem variant="destructive" onSelect={() => setDel(p)}><Trash2 aria-hidden />{f.t("people.delete")}</DropdownMenuItem>
+                                    {!DEMO && <DropdownMenuItem variant="destructive" onSelect={() => setDel(p)}><Trash2 aria-hidden />{f.t("people.delete")}</DropdownMenuItem>}
                                   </DropdownMenuGroup>
                                 </DropdownMenuContent>
                               </DropdownMenu>

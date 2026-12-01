@@ -216,7 +216,7 @@ export function DeleteAccount({ email }: { email: string }) {
       }
       setErr(r.error === "LAST_OWNER"
         ? t("errors.LAST_OWNER", { n: "families" in r && Array.isArray(r.families) ? r.families.length : 1 })
-        : ["INVALID", "REAUTH"].includes(r.error) ? t(`errors.${r.error}`) : t("errors.GENERIC"));
+        : ["INVALID", "REAUTH", "DEMO"].includes(r.error) ? t(`errors.${r.error}`) : t("errors.GENERIC"));
     } catch { setErr(t("errors.GENERIC")); } finally { setBusy(false); }
   };
   const close = (o: boolean) => { setOpen(o); if (!o) { setTyped(""); setErr(""); } };

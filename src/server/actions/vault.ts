@@ -2,13 +2,14 @@
 
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
+import { getEnv } from "@/env";
 import { fromBase64, type Bytes } from "@/lib/crypto/codec";
 import { KDF_ALG, KDF_ITERATIONS, SALT_BYTES } from "@/lib/crypto/kdf";
 import { getDb } from "@/server/db";
 import { auditLogs, userKeys } from "@/server/db/schema";
 import { getSession, isFresh } from "@/server/session";
 
-type Result = { ok: true } | { error: "INVALID" | "EXISTS" | "NO_KEYS" | "REAUTH" };
+type Result = { ok: true } | { error: "INVALID" | "EXISTS" | "NO_KEYS" | "REAUTH" | "DEMO" };
 
 /**
  * Fresh session or null. Returns instead of redirecting: a redirect would navigate away and drop the in-memory
@@ -92,6 +93,7 @@ export async function saveVaultSetup(input: unknown): Promise<Result> {
  * server encrypts a nonce to public_key, client must return it decrypted.
  */
 export async function saveVaultRecovery(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return { error: "DEMO" };
   const s = await freshSession();
   if (!s) return { error: "REAUTH" };
   const p = RecoverInput.safeParse(input);

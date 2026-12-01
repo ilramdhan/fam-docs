@@ -33,6 +33,7 @@ Sumber kebenaran desain: `docs/SPEC.md`. File ini = progres + handoff antar sesi
 | 16 | Rombak total UI admin (shadcn dashboard-01), create/edit via dialog/drawer, unduh dokumen, salin link undangan | sonnet+opus | shadcn, frontend, accessibility, dataviz, playwright | ✅ done (PR feat/admin-dashboard-revamp) |
 | 16.1 | Fix UI pasca-Fase 16 (sidebar stabil, footer modal tetap, kontrol seragam, TOC legal), dokumen seluruh keluarga, kirim ulang undangan + alasan gagal email, QA browser, screenshot README | sonnet+opus | shadcn, accessibility, security-review, playwright | ✅ done (PR feat/ui-fixes-family-docs) |
 | 17 | Silsilah keluarga (relasi di profil terenkripsi, React Flow + dagre, foto thumbnail terenkripsi, field tambahan, panel dokumen per orang, ekspor PNG/print PDF) | opus+sonnet+haiku | security-review, sharp-edges, find-docs, accessibility | ✅ done (PR feat/family-tree) |
+| 18 | Instance demo publik (`DEMO_MODE`): 18a flag + guard server ✅ · 18b banner, prefill login/vault, tombol silang main↔demo, noindex · 18c reset malam (Neon branch reset + geser tanggal) | sonnet+opus | security-review | 🔄 18a+18b done (flag, guard server, banner, prefill, noindex, UI sembunyikan aksi terblokir, DEMO_URL/MAIN_URL); sisa 18c reset malam |
 
 ## Log
 - 2026-11-29 — Fase 0 selesai: SPEC.md disetujui (E2E zero-knowledge, Neon+R2+Resend, login email/2FA/passkey/Google, ID+EN, MVP lengkap).

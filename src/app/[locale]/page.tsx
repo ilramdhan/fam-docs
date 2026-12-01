@@ -11,6 +11,8 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { VaultStatus } from "@/components/vault-forms";
+import { getEnv } from "@/env";
+import { DEMO } from "@/lib/demo";
 import { getSession } from "@/server/session";
 import { KDF_ITERATIONS } from "@/lib/crypto/kdf";
 import { CATEGORIES } from "@/lib/docs";
@@ -45,6 +47,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const t = await getTranslations("Home");
   // Landing stays viewable when signed in; /dashboard does the vault setup/unlock redirects.
   const signedIn = Boolean(await getSession());
+  const demoUrl = DEMO ? undefined : getEnv().DEMO_URL;
 
   const stackItems = STACK.map(([name, icon]) => (
     <span key={name} className="flex h-12 items-center gap-2.5 rounded-full bg-card px-5 text-sm font-medium whitespace-nowrap dark:ring-1 dark:ring-border">
@@ -92,9 +95,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <>
                 <div data-hero-fade className="flex flex-wrap justify-center gap-3">
                   <Button asChild size="lg" className="press nudge rounded-full px-7"><Link href={`/${locale}/sign-in`}>{t("signIn")}<ArrowRight aria-hidden /></Link></Button>
-                  <Button asChild size="lg" variant="outline" className="press rounded-full px-7"><Link href={`/${locale}/sign-up`}>{t("signUp")}</Link></Button>
+                  {!DEMO && <Button asChild size="lg" variant="outline" className="press rounded-full px-7"><Link href={`/${locale}/sign-up`}>{t("signUp")}</Link></Button>}
+                  {demoUrl && <Button asChild size="lg" variant="outline" className="press rounded-full px-7"><a href={demoUrl}>{t("tryDemo")}</a></Button>}
                 </div>
-                <p data-hero-fade className="text-sm text-muted-foreground">{t("invite")}</p>
+                {!DEMO && <p data-hero-fade className="text-sm text-muted-foreground">{t("invite")}</p>}
               </>
             )}
           </div>
@@ -210,9 +214,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <>
                 <div className="flex flex-wrap gap-3">
                   <Button asChild size="lg" className="press nudge rounded-full bg-[#f2a541] px-7 text-[#1b2a4e] hover:bg-[#f2a541]/90"><Link href={`/${locale}/sign-in`}>{t("signIn")}<ArrowRight aria-hidden /></Link></Button>
-                  <Button asChild size="lg" variant="outline" className="press rounded-full border-white/30 bg-transparent px-7 text-white hover:bg-white/10 hover:text-white dark:border-white/30 dark:bg-transparent"><Link href={`/${locale}/sign-up`}>{t("signUp")}</Link></Button>
+                  {!DEMO && <Button asChild size="lg" variant="outline" className="press rounded-full border-white/30 bg-transparent px-7 text-white hover:bg-white/10 hover:text-white dark:border-white/30 dark:bg-transparent"><Link href={`/${locale}/sign-up`}>{t("signUp")}</Link></Button>}
+                  {demoUrl && <Button asChild size="lg" variant="outline" className="press rounded-full border-white/30 bg-transparent px-7 text-white hover:bg-white/10 hover:text-white dark:border-white/30 dark:bg-transparent"><a href={demoUrl}>{t("tryDemo")}</a></Button>}
                 </div>
-                <p className="text-sm text-white/60">{t("invite")}</p>
+                {!DEMO && <p className="text-sm text-white/60">{t("invite")}</p>}
               </>
             )}
           </div>

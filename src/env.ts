@@ -18,6 +18,15 @@ export const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   ALLOW_PUBLIC_SIGNUP: flag,
+  // Public demo instance: refuses invites, uploads, deletes and account changes; email + R2 deletes become no-ops.
+  DEMO_MODE: flag,
+  // Demo only: shared credentials prefilled on sign-in / unlock (public on purpose; never set on a real instance).
+  DEMO_EMAIL: z.email().optional(),
+  DEMO_PASSWORD: z.string().optional(),
+  DEMO_PASSPHRASE: z.string().optional(),
+  // Cross links: the real instance sets DEMO_URL ("Try the demo"), the demo sets MAIN_URL ("Go to the main site").
+  DEMO_URL: z.url().optional(),
+  MAIN_URL: z.url().optional(),
   APP_URL: z.url().optional(),
   // S3-compatible endpoint override (local minio / tests). Default: https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com
   R2_ENDPOINT: z.url().optional(),
@@ -41,6 +50,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   if (!env.APP_URL && source.NODE_ENV === "production") {
     throw new Error("Invalid environment variables:\n  - APP_URL: required in production (e.g. https://docs.example.com)");
   }
+  if (!env.DEMO_MODE) { env.DEMO_EMAIL = env.DEMO_PASSWORD = env.DEMO_PASSPHRASE = undefined; } // never leak into a real instance's HTML
   return env;
 }
 

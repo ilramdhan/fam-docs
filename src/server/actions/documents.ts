@@ -2,6 +2,7 @@
 
 import { and, eq, inArray, isNull, sql, TransactionRollbackError } from "drizzle-orm";
 import { z } from "zod";
+import { getEnv } from "@/env";
 import { fromBase64, type Bytes } from "@/lib/crypto/codec";
 import { CATEGORIES, datesError, ENVELOPE_OVERHEAD, MAX_CIPHER_BYTES, MAX_FILES, MIME_TYPES, objectKey } from "@/lib/docs";
 import { can, type Perm } from "@/lib/rbac";
@@ -13,7 +14,7 @@ import { deleteObjects, headSize, presignGet, presignPut } from "@/server/storag
 
 type Code =
   | "INVALID" | "REAUTH" | "NOT_FOUND" | "NEED_2FA" | "PENDING_KEY" | "FORBIDDEN" | "QUOTA" | "DATES"
-  | "UPLOAD_MISSING" | "STORAGE";
+  | "UPLOAD_MISSING" | "STORAGE" | "DEMO";
 type Result<T = object> = ({ ok: true } & T) | { error: Code };
 const fail = (error: Code) => ({ error }) as const;
 
@@ -88,6 +89,7 @@ export async function updatePerson(input: unknown): Promise<Result> {
 
 /** Soft delete: documents.person_id is restrict, so their documents keep pointing at the tombstone. */
 export async function deletePerson(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   return guarded(input, z.strictObject({ familyId: id, id }), "person.manage", async (tx, d, uid) => {
     const rows = await tx.update(persons).set({ deletedAt: new Date() })
       .where(and(eq(persons.id, d.id), eq(persons.familyId, d.familyId), isNull(persons.deletedAt))).returning({ id: persons.id });
@@ -115,6 +117,7 @@ const createSchema = z.strictObject({
  * that for incomplete documents); a cron sweep of old `pending` files can release them automatically (Phase 7).
  */
 export async function createDocument(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   return guarded(input, createSchema, "doc.create", async (tx, d, uid) => {
     if (datesError(d.issuedAt, d.expiresAt)) return fail("DATES");
     if (!(await livePerson(tx, d.familyId, d.personId))) return fail("NOT_FOUND");
@@ -152,6 +155,7 @@ function rolledBack(e: unknown): Result {
 
 /** Fresh 5-minute PUT URL for one still-pending file (call right before uploading it; also used to retry). */
 export async function uploadUrl(input: unknown): Promise<Result<{ url: string }>> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   return guarded(input, z.strictObject({ familyId: id, documentId: id, fileId: id }), "doc.create", async (tx, d, uid) => {
     // Creator only: another editor's PUT URL outlives confirmUpload (300 s) and could overwrite a ready file with junk.
     const [f] = await tx.select({ key: documentFiles.objectKey, size: documentFiles.sizeBytes }).from(documentFiles)
@@ -207,6 +211,7 @@ export async function updateDocument(input: unknown): Promise<Result> {
  * except the creator may discard their own *incomplete* upload (some file still pending) with just doc.create.
  */
 export async function deleteDocument(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
   const s = await session();
   if (!s) return fail("REAUTH");
   const p = z.strictObject({ familyId: id, id }).safeParse(input);
