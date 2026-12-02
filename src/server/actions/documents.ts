@@ -7,7 +7,9 @@ import { fromBase64, type Bytes } from "@/lib/crypto/codec";
 import { CATEGORIES, datesError, ENVELOPE_OVERHEAD, MAX_CIPHER_BYTES, MAX_FILES, MIME_TYPES, objectKey } from "@/lib/docs";
 import { can, type Perm } from "@/lib/rbac";
 import { getDb } from "@/server/db";
-import { auditLogs, documentFiles, documents, families, persons } from "@/server/db/schema";
+import { ANNIVERSARY_KINDS, MONTH_DAY_RE } from "@/lib/anniversaries";
+import { GEDCOM_MAX_PEOPLE, IMPORT_MAX_CHARS } from "@/lib/gedcom";
+import { auditLogs, documentFiles, documents, families, personReminders, persons } from "@/server/db/schema";
 import { requireFamily } from "@/server/family";
 import { getSession, isFresh } from "@/server/session";
 import { deleteObjects, headSize, presignGet, presignPut } from "@/server/storage";
@@ -82,6 +84,52 @@ export async function createPerson(input: unknown): Promise<Result> {
   });
 }
 
+const importSchema = z.strictObject({
+  familyId: id,
+  people: z.array(z.strictObject({ id, profile: z.string() })).min(1).max(GEDCOM_MAX_PEOPLE)
+    .refine((a) => new Set(a.map((x) => x.id)).size === a.length, "duplicate ids")
+    .refine((a) => a.reduce((n, x) => n + x.profile.length, 0) <= IMPORT_MAX_CHARS, "too large") // fits the 1 MB server-action body limit
+    .pipe(z.array(z.strictObject({ id, profile: envelope(48 * 1024) }))), // per item exactly as createPerson
+});
+
+/**
+ * Bulk create (GEDCOM import): all or nothing in one transaction, one audit row with the count only (no names, no ids).
+ * Any taken id (any family) rolls everything back → INVALID. Blocked in DEMO like deletePerson (the UI hides import there).
+ */
+export async function createPeople(input: unknown): Promise<Result<{ count: number }>> {
+  if (getEnv().DEMO_MODE) return fail("DEMO");
+  return guarded(input, importSchema, "person.manage", async (tx, d, uid) => {
+    const rows = await tx.insert(persons).values(d.people.map((x) => ({ id: x.id, familyId: d.familyId, encryptedProfile: x.profile })))
+      .onConflictDoNothing().returning({ id: persons.id });
+    if (rows.length !== d.people.length) tx.rollback();
+    await tx.insert(auditLogs).values(audit(d.familyId, uid, "person.import", "family", d.familyId, { count: rows.length }));
+    return { ok: true as const, count: rows.length };
+  }).catch(rolledBack);
+}
+
+const reminderSchema = z.strictObject({
+  familyId: id, personId: id, kind: z.enum(ANNIVERSARY_KINDS), monthDay: z.string().regex(MONTH_DAY_RE).nullable(),
+});
+
+/**
+ * Opt-in birthday / death-anniversary email for one person: stores ONLY `MM-DD` + kind (never name or year).
+ * monthDay null = opt out (row deleted). The client derives monthDay from the decrypted profile; the server can't check it.
+ */
+export async function setPersonReminder(input: unknown): Promise<Result> {
+  if (getEnv().DEMO_MODE) return fail("DEMO"); // shared demo account: every visitor's toggle would mail the demo inbox
+  return guarded(input, reminderSchema, "person.manage", async (tx, d, uid) => {
+    if (!(await livePerson(tx, d.familyId, d.personId))) return fail("NOT_FOUND");
+    if (d.monthDay === null) {
+      await tx.delete(personReminders).where(and(eq(personReminders.personId, d.personId), eq(personReminders.kind, d.kind)));
+    } else {
+      await tx.insert(personReminders).values({ personId: d.personId, familyId: d.familyId, kind: d.kind, monthDay: d.monthDay })
+        .onConflictDoUpdate({ target: [personReminders.personId, personReminders.kind], set: { monthDay: d.monthDay } });
+    }
+    await tx.insert(auditLogs).values(audit(d.familyId, uid, d.monthDay ? "person.reminder_on" : "person.reminder_off", "person", d.personId, { kind: d.kind }));
+    return { ok: true } as const;
+  });
+}
+
 export async function updatePerson(input: unknown): Promise<Result> {
   return guarded(input, personSchema, "person.manage", async (tx, d, uid) => {
     const rows = await tx.update(persons).set({ encryptedProfile: d.profile })
@@ -99,6 +147,7 @@ export async function deletePerson(input: unknown): Promise<Result> {
     const rows = await tx.update(persons).set({ deletedAt: new Date() })
       .where(and(eq(persons.id, d.id), eq(persons.familyId, d.familyId), isNull(persons.deletedAt))).returning({ id: persons.id });
     if (rows.length === 0) return fail("NOT_FOUND");
+    await tx.delete(personReminders).where(eq(personReminders.personId, d.id)); // no more emails about a tombstone
     await tx.insert(auditLogs).values(audit(d.familyId, uid, "person.delete", "person", d.id));
     return { ok: true } as const;
   });
@@ -153,7 +202,7 @@ export async function createDocument(input: unknown): Promise<Result> {
 }
 
 /** tx.rollback() throws TransactionRollbackError; that only happens on a taken (client-chosen) id. */
-function rolledBack(e: unknown): Result {
+function rolledBack(e: unknown): { readonly error: Code } {
   if (e instanceof TransactionRollbackError) return fail("INVALID");
   throw e;
 }

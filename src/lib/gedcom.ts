@@ -3,11 +3,13 @@ import { GENDERS, graph, profileSchema, type Profile } from "@/lib/person";
 /** GEDCOM 5.5.1 subset: INDI (NAME, SEX, BIRT DATE/PLAC, DEAT DATE, NOTE) and FAM (HUSB, WIFE, CHIL). No photos, no relation text. */
 export const GEDCOM_MAX_BYTES = 1024 * 1024;
 export const GEDCOM_MAX_PEOPLE = 500;
+/** createPeople: total base64 ciphertext per import, so one call stays under the default 1 MB server-action body. */
+export const IMPORT_MAX_CHARS = 900_000;
 
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const toGed = (iso: string) => `${+iso.slice(8, 10)} ${MON[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
 const fromGed = (s: string): string | undefined => {
-  const m = /^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/.exec(s.trim());
+  const m = /^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/.exec(s.trim()); // exact day only; ABT/BEF/partial → undefined
   const mi = m ? MON.indexOf(m[2]!.toUpperCase()) : -1;
   if (!m || mi < 0) return undefined;
   const iso = `${m[3]}-${String(mi + 1).padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;
@@ -63,11 +65,25 @@ export function exportGedcom(people: { id: string; p: Profile | null }[]): strin
 
 type Node = { tag: string; value: string; xref?: string; kids: Node[] };
 export type GedcomImport = { people: { id: string; profile: Profile }[]; skipped: number };
-export class GedcomError extends Error { constructor(public code: "TOO_BIG" | "TOO_MANY" | "EMPTY") { super(code); } }
+export class GedcomError extends Error { constructor(public code: "TOO_BIG" | "TOO_MANY" | "EMPTY" | "ENCODING") { super(code); } }
+
+/**
+ * Bytes → text. Only UTF-8 (with or without BOM) or plain ASCII is accepted: ANSEL/ANSI/UTF-16 files with non-ASCII
+ * bytes are refused (ENCODING) rather than silently turned into mojibake. ponytail: no ANSEL decoder; re-export as UTF-8.
+ */
+export function decodeGedcom(bytes: Uint8Array): string {
+  if (bytes.length > GEDCOM_MAX_BYTES) throw new GedcomError("TOO_BIG");
+  let text: string;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { throw new GedcomError("ENCODING"); }
+  const ascii = bytes.every((b) => b < 0x80);
+  const char = /^\s*1\s+CHAR\s+(\S+)/m.exec(text)?.[1]?.toUpperCase().replace(/-/g, "");
+  if (!ascii && char && char !== "UTF8") throw new GedcomError("ENCODING"); // declared ANSEL/ANSI but has 8-bit bytes
+  return text;
+}
 
 function parseTree(text: string): Node[] {
   const roots: Node[] = [], stack: Node[] = [];
-  for (const raw of text.replace(/^﻿/, "").split(/\r\n|\r|\n/)) {
+  for (const raw of text.replace(/^\uFEFF/, "").split(/\r\n|\r|\n/)) {
     const m = /^\s*(\d+)\s+(?:(@[^@\s]+@)\s+)?([A-Za-z_0-9]+)(?:\s(.*))?$/.exec(raw);
     if (!m) continue;
     const lvl = +m[1]!, n: Node = { tag: m[3]!.toUpperCase(), value: m[4] ?? "", xref: m[2], kids: [] };
@@ -82,14 +98,32 @@ function parseTree(text: string): Node[] {
 /** Value of a node joined with its CONT/CONC children. */
 const full = (n: Node) => n.kids.reduce((s, k) => (k.tag === "CONT" ? `${s}\n${k.value}` : k.tag === "CONC" ? s + k.value : s), n.value);
 const sub = (n: Node, tag: string) => n.kids.find((k) => k.tag === tag);
+const clean = (s: string) => s.replace(/\//g, " ").replace(/\s+/g, " ").trim();
 
-/** Never throws on content; throws GedcomError on size/people caps. Unknown tags ignored; invalid profiles skipped and counted. */
-export function importGedcom(text: string): GedcomImport {
+/** `1 NAME John /Doe/`; an empty NAME value falls back to its GIVN + SURN parts (some exporters write only those). */
+function nameOf(n: Node) {
+  const nm = sub(n, "NAME");
+  if (!nm) return "";
+  const part = (t: string) => { const x = sub(nm, t); return x ? full(x) : ""; };
+  return (clean(full(nm)) || clean(`${part("GIVN")} ${part("SURN")}`)).slice(0, 100);
+}
+
+export type NoteLabels = { birth: string; death: string };
+
+/**
+ * Never throws on content; throws GedcomError on size/people caps and encoding. Unknown tags ignored; invalid profiles
+ * skipped and counted. Only exact `D MON YYYY` dates become birthDate/deathDate (profile dates are full ISO days);
+ * approximate/partial ones (`ABT 1950`, `MAR 1950`, `BET … AND …`) are kept as note lines ("Lahir: ABT 1950") when the
+ * note still fits 1000 chars. `NOTE @N1@` pointers (Gramps) are resolved.
+ */
+export function importGedcom(input: string | Uint8Array, labels: NoteLabels = { birth: "Lahir", death: "Wafat" }): GedcomImport {
+  const text = typeof input === "string" ? input : decodeGedcom(input);
   if (new TextEncoder().encode(text).length > GEDCOM_MAX_BYTES) throw new GedcomError("TOO_BIG");
   const roots = parseTree(text);
   const indis = roots.filter((n) => n.tag === "INDI" && n.xref);
   if (!indis.length) throw new GedcomError("EMPTY");
   if (indis.length > GEDCOM_MAX_PEOPLE) throw new GedcomError("TOO_MANY");
+  const notes = new Map(roots.filter((n) => n.tag === "NOTE" && n.xref).map((n) => [n.xref!, full(n)]));
   const idOf = new Map(indis.map((n) => [n.xref!, crypto.randomUUID()]));
   const links = new Map<string, { parents: string[]; spouses: string[] }>([...idOf.values()].map((v) => [v, { parents: [], spouses: [] }]));
   for (const f of roots.filter((n) => n.tag === "FAM")) {
@@ -102,16 +136,21 @@ export function importGedcom(text: string): GedcomImport {
   let skipped = 0;
   for (const n of indis) {
     const id = idOf.get(n.xref!)!, l = links.get(id)!;
-    const name = full(sub(n, "NAME") ?? n).replace(/\//g, " ").replace(/\s+/g, " ").trim();
     const sx = sub(n, "SEX")?.value.trim().toLowerCase();
-    const birt = sub(n, "BIRT"), deat = sub(n, "DEAT"), note = sub(n, "NOTE");
+    const birt = sub(n, "BIRT"), deat = sub(n, "DEAT");
+    const rawDate = (e?: Node) => (e && sub(e, "DATE") ? full(sub(e, "DATE")!).trim() : "");
+    const bRaw = rawDate(birt), dRaw = rawDate(deat);
+    const birthDate = fromGed(bRaw), deathDate = fromGed(dRaw);
+    const noteText = n.kids.filter((k) => k.tag === "NOTE").map((k) => notes.get(k.value.trim()) ?? full(k)).join("\n").trim();
+    const extra = [bRaw && !birthDate && `${labels.birth}: ${bRaw}`, dRaw && !deathDate && `${labels.death}: ${dRaw}`].filter(Boolean).join("\n");
+    const withExtra = [noteText, extra].filter(Boolean).join("\n\n");
+    const note = withExtra.length <= 1000 ? withExtra : noteText.slice(0, 1000);
     const r = profileSchema.safeParse({
-      name: sub(n, "NAME") ? name : "",
+      name: nameOf(n),
       gender: (GENDERS as readonly string[]).includes(sx ?? "") ? sx : undefined,
-      birthDate: birt && sub(birt, "DATE") ? fromGed(sub(birt, "DATE")!.value) : undefined,
+      birthDate, deathDate,
       birthPlace: birt && sub(birt, "PLAC") ? full(sub(birt, "PLAC")!).trim().slice(0, 100) || undefined : undefined,
-      deathDate: deat && sub(deat, "DATE") ? fromGed(sub(deat, "DATE")!.value) : undefined,
-      notes: note ? full(note).trim().slice(0, 1000) || undefined : undefined,
+      notes: note || undefined,
       parents: [...new Set(l.parents)].slice(0, 2), spouses: [...new Set(l.spouses)].slice(0, 4),
     });
     if (r.success) people.push({ id, profile: r.data }); else skipped++;

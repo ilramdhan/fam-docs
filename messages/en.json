@@ -503,8 +503,13 @@
           "TOO_BIG": "The file is larger than 1 MB.",
           "TOO_MANY": "At most 500 people per file.",
           "EMPTY": "No readable people found in this file.",
-          "READ": "The file could not be read."
-        }
+          "READ": "The file could not be read.",
+          "ENCODING": "This file is not UTF-8 (for example ANSEL or ANSI). Export it again as UTF-8 and retry.",
+          "SEALED_TOO_BIG": "Too much data for one import (photos or long notes). Split the file and import the parts."
+        },
+        "noteBirth": "Born",
+        "noteDeath": "Died",
+        "atomic": "Everyone is added in one step: if anything fails, nobody is added."
       }
     },
     "back": "Back to family",
@@ -934,5 +939,23 @@
     "label": "Demo mode",
     "body": "All data here is fictional, visible to every visitor, and reset every night. Invites, file uploads, deletes and account changes are disabled. Do not enter real data.",
     "toMain": "Go to the main site →"
+  },
+  "Reminders": {
+    "anniversary": {
+      "title": "Upcoming birthdays & anniversaries",
+      "hint": "Next 30 days. Worked out on this device from the encrypted profiles.",
+      "empty": "Nothing in the next 30 days.",
+      "birthday": "Birthday",
+      "death": "Death anniversary",
+      "today": "Today",
+      "inDays": "In {n, plural, one {# day} other {# days}}",
+      "turns": "turns {n}",
+      "since": "{n, plural, one {# year} other {# years}}",
+      "emailTitle": "Email reminders",
+      "emailIntro": "Off by default. Turning one on stores only the day and month (no name, no year) on the server, so it can email \"a family member's birthday is in 7 days\". Emails go to owners, admins and editors with email reminders on.",
+      "emailFor": "Email reminder: {kind} of {name}",
+      "saved": "Saved.",
+      "error": "Could not save. Try again."
+    }
   }
 }

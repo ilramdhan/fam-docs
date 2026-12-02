@@ -5,7 +5,7 @@ import { accessError } from "@/lib/rbac";
 import { PDP_CONSENT_VERSION } from "@/lib/signup";
 import { getDb } from "@/server/db";
 import {
-  auditLogs, documentFiles, documents, families, familyKeyGrants, memberships, notificationPrefs, persons, userKeys, users,
+  auditLogs, documentFiles, documents, families, familyKeyGrants, memberships, notificationPrefs, personReminders, persons, userKeys, users,
 } from "@/server/db/schema";
 import { getSession, isFresh } from "@/server/session";
 
@@ -51,6 +51,7 @@ export async function GET() {
     .where(and(eq(familyKeyGrants.userId, uid), inArray(familyKeyGrants.familyId, ids))) : [];
   const ps = rIds.length ? await db.select().from(persons).where(inArray(persons.familyId, rIds)) : [];
   const ds = rIds.length ? await db.select().from(documents).where(inArray(documents.familyId, rIds)) : [];
+  const prs = rIds.length ? await db.select().from(personReminders).where(inArray(personReminders.familyId, rIds)) : [];
   const fs = rIds.length ? await db.select({
     id: documentFiles.id, documentId: documentFiles.documentId, objectKey: documentFiles.objectKey, sizeBytes: documentFiles.sizeBytes,
     mime: documentFiles.mimeType, encryptedName: documentFiles.encryptedName, position: documentFiles.position, status: documentFiles.status,
@@ -75,6 +76,8 @@ export async function GET() {
         id: p.id, encryptedProfile: b64(p.encryptedProfile), linkedToMe: p.linkedUserId === uid,
         createdAt: p.createdAt, updatedAt: p.updatedAt, deletedAt: p.deletedAt,
       })) : null,
+      // Opt-in anniversary emails: month-day + kind only (the plaintext the server holds about persons).
+      personReminders: readable.has(m.id) ? prs.filter((r) => r.familyId === m.id).map((r) => ({ personId: r.personId, kind: r.kind, monthDay: r.monthDay, createdAt: r.createdAt })) : null,
       documents: readable.has(m.id) ? ds.filter((d) => d.familyId === m.id).map((d) => ({
         id: d.id, personId: d.personId, category: d.category, issuedAt: d.issuedAt, expiresAt: d.expiresAt,
         renewedFromId: d.renewedFromId, createdAt: d.createdAt, updatedAt: d.updatedAt,

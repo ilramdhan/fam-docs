@@ -503,8 +503,13 @@
           "TOO_BIG": "File lebih dari 1 MB.",
           "TOO_MANY": "Maksimal 500 orang per file.",
           "EMPTY": "Tidak ada data orang yang dapat dibaca di file ini.",
-          "READ": "File tidak dapat dibaca."
-        }
+          "READ": "File tidak dapat dibaca.",
+          "ENCODING": "Berkas ini bukan UTF-8 (misalnya ANSEL atau ANSI). Ekspor ulang sebagai UTF-8 lalu coba lagi.",
+          "SEALED_TOO_BIG": "Data terlalu besar untuk sekali impor (foto atau catatan panjang). Pecah berkasnya lalu impor per bagian."
+        },
+        "noteBirth": "Lahir",
+        "noteDeath": "Wafat",
+        "atomic": "Semua orang ditambahkan sekaligus: bila ada yang gagal, tidak ada yang ditambahkan."
       }
     },
     "back": "Kembali ke keluarga",
@@ -934,5 +939,23 @@
     "label": "Mode demo",
     "body": "Semua data di sini fiktif, terlihat oleh semua pengunjung, dan direset setiap malam. Undangan, unggah file, hapus, dan perubahan akun dinonaktifkan. Jangan masukkan data asli.",
     "toMain": "Ke situs utama →"
+  },
+  "Reminders": {
+    "anniversary": {
+      "title": "Ulang tahun & peringatan mendatang",
+      "hint": "30 hari ke depan. Dihitung di perangkat ini dari profil terenkripsi.",
+      "empty": "Tidak ada dalam 30 hari ke depan.",
+      "birthday": "Ulang tahun",
+      "death": "Peringatan wafat",
+      "today": "Hari ini",
+      "inDays": "{n} hari lagi",
+      "turns": "genap {n} th",
+      "since": "{n} tahun",
+      "emailTitle": "Pengingat email",
+      "emailIntro": "Mati secara default. Bila dinyalakan, server hanya menyimpan tanggal dan bulan (tanpa nama, tanpa tahun) agar bisa mengirim email \"ulang tahun anggota keluarga 7 hari lagi\". Email dikirim ke owner, admin, dan editor yang pengingat emailnya aktif.",
+      "emailFor": "Pengingat email: {kind} {name}",
+      "saved": "Tersimpan.",
+      "error": "Gagal menyimpan. Coba lagi."
+    }
   }
 }
