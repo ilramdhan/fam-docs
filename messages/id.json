@@ -449,6 +449,37 @@
         "zoom": "Perbesar",
         "apply": "Terapkan",
         "cancel": "Batal"
+      },
+      "suggest": "Saran dari pohon: {label}",
+      "suggestUse": "Pakai",
+      "computed": "Dihitung dari pohon",
+      "dup": "Sudah ada orang bernama sama dengan data lahir yang sama: {names}. Pastikan ini bukan data ganda.",
+      "deceased": "Alm.",
+      "age": "{n} th",
+      "ageAtDeath": "wafat usia {n} th",
+      "discard": {
+        "title": "Buang perubahan?",
+        "description": "Perubahan yang belum disimpan akan hilang.",
+        "confirm": "Buang",
+        "keep": "Lanjut mengedit"
+      },
+      "gedcom": {
+        "export": "Ekspor GEDCOM",
+        "import": "Impor GEDCOM",
+        "exportEmpty": "Belum ada orang untuk diekspor.",
+        "exported": "File GEDCOM diunduh. Isinya tidak terenkripsi.",
+        "previewTitle": "Impor GEDCOM",
+        "preview": "{count} orang akan ditambahkan.",
+        "previewSkipped": " {skipped} entri dilewati karena tidak valid.",
+        "confirm": "Impor",
+        "progress": "Mengimpor {done} dari {total}…",
+        "done": "{count} orang diimpor.",
+        "errors": {
+          "TOO_BIG": "File lebih dari 1 MB.",
+          "TOO_MANY": "Maksimal 500 orang per file.",
+          "EMPTY": "Tidak ada data orang yang dapat dibaca di file ini.",
+          "READ": "File tidak dapat dibaca."
+        }
       }
     },
     "back": "Kembali ke keluarga",
@@ -602,7 +633,8 @@
     },
     "combobox": {
       "search": "Cari atau ketik sendiri…",
-      "use": "Gunakan “{value}”"
+      "use": "Gunakan “{value}”",
+      "family": "Dipakai di keluarga ini"
     }
   },
   "Settings": {

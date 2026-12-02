@@ -7,15 +7,18 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 
 /** Searchable single-value picker that also accepts free text. Submits `name=value` via a hidden input. */
-export function Combobox({ id, name, options, defaultValue = "", maxLength, placeholder, searchLabel, freeLabel, describedBy }: {
-  id: string; name: string; options: readonly string[]; defaultValue?: string; maxLength: number;
+export function Combobox({ id, name, options, preferred = [], preferredLabel, value, onChange, maxLength, placeholder, searchLabel, freeLabel, describedBy }: {
+  id: string; name: string; options: readonly string[]; maxLength: number;
+  /** Controlled value. */ value: string; onChange: (v: string) => void;
+  /** Listed first under `preferredLabel` (e.g. values already used in this family); removed from `options`. */
+  preferred?: readonly string[]; preferredLabel?: string;
   placeholder: string; searchLabel: string; freeLabel: (v: string) => string; describedBy?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(defaultValue);
   const [q, setQ] = useState("");
   const typed = q.trim().slice(0, maxLength);
-  const pick = (v: string) => { setValue(v); setOpen(false); };
+  const pick = (v: string) => { onChange(v); setOpen(false); };
+  const rest = preferred.length ? options.filter((o) => !preferred.includes(o)) : options;
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setQ(""); }}>
       <input type="hidden" name={name} value={value} />
@@ -32,9 +35,16 @@ export function Combobox({ id, name, options, defaultValue = "", maxLength, plac
           <CommandList id={`${id}-list`}>
             <CommandEmpty>{typed ? null : "—"}</CommandEmpty>
             <CommandGroup>
-              {typed && !options.includes(typed) && <CommandItem value={`__free ${typed}`} className="min-h-11" onSelect={() => pick(typed)}>{freeLabel(typed)}</CommandItem>}
+              {typed && !options.includes(typed) && !preferred.includes(typed) && <CommandItem value={`__free ${typed}`} className="min-h-11" onSelect={() => pick(typed)}>{freeLabel(typed)}</CommandItem>}
               {value && <CommandItem value="__clear" className="min-h-11 text-muted-foreground" onSelect={() => pick("")}>—</CommandItem>}
-              {options.map((o) => <CommandItem key={o} value={o} className="min-h-11" data-checked={o === value} onSelect={() => pick(o)}>{o}</CommandItem>)}
+            </CommandGroup>
+            {preferred.length > 0 && (
+              <CommandGroup heading={preferredLabel}>
+                {preferred.map((o) => <CommandItem key={`p-${o}`} value={o} className="min-h-11" data-checked={o === value} onSelect={() => pick(o)}>{o}</CommandItem>)}
+              </CommandGroup>
+            )}
+            <CommandGroup>
+              {rest.map((o) => <CommandItem key={o} value={o} className="min-h-11" data-checked={o === value} onSelect={() => pick(o)}>{o}</CommandItem>)}
             </CommandGroup>
           </CommandList>
         </Command>
