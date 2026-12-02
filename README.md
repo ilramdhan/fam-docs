@@ -142,6 +142,7 @@ Encrypted, so the server only sees ciphertext:
 
 Stored in plaintext so reminders and dashboards work:
 - Document category, issue and expiry dates, reminder settings
+- Only for people whose birthday/anniversary email reminder is switched on (off by default): day and month of that date, no year, no name
 - File size, MIME type and timestamps
 - Family name
 - Your account email and display name

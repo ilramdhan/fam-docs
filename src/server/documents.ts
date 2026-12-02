@@ -5,7 +5,7 @@ import { z } from "zod";
 import { toBase64 } from "@/lib/crypto/codec";
 import type { Perm } from "@/lib/rbac";
 import { getDb } from "@/server/db";
-import { documentFiles, documents, families, persons } from "@/server/db/schema";
+import { documentFiles, documents, families, personReminders, persons } from "@/server/db/schema";
 import { myGrant, requireFamily } from "@/server/family";
 import { requireSession } from "@/server/session";
 import { vaultPage } from "@/server/vault";
@@ -37,6 +37,12 @@ export async function personsOf(familyId: string) {
   const rows = await getDb().select({ id: persons.id, profile: persons.encryptedProfile, deletedAt: persons.deletedAt })
     .from(persons).where(eq(persons.familyId, familyId)).orderBy(asc(persons.createdAt));
   return rows.map((p) => ({ id: p.id, profile: toBase64(p.profile), deleted: p.deletedAt !== null }));
+}
+
+/** Opt-in anniversary email rows (month-day + kind only) of live persons. */
+export async function personRemindersOf(familyId: string) {
+  return getDb().select({ personId: personReminders.personId, kind: personReminders.kind, monthDay: personReminders.monthDay })
+    .from(personReminders).where(eq(personReminders.familyId, familyId));
 }
 
 const docCols = {

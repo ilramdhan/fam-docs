@@ -53,6 +53,7 @@ Pengendali dan server hanya menyimpan ciphertext untuk data ini. Mereka tidak da
 | Tautan akun Google dan token OAuth (token disimpan terenkripsi di server), hanya bila Anda memilih masuk dengan Google | Masuk dengan Google |
 | Kategori dokumen (mis. "SIM"), tanggal terbit dan kedaluwarsa | Daftar, filter, dan pengingat kedaluwarsa |
 | Pengaturan pengingat dan catatan pengingat yang sudah dikirim | Menentukan kapan pengingat dikirim dan mencegah pengiriman ganda |
+| **Hanya bila dinyalakan untuk seseorang:** tanggal dan bulan (`MM-DD`, tanpa tahun) ulang tahun atau tanggal wafat orang tersebut, jenisnya (ulang tahun atau peringatan wafat) dan ID internal person; tidak pernah namanya | Pengingat email ulang tahun dan peringatan wafat (mati secara default) |
 | Ukuran file, tipe file (MIME), cap waktu | Kuota penyimpanan, validasi, pengurutan |
 | Nama keluarga (**tidak terenkripsi**; hindari nama lengkap atau detail sensitif), keanggotaan, dan peran dalam keluarga | Kontrol akses, tampilan, email undangan |
 | Undangan (email dan token undangan dalam bentuk hash) | Mengundang anggota keluarga |
@@ -94,11 +95,14 @@ Penggunaan dan transfer informasi yang diterima FamDocs dari Google API mematuhi
 |---|---|---|
 | Menyediakan brankas, penyimpanan, dan fitur berbagi | Bagian 3.1 dan 3.2 | Pelaksanaan layanan yang Anda minta (perjanjian) dan persetujuan Anda |
 | Mengirim pengingat kedaluwarsa | Kategori, tanggal kedaluwarsa, alamat email | Persetujuan Anda (melalui pengaturan pengingat) dan pelaksanaan perjanjian |
+| Mengirim pengingat ulang tahun / peringatan wafat (opt-in per orang) | Tanggal dan bulan, jenis, ID person, alamat email | Persetujuan Anda (menyalakannya per orang) dan pelaksanaan perjanjian |
 | Masuk dan verifikasi dua langkah | Akun, kredensial, sesi | Pelaksanaan perjanjian |
 | Keamanan, pencegahan penyalahgunaan, jejak audit | Catatan audit, alamat IP sesi, catatan rate limit | Kepentingan sah pengendali untuk mengamankan layanan |
 | Menyimpan bukti persetujuan | Versi dan waktu persetujuan | Kewajiban hukum / kepentingan sah |
 
 **Email pengingat** hanya berisi kategori dokumen dan tanggal (misalnya: "- 1 dokumen SIM, kedaluwarsa 12 Des 2026"). Email tidak pernah berisi nama, nomor dokumen, atau detail lainnya, hanya tautan ke aplikasi. Pengingat dikirim ke pemilik, admin, dan editor keluarga, serta ke pengguna yang tertaut pada person pemilik dokumen, selama alamat email mereka terverifikasi dan pengingat email aktif.
+
+**Pengingat ulang tahun dan peringatan wafat** mati secara default. Daftar tanggal mendatang di aplikasi dihitung di browser Anda dari profil terenkripsi, dan server tidak mengetahui apa pun darinya. Hanya bila seseorang yang berwenang mengelola orang menyalakan pengingat email untuk seseorang, browser mengirim tanggal dan bulan tanggal tersebut (misalnya `12-05`, tanpa tahun, tanpa nama) ke server. Email kemudian hanya berbunyi "Ulang tahun anggota keluarga: dalam 7 hari (5 Des)" atau "hari ini", dengan tautan ke aplikasi. Mematikannya, menghapus orang tersebut, atau menghapus keluarga langsung menghapus tanggal dan bulan yang tersimpan.
 
 ## 5. Sub-prosesor
 
@@ -126,6 +130,7 @@ Sebagian sub-prosesor memproses data di luar Indonesia (Amerika Serikat, Singapu
 | Dokumen yang dihapus | Dihapus segera dari basis data; file terenkripsinya dihapus dari penyimpanan segera setelahnya (bila penghapusan gagal, ciphertext yatim dapat tersisa tanpa dapat dibaca) |
 | Sesi dan token verifikasi yang kedaluwarsa | Dihapus setelah kedaluwarsa |
 | Unggahan tertunda yang ditinggalkan | Dihapus setelah 1 hari |
+| Tanggal dan bulan pengingat ulang tahun / peringatan wafat | Sampai dimatikan, orangnya dihapus, atau keluarganya dihapus; catatan email peringatan yang sudah dikirim dihapus 30 hari setelah tanggalnya |
 | Data akun dan file terenkripsi | Sampai Anda menghapus akun (atau pengendali menutup instance) |
 | Cadangan | Tidak ada cadangan terpisah selain jendela pemulihan point-in-time dari penyedia basis data (Neon), paling lama 7 hari; setelah itu data yang dihapus hilang |
 

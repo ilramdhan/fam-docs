@@ -53,6 +53,7 @@ The controller and the server hold only ciphertext for these items. They cannot 
 | Google account link and OAuth tokens (tokens stored encrypted on the server), only if you choose Google sign-in | Sign in with Google |
 | Document category (e.g. "SIM"), issue and expiry dates | Listing, filtering, and expiry reminders |
 | Reminder settings and a record of reminders already sent | Deciding when to remind you and avoiding duplicates |
+| **Only if switched on for a person:** day and month (`MM-DD`, no year) of that person's birthday or date of death, the kind (birthday or death anniversary) and the person's internal ID; never the name | Birthday and death-anniversary email reminders (off by default) |
 | File size, file type (MIME), timestamps | Storage quota, validation, sorting |
 | Family name (**not encrypted**; avoid putting full names or other sensitive details in it), membership and roles | Access control, display, invitation emails |
 | Invitations (email and a hashed invitation token) | Inviting family members |
@@ -94,11 +95,14 @@ FamDocs' use and transfer of information received from Google APIs adheres to th
 |---|---|---|
 | Provide the vault, storage, and sharing features | Section 3.1 and 3.2 | Performance of the service you requested (contract/agreement) and your consent |
 | Send expiry reminders | Category, expiry date, email address | Your consent (via reminder settings) and contract performance |
+| Send birthday / death-anniversary reminders (opt-in per person) | Day and month, kind, person ID, email address | Your consent (switching it on per person) and contract performance |
 | Sign-in and two-factor authentication | Account, credentials, sessions | Contract performance |
 | Security, abuse prevention, audit trail | Audit logs, session IP addresses, rate-limit records | Legitimate interest of the controller in securing the service |
 | Keeping proof of consent | Consent version and time | Legal obligation / legitimate interest |
 
 **Reminder emails** contain only the document category and date (for example: "- 1 SIM document, expires 12 Dec 2026"). They never contain names, document numbers, or other details, only a link to the app. Reminders go to family owners, admins and editors, and to the user linked to the document holder's person record, as long as their email is verified and email reminders are on.
+
+**Birthday and death-anniversary reminders** are off by default. The list of upcoming dates in the app is computed in your browser from the encrypted profiles, and the server learns nothing from it. Only when someone who may manage people switches on an email reminder for a person does the browser send the day and month of that date (for example `12-05`, no year, no name) to the server. The email then says only "A family member's birthday: in 7 days (5 Dec)" or "today", with a link to the app. Switching it off, deleting the person, or deleting the family removes the stored day and month at once.
 
 ## 5. Sub-processors
 
@@ -126,6 +130,7 @@ Some sub-processors process data outside Indonesia (United States, Singapore, an
 | Deleted documents | Removed from the database immediately; their encrypted files are deleted from storage right after (if that deletion fails, unreadable orphan ciphertext may remain) |
 | Expired sessions and verification tokens | Deleted once expired |
 | Abandoned pending uploads | Deleted after 1 day |
+| Birthday / death-anniversary reminder day and month | Until switched off, the person is deleted, or the family is deleted; the record of sent anniversary emails is deleted 30 days after the date |
 | Account data and encrypted files | Until you delete your account (or the controller closes the instance) |
 | Backups | No separate backups beyond the database provider's point-in-time restore window (Neon), at most 7 days; after that, deleted data is gone |
 

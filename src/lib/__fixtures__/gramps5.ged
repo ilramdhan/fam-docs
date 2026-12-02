@@ -1,0 +1,93 @@
+0 HEAD
+1 SOUR Gramps
+2 VERS 5.1.6
+2 NAME Gramps
+1 DATE 2 DEC 2026
+2 TIME 10:00:00
+1 SUBM @SUBM@
+1 FILE /home/user/family.ged
+1 COPR Copyright (c) 2026 Family.
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG English
+0 @SUBM@ SUBM
+1 NAME Family Archivist
+0 @I0000@ INDI
+1 NAME Hendrik /Wijaya/
+2 GIVN Hendrik
+2 SURN Wijaya
+1 SEX M
+1 BIRT
+2 TYPE Birth of Hendrik Wijaya
+2 DATE 14 AUG 1931
+2 PLAC Semarang, Jawa Tengah
+1 DEAT
+2 TYPE Death of Hendrik Wijaya
+2 DATE ABT 2001
+1 FAMS @F0000@
+1 FAMS @F0001@
+1 NOTE @N0000@
+1 OBJE @O0000@
+1 CHAN
+2 DATE 2 DEC 2026
+3 TIME 09:12:44
+0 @I0001@ INDI
+1 NAME Sri /Lestari/
+2 GIVN Sri
+2 SURN Lestari
+1 SEX F
+1 BIRT
+2 DATE MAR 1935
+1 FAMS @F0000@
+0 @I0002@ INDI
+1 NAME Maria /Gonçalves/
+2 GIVN Maria
+2 SURN Gonçalves
+1 SEX F
+1 BIRT
+2 DATE BET 1940 AND 1945
+1 FAMS @F0001@
+0 @I0003@ INDI
+1 NAME Budi /Wijaya/
+1 SEX M
+1 BIRT
+2 DATE 1 FEB 1960
+2 SOUR @S0000@
+3 PAGE p. 12
+1 FAMC @F0000@
+0 @I0004@ INDI
+1 NAME Ana /Wijaya/
+1 SEX F
+1 BIRT
+2 DATE 1965
+1 FAMC @F0001@
+0 @I0005@ INDI
+1 NAME
+2 GIVN Ketut
+2 SURN Arsa
+1 SEX U
+1 FAMC @F0002@
+0 @F0000@ FAM
+1 HUSB @I0000@
+1 WIFE @I0001@
+1 CHIL @I0003@
+1 MARR
+2 DATE 1958
+0 @F0001@ FAM
+1 HUSB @I0000@
+1 WIFE @I0002@
+1 CHIL @I0004@
+0 @F0002@ FAM
+1 WIFE @I0004@
+1 CHIL @I0005@
+0 @N0000@ NOTE Served as a teacher in Semarang
+1 CONC  for thirty years.
+1 CONT Retired to Salatiga.
+0 @O0000@ OBJE
+1 FILE photos/hendrik.jpg
+2 FORM jpg
+0 @S0000@ SOUR
+1 TITL Parish register
+0 TRLR

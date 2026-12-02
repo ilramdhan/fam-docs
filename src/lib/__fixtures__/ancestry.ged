@@ -1,0 +1,65 @@
+﻿0 HEAD
+1 SOUR Ancestry.com Family Trees
+2 VERS (2010.3)
+2 NAME Ancestry.com Member Trees
+2 CORP Ancestry.com
+1 DATE 2 Dec 2026
+1 GEDC
+2 VERS 5.5
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @P1@ INDI
+1 _UID 6A3F1E3C2B9D4E2F8A1B0C9D8E7F6A5B
+1 NAME John /Doe/
+2 GIVN John
+2 SURN Doe
+1 SEX M
+1 BIRT
+2 DATE 3 Mar 1950
+2 PLAC Boston, Suffolk, Massachusetts, USA
+1 DEAT
+2 DATE BEF 2020
+1 NOTE John was the eldest of four children and moved west after the war, where he w
+2 CONC orked as a carpenter.
+2 CONT He loved fishing.
+1 OBJE
+2 FILE https://www.ancestry.com/mediaui-viewer/tree/1/person/1/media/abc
+2 FORM jpg
+2 TITL John portrait
+1 SOUR @S1@
+2 PAGE Year: 1950; Census Place: Boston
+2 _APID 1,2442::1234
+1 FAMS @F1@
+0 @P2@ INDI
+1 _UID 7B4F2E3D2C9D4E2F8A1B0C9D8E7F6A5C
+1 NAME Jane /Smith/
+2 GIVN Jane
+2 SURN Smith
+1 SEX F
+1 BIRT
+2 DATE AFT 1952
+1 FAMS @F1@
+0 @P3@ INDI
+1 NAME Mary Ann /Doe/
+1 SEX F
+1 BIRT
+2 DATE 29 Feb 1980
+1 DEAT
+2 DATE 1 Jan 2020
+1 FAMC @F1@
+0 @P4@ INDI
+1 NAME Unknown /Doe/
+1 BIRT
+2 DATE 31 Feb 1981
+1 FAMC @F1@
+0 @F1@ FAM
+1 HUSB @P1@
+1 WIFE @P2@
+1 MARR
+2 DATE 12 Jun 1975
+1 CHIL @P3@
+1 CHIL @P4@
+0 @S1@ SOUR
+1 TITL 1950 United States Federal Census
+1 _APID 1,2442::0
+0 TRLR

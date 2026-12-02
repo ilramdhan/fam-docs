@@ -9,9 +9,9 @@ import { BusyLabel, useRun } from "@/components/family-forms";
 import { FormActions, FormAlert } from "@/components/form-ui";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { exportGedcom, GEDCOM_MAX_BYTES, GedcomError, importGedcom, type GedcomImport } from "@/lib/gedcom";
+import { exportGedcom, GEDCOM_MAX_BYTES, GedcomError, IMPORT_MAX_CHARS, importGedcom, type GedcomImport } from "@/lib/gedcom";
 import { sealProfile, type Profile } from "@/lib/person";
-import { createPerson } from "@/server/actions/documents";
+import { createPeople } from "@/server/actions/documents";
 
 /** Plaintext download built in the browser: the file is NOT encrypted (the toast says so). */
 export function GedcomExport({ people }: { people: { id: string; p: Profile | null }[] }) {
@@ -41,7 +41,7 @@ export function GedcomImportButton({ familyId, vaultKey }: { familyId: string; v
     if (!file) return;
     try {
       if (file.size > GEDCOM_MAX_BYTES) throw new GedcomError("TOO_BIG");
-      setData(importGedcom(await file.text()));
+      setData(importGedcom(new Uint8Array(await file.arrayBuffer()), { birth: f.t("people.gedcom.noteBirth"), death: f.t("people.gedcom.noteDeath") }));
       setDone(0); setErr("");
     } catch (x) {
       setData(null);
@@ -50,11 +50,16 @@ export function GedcomImportButton({ familyId, vaultKey }: { familyId: string; v
   };
   const total = data?.people.length ?? 0;
   const run = () => data && void f.run(async () => {
+    setErr("");
+    // Seal locally (progress), then one atomic server call: everyone is added or nobody is.
+    const people: { id: string; profile: string }[] = [];
     for (const [i, x] of data.people.entries()) {
-      const r = await createPerson({ familyId, id: x.id, profile: await sealProfile(vaultKey, x.id, x.profile) });
-      if ("error" in r) return r;
+      people.push({ id: x.id, profile: await sealProfile(vaultKey, x.id, x.profile) });
       setDone(i + 1);
     }
+    if (people.reduce((n, x) => n + x.profile.length, 0) > IMPORT_MAX_CHARS) { setErr(f.t("people.gedcom.errors.SEALED_TOO_BIG")); return { error: "INVALID" }; }
+    const r = await createPeople({ familyId, people });
+    if ("error" in r) return r;
     setData(null);
   }, { ok: f.t("people.gedcom.done", { count: total }) });
 
@@ -67,13 +72,14 @@ export function GedcomImportButton({ familyId, vaultKey }: { familyId: string; v
           <p role="status" className="text-sm">
             {f.t("people.gedcom.preview", { count: total })}{data && data.skipped > 0 && f.t("people.gedcom.previewSkipped", { skipped: data.skipped })}
           </p>
+          <p className="text-sm text-muted-foreground">{f.t("people.gedcom.atomic")}</p>
           {f.busy && (
             <div className="flex flex-col gap-2">
               <Progress value={total ? (done / total) * 100 : 0} aria-label={f.t("people.gedcom.progress", { done, total })} />
               <p role="status" className="text-sm text-muted-foreground">{f.t("people.gedcom.progress", { done, total })}</p>
             </div>
           )}
-          <FormAlert msg={f.error || err} />
+          <FormAlert msg={err || f.error} />
           <FormActions className="md:justify-end">
             <Button type="button" variant="outline" disabled={f.busy} onClick={close}>{f.t("cancel")}</Button>
             <Button type="button" disabled={f.busy || total === 0} onClick={run}><BusyLabel busy={f.busy}>{f.t("people.gedcom.confirm")}</BusyLabel></Button>

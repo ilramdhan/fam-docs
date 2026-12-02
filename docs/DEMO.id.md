@@ -96,7 +96,7 @@ Lakukan di domain demo, dengan `DEMO_MODE=false` dan `DATABASE_URL` = branch **`
 2. **Buat passphrase brankas**, mis. `demo passphrase famdocs`. Unduh kit pemulihan dan simpan **untuk Anda sendiri** (jika snapshot perlu diperbaiki).
 3. **Jangan aktifkan 2FA atau passkey** untuk akun ini. Pengunjung tidak punya kode TOTP Anda.
 4. **Buat keluarga**, mis. "Keluarga Santoso (Demo)". **Jangan centang "wajib 2FA"**.
-5. Isi orang dan dokumen. **Cara cepat:** jalankan seeder otomatis [`scripts/demo-seed`](../scripts/demo-seed/README.md) (9 + 2 orang dengan silsilah, 19 dokumen + 1 perpanjangan, semua fiktif; ~2 menit). Langkah 5–6 di bawah adalah cara manualnya.
+5. Isi orang dan dokumen. **Cara cepat:** jalankan seeder otomatis [`scripts/demo-seed`](../scripts/demo-seed/README.md) (jalankan `pnpm install` di root repo dulu: seeder memakai helper `e2e/people-ui.ts` dan label dari `messages/*.json`; gunakan pnpm repo ini) (9 + 2 orang dengan silsilah, 19 dokumen + 1 perpanjangan, semua fiktif; ~2 menit). Langkah 5–6 di bawah adalah cara manualnya.
    Tambahkan **orang** (4–6 orang dengan relasi untuk silsilah, beri foto fiktif/ilustrasi).
 6. Tambahkan **dokumen** dengan file contoh (gambar/PDF palsu bertanda "CONTOH"/"SPECIMEN"), sebar tanggal kedaluwarsa:
    - sudah lewat (mis. 10 hari lalu),

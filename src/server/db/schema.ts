@@ -319,6 +319,47 @@ export const notificationPrefs = pgTable("notification_prefs", {
     AND array_position(${t.reminderDays}, NULL) IS NULL AND 0 <= ALL(${t.reminderDays}) AND 365 >= ALL(${t.reminderDays})`),
 ]);
 
+/**
+ * Phase 21B: opt-in birthday / death-anniversary email reminders. Holds ONLY month-day + kind per person (no name,
+ * no year); the real dates stay in the encrypted profile. A row exists only while someone with person.manage has
+ * switched the reminder on; the client keeps it in sync with the profile (see UpcomingDates).
+ */
+export const personReminders = pgTable(
+  "person_reminders",
+  {
+    personId: uuid("person_id").notNull().references(() => persons.id, { onDelete: "cascade" }),
+    familyId: uuid("family_id").notNull().references(() => families.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["birthday", "death"] }).notNull(),
+    monthDay: text("month_day").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.personId, t.kind] }),
+    index("person_reminders_month_day_idx").on(t.monthDay),
+    index("person_reminders_family_id_idx").on(t.familyId),
+    check("person_reminders_kind_valid", sql`${t.kind} IN ('birthday', 'death')`),
+    check("person_reminders_month_day_valid", sql`${t.monthDay} ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'`),
+  ],
+);
+
+/** Claim-then-send dedupe for anniversary emails, per recipient + occurrence + step (same pattern as reminder_logs). */
+export const personReminderLogs = pgTable(
+  "person_reminder_logs",
+  {
+    id: id(),
+    personId: uuid("person_id").notNull().references(() => persons.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["birthday", "death"] }).notNull(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    occursOn: date("occurs_on", { mode: "string" }).notNull(),
+    daysBefore: integer("days_before").notNull(),
+    sentAt: ts("sent_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("person_reminder_logs_uq").on(t.personId, t.kind, t.userId, t.occursOn, t.daysBefore),
+    index("person_reminder_logs_user_id_idx").on(t.userId),
+  ],
+);
+
 // Append-only (see audit_append_only migration). No FKs on purpose.
 export const auditLogs = pgTable(
   "audit_logs",

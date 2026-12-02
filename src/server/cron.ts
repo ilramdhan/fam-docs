@@ -5,7 +5,11 @@ import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, notExists, 
 import type { Category } from "@/lib/docs";
 import { addDays, daysLeft, DEFAULT_REMINDER_DAYS, digestEmail, EMAIL_CAP, MAX_REMINDER_DAY, threshold, utcToday } from "@/lib/reminders";
 import { getDb } from "@/server/db";
-import { auditLogs, documentFiles, documents, families, invitations, memberships, notificationPrefs, persons, reminderLogs, sessions, users, verifications } from "@/server/db/schema";
+import { ANNIVERSARY_STEPS, anniversaryEmail, dueMonthDays, nextOccurrence, type AnniversaryKind } from "@/lib/anniversaries";
+import {
+  auditLogs, documentFiles, documents, families, invitations, memberships, notificationPrefs, personReminderLogs, personReminders, persons,
+  reminderLogs, sessions, users, verifications,
+} from "@/server/db/schema";
 import { sendEmail } from "@/server/email";
 import { deleteObjects } from "@/server/storage";
 
@@ -144,6 +148,58 @@ export async function sendReminders(deadline: number, appUrl: string) {
   return { scanned, due: byUser.size, sent, failed, deferred };
 }
 
+/**
+ * Opt-in birthday / death-anniversary emails (Phase 21B). Input is only `person_reminders` (person id, kind, MM-DD):
+ * no name, no year. Recipients and prefs exactly as document reminders (active owner/admin/editor + linked user,
+ * verified email, email reminders on); deleted persons/families skipped. Steps: 7 days before + the day, catch-up via
+ * `threshold`. Same claim-then-send dedupe on (person, kind, user, occurrence, step). `cap` = what's left of the run's
+ * email budget. ponytail: one query for all due rows (≤ 9 month-days × family scale); page it if that ever grows.
+ */
+export async function sendAnniversaries(deadline: number, appUrl: string, cap: number = EMAIL_CAP) {
+  const db = getDb();
+  const today = utcToday();
+  const rows = await db.select({
+    personId: personReminders.personId, kind: personReminders.kind, md: personReminders.monthDay,
+    userId: users.id, email: users.email, locale: users.locale,
+  }).from(personReminders)
+    .innerJoin(persons, and(eq(persons.id, personReminders.personId), eq(persons.familyId, personReminders.familyId), isNull(persons.deletedAt)))
+    .innerJoin(families, and(eq(families.id, personReminders.familyId), isNull(families.deletedAt)))
+    .innerJoin(memberships, and(eq(memberships.familyId, personReminders.familyId), eq(memberships.status, "active"),
+      or(inArray(memberships.role, ["owner", "admin", "editor"]), eq(memberships.userId, persons.linkedUserId))))
+    .innerJoin(users, and(eq(users.id, memberships.userId), eq(users.emailVerified, true)))
+    .leftJoin(notificationPrefs, eq(notificationPrefs.userId, users.id))
+    .where(and(inArray(personReminders.monthDay, dueMonthDays(today, Math.max(...ANNIVERSARY_STEPS))),
+      sql`coalesce(${notificationPrefs.emailEnabled}, true)`));
+  type It = { personId: string; kind: AnniversaryKind; on: string; days: number; step: number };
+  const byUser = new Map<string, { email: string; locale: string; items: It[] }>();
+  for (const r of rows) {
+    const on = nextOccurrence(r.md, today), days = daysLeft(on, today), step = threshold(days, ANNIVERSARY_STEPS);
+    if (step === null) continue;
+    const u = byUser.get(r.userId) ?? { email: r.email, locale: r.locale, items: [] };
+    u.items.push({ personId: r.personId, kind: r.kind, on, days, step });
+    byUser.set(r.userId, u);
+  }
+  let sent = 0, failed = 0, deferred = 0;
+  for (const [userId, u] of byUser) {
+    if (sent >= cap || Date.now() >= deadline) { deferred++; continue; }
+    const claimed = await db.insert(personReminderLogs)
+      .values(u.items.map((i) => ({ personId: i.personId, kind: i.kind, userId, occursOn: i.on, daysBefore: i.step })))
+      .onConflictDoNothing().returning({ id: personReminderLogs.id, personId: personReminderLogs.personId, kind: personReminderLogs.kind });
+    if (claimed.length === 0) continue; // already sent at this step
+    const got = new Set(claimed.map((c) => `${c.personId}|${c.kind}`));
+    const mail = anniversaryEmail(u.locale, u.items.filter((i) => got.has(`${i.personId}|${i.kind}`)), `${appUrl}/${u.locale === "en" ? "en" : "id"}`);
+    try {
+      await sendEmail(u.email, mail.subject, mail.text);
+      sent++;
+    } catch {
+      failed++;
+      await db.delete(personReminderLogs).where(inArray(personReminderLogs.id, claimed.map((c) => c.id))); // retry next run
+      if (failed >= 3) break;
+    }
+  }
+  return { due: byUser.size, sent, failed, deferred };
+}
+
 const RETENTION_MS = 30 * 86_400_000; // SPEC §9: expired invitations / soft-deleted rows go after 30 days
 
 /**
@@ -166,5 +222,8 @@ export async function purgeRetention(deadline: number) {
     notExists(db.select({ x: sql`1` }).from(documents).where(eq(documents.personId, persons.id))))).returning({ id: persons.id }));
   const sess = await n(db.delete(sessions).where(lt(sessions.expiresAt, now)).returning({ id: sessions.id }));
   const verif = await n(db.delete(verifications).where(lt(verifications.expiresAt, now)).returning({ id: verifications.id }));
-  return { audit, invitations: invites, persons: people, sessions: sess, verifications: verif };
+  // Anniversary dedupe rows are useless once their occurrence has passed.
+  const annLogs = await n(db.delete(personReminderLogs).where(lt(personReminderLogs.occursOn, addDays(utcToday(), -30)))
+    .returning({ id: personReminderLogs.id }));
+  return { audit, invitations: invites, persons: people, sessions: sess, verifications: verif, anniversaryLogs: annLogs };
 }
