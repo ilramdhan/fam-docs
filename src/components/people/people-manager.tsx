@@ -2,7 +2,7 @@
 
 import { MoreHorizontal, Pencil, Trash2, UserPlus, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
@@ -23,7 +23,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { usePeople, type Person, type PersonRow, type Profile } from "@/components/documents/shared";
 import type { GrantB64 } from "@/lib/crypto/keys";
 import { descendants, GENDERS, graph, relationError, sealProfile } from "@/lib/person";
-import { thumbnail } from "@/lib/photo";
+import { cropToSquare, loadBitmap } from "@/lib/photo";
+import { loadPlaces, relationLabels } from "@/lib/masters";
+import { Combobox } from "@/components/people/combobox";
+import { PhotoCrop } from "@/components/people/photo-crop";
 import { can, type Role } from "@/lib/rbac";
 import { DEMO } from "@/lib/demo";
 import { createPerson, deletePerson, updatePerson } from "@/server/actions/documents";
@@ -152,6 +155,12 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
   const [spouses, setSpouses] = useState<string[]>(initialSpouses);
   const [photo, setPhoto] = useState(p?.photo);
   const [photoErr, setPhotoErr] = useState("");
+  const [bitmap, setBitmap] = useState<ImageBitmap | null>(null);
+  const [places, setPlaces] = useState<readonly string[]>([]);
+  const locale = useLocale();
+  const relations = useMemo(() => relationLabels(locale), [locale]);
+  useEffect(() => { void loadPlaces().then(setPlaces); }, []);
+  useEffect(() => () => bitmap?.close(), [bitmap]);
   const live = people.filter((x) => !x.deleted && x.p && x.id !== id);
   const relErr = relationError(people, id, { parents, spouses });
   const relMsg = relErr ? f.t(`people.relErrors.${relErr}`) : "";
@@ -161,9 +170,14 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
     e.target.value = "";
     if (!file) return;
     setPhotoErr("");
-    try { setPhoto(await thumbnail(file)); } catch (err) {
+    try { setBitmap(await loadBitmap(file)); } catch { setPhotoErr(f.t("people.photoInvalid")); }
+  };
+  const applyCrop = (c: { x: number; y: number; size: number }) => {
+    if (!bitmap) return;
+    try { setPhoto(cropToSquare(bitmap, c)); } catch (err) {
       setPhotoErr(f.t(err instanceof Error && err.message === "TOO_BIG" ? "people.photoTooBig" : "people.photoInvalid"));
     }
+    setBitmap(null);
   };
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -194,6 +208,10 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
 
   return (
     <ResponsiveDialog open onOpenChange={(o) => { if (!o) onClose(); }} title={person ? f.t("people.edit") : f.t("people.add")} description={f.t("people.addHint")}>
+      {bitmap ? (
+        <PhotoCrop bitmap={bitmap} onApply={applyCrop} onCancel={() => setBitmap(null)}
+          labels={{ title: f.t("people.crop.title"), hint: f.t("people.crop.hint"), zoom: f.t("people.crop.zoom"), apply: f.t("people.crop.apply"), cancel: f.t("people.crop.cancel") }} />
+      ) : (
       <form onSubmit={onSubmit} className="flex flex-col gap-6">
         <FieldGroup>
           <Field>
@@ -211,7 +229,8 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
           </div>
           <Field>
             <FieldLabel htmlFor="person-relation">{f.t("fields.relation")}</FieldLabel>
-            <Input id="person-relation" name="relation" maxLength={50} defaultValue={p?.relation} placeholder={f.t("placeholders.relation")} aria-describedby="person-relation-hint" autoComplete="off" />
+            <Combobox id="person-relation" name="relation" options={relations} maxLength={50} defaultValue={p?.relation} placeholder={f.t("placeholders.relation")}
+              searchLabel={f.t("combobox.search")} freeLabel={(v) => f.t("combobox.use", { value: v })} describedBy="person-relation-hint" />
             <FieldDescription id="person-relation-hint">{f.t("hints.relation")}</FieldDescription>
           </Field>
           <Field>
@@ -228,7 +247,8 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
           </Field>
           <Field>
             <FieldLabel htmlFor="person-birthplace">{f.t("fields.birthPlace")}</FieldLabel>
-            <Input id="person-birthplace" name="birthPlace" maxLength={100} defaultValue={p?.birthPlace} autoComplete="off" />
+            <Combobox id="person-birthplace" name="birthPlace" options={places} maxLength={100} defaultValue={p?.birthPlace} placeholder={f.t("placeholders.birthPlace")}
+              searchLabel={f.t("combobox.search")} freeLabel={(v) => f.t("combobox.use", { value: v })} />
           </Field>
           <Field>
             <FieldLabel htmlFor="person-death">{f.t("fields.deathDate")}</FieldLabel>
@@ -248,6 +268,7 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
         <FormAlert msg={f.error} />
         <FormActions className="md:justify-end"><Button type="submit" disabled={f.busy || !!relErr}><BusyLabel busy={f.busy}>{person ? f.t("people.save") : f.t("people.add")}</BusyLabel></Button></FormActions>
       </form>
+      )}
     </ResponsiveDialog>
   );
 }

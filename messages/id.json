@@ -442,6 +442,13 @@
         "MISSING": "Salah satu orang yang dipilih sudah tidak ada. Muat ulang lalu coba lagi.",
         "CYCLE": "Keturunan orang ini tidak bisa menjadi orang tuanya.",
         "PARENT_SPOUSE": "Seseorang tidak bisa sekaligus menjadi orang tua (atau anak) dan pasangan orang ini."
+      },
+      "crop": {
+        "title": "Potong foto",
+        "hint": "Seret atau gunakan tombol panah untuk menggeser.",
+        "zoom": "Perbesar",
+        "apply": "Terapkan",
+        "cancel": "Batal"
       }
     },
     "back": "Kembali ke keluarga",
@@ -572,7 +579,8 @@
       "name": "mis. Budi Santoso",
       "relation": "mis. Ayah, Ibu, Anak",
       "title": "mis. KTP Budi",
-      "issuer": "mis. Dukcapil Jakarta"
+      "issuer": "mis. Dukcapil Jakarta",
+      "birthPlace": "Pilih atau ketik kota/provinsi"
     },
     "hints": {
       "optional": "Opsional.",
@@ -591,6 +599,10 @@
       "m": "Laki-laki",
       "f": "Perempuan",
       "x": "Lainnya"
+    },
+    "combobox": {
+      "search": "Cari atau ketik sendiri…",
+      "use": "Gunakan “{value}”"
     }
   },
   "Settings": {

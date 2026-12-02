@@ -1,0 +1,44 @@
+"use client";
+
+import { ChevronsUpDownIcon } from "lucide-react";
+import { useState } from "react";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+
+/** Searchable single-value picker that also accepts free text. Submits `name=value` via a hidden input. */
+export function Combobox({ id, name, options, defaultValue = "", maxLength, placeholder, searchLabel, freeLabel, describedBy }: {
+  id: string; name: string; options: readonly string[]; defaultValue?: string; maxLength: number;
+  placeholder: string; searchLabel: string; freeLabel: (v: string) => string; describedBy?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(defaultValue);
+  const [q, setQ] = useState("");
+  const typed = q.trim().slice(0, maxLength);
+  const pick = (v: string) => { setValue(v); setOpen(false); };
+  return (
+    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setQ(""); }}>
+      <input type="hidden" name={name} value={value} />
+      <PopoverTrigger asChild>
+        <button type="button" id={id} role="combobox" aria-expanded={open} aria-haspopup="listbox" aria-controls={`${id}-list`} aria-describedby={describedBy}
+          className="flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 text-left text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 md:text-sm">
+          <span className={cn("truncate", !value && "text-muted-foreground")}>{value || placeholder}</span>
+          <ChevronsUpDownIcon aria-hidden className="size-4 shrink-0 opacity-50" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) p-0">
+        <Command>
+          <CommandInput value={q} onValueChange={setQ} placeholder={searchLabel} aria-label={searchLabel} maxLength={maxLength} />
+          <CommandList id={`${id}-list`}>
+            <CommandEmpty>{typed ? null : "—"}</CommandEmpty>
+            <CommandGroup>
+              {typed && !options.includes(typed) && <CommandItem value={`__free ${typed}`} className="min-h-11" onSelect={() => pick(typed)}>{freeLabel(typed)}</CommandItem>}
+              {value && <CommandItem value="__clear" className="min-h-11 text-muted-foreground" onSelect={() => pick("")}>—</CommandItem>}
+              {options.map((o) => <CommandItem key={o} value={o} className="min-h-11" data-checked={o === value} onSelect={() => pick(o)}>{o}</CommandItem>)}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}

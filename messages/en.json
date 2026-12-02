@@ -442,6 +442,13 @@
         "MISSING": "One of the chosen people no longer exists. Reload and try again.",
         "CYCLE": "A descendant of this person can't be their parent.",
         "PARENT_SPOUSE": "Someone can't be both parent (or child) and spouse of this person."
+      },
+      "crop": {
+        "title": "Crop photo",
+        "hint": "Drag or use the arrow keys to move.",
+        "zoom": "Zoom",
+        "apply": "Apply",
+        "cancel": "Cancel"
       }
     },
     "back": "Back to family",
@@ -572,7 +579,8 @@
       "name": "e.g. Jane Smith",
       "relation": "e.g. Father, Mother, Child",
       "title": "e.g. Jane's passport",
-      "issuer": "e.g. City registry office"
+      "issuer": "e.g. City registry office",
+      "birthPlace": "Pick or type a city/province"
     },
     "hints": {
       "optional": "Optional.",
@@ -591,6 +599,10 @@
       "m": "Male",
       "f": "Female",
       "x": "Other"
+    },
+    "combobox": {
+      "search": "Search or type your own…",
+      "use": "Use “{value}”"
     }
   },
   "Settings": {
