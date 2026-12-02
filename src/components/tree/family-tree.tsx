@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { Expiry, personName, useDocs, usePeople, type Person, type PersonRow } from "@/components/documents/shared";
 import { useFamilyKey } from "@/components/family-forms";
+import { displayRelation } from "@/lib/masters";
 import { PersonDialog } from "@/components/people/people-manager";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,7 @@ function PersonPanel({ person, people, docs, base, canEdit, onSelect, onEdit, on
   const date = (d?: string) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString(locale, { dateStyle: "medium" }) : "");
   const rows: [string, string][] = [
     [td("fields.birthDate"), date(p?.birthDate)], [td("fields.deathDate"), date(p?.deathDate)], [td("fields.birthPlace"), p?.birthPlace ?? ""],
-    [td("fields.gender"), p?.gender ? td(`genders.${p.gender}`) : ""], [td("fields.relation"), p?.relation ?? ""], [td("fields.notes"), p?.notes ?? ""],
+    [td("fields.gender"), p?.gender ? td(`genders.${p.gender}`) : ""], [td("fields.relation"), displayRelation(p?.relation, locale)], [td("fields.notes"), p?.notes ?? ""],
   ];
   const rel = (label: string, ids: string[]) => ids.length > 0 && (
     <div key={label}>

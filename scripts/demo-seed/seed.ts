@@ -20,15 +20,15 @@ const yrs = (y: number, extraDays = 0) => { const d = new Date(); d.setFullYear(
 // ---------- data ----------
 type P = { key: string; name: string; relation: string; gender: "m" | "f"; birth: string; place: string; parents?: string[]; spouses?: string[]; photo?: [string, string]; notes?: string };
 const PEOPLE: P[] = [
-  { key: "hadi", name: "Hadi Santoso", relation: "Kakek", gender: "m", birth: "1952-08-17", place: "Solo", photo: ["#0f766e", "#14b8a6"], notes: "Pensiunan guru SMA." },
-  { key: "sri", name: "Sri Wahyuni", relation: "Nenek", gender: "f", birth: "1955-04-21", place: "Klaten", spouses: ["hadi"], photo: ["#be185d", "#f472b6"] },
-  { key: "budi", name: "Budi Santoso", relation: "Suami", gender: "m", birth: "1984-03-14", place: "Semarang", parents: ["hadi", "sri"], photo: ["#1d4ed8", "#6366f1"] },
-  { key: "rina", name: "Rina Santoso", relation: "Saya", gender: "f", birth: "1986-11-02", place: "Bandung", spouses: ["budi"], photo: ["#c2410c", "#f59e0b"] },
-  { key: "dewi", name: "Dewi Santoso", relation: "Adik ipar", gender: "f", birth: "1989-06-09", place: "Semarang", parents: ["hadi", "sri"] },
-  { key: "andi", name: "Andi Pratama", relation: "Ipar", gender: "m", birth: "1987-01-25", place: "Yogyakarta", spouses: ["dewi"] },
-  { key: "raka", name: "Raka Santoso", relation: "Anak", gender: "m", birth: "2012-09-30", place: "Semarang", parents: ["budi", "rina"], photo: ["#7c3aed", "#a855f7"] },
-  { key: "nadia", name: "Nadia Santoso", relation: "Anak", gender: "f", birth: "2016-02-12", place: "Semarang", parents: ["budi", "rina"] },
-  { key: "kirana", name: "Kirana Pratama", relation: "Keponakan", gender: "f", birth: "2019-07-04", place: "Yogyakarta", parents: ["dewi", "andi"] },
+  { key: "hadi", name: "Hadi Santoso", relation: "Kakek", gender: "m", birth: "1952-08-17", place: "Kota Surakarta, Jawa Tengah", photo: ["#0f766e", "#14b8a6"], notes: "Pensiunan guru SMA." },
+  { key: "sri", name: "Sri Wahyuni", relation: "Nenek", gender: "f", birth: "1955-04-21", place: "Klaten, Jawa Tengah", spouses: ["hadi"], photo: ["#be185d", "#f472b6"] },
+  { key: "budi", name: "Budi Santoso", relation: "Suami", gender: "m", birth: "1984-03-14", place: "Kota Semarang, Jawa Tengah", parents: ["hadi", "sri"], photo: ["#1d4ed8", "#6366f1"] },
+  { key: "rina", name: "Rina Santoso", relation: "Diri sendiri", gender: "f", birth: "1986-11-02", place: "Kota Bandung, Jawa Barat", spouses: ["budi"], photo: ["#c2410c", "#f59e0b"] },
+  { key: "dewi", name: "Dewi Santoso", relation: "Ipar", gender: "f", birth: "1989-06-09", place: "Kota Semarang, Jawa Tengah", parents: ["hadi", "sri"] },
+  { key: "andi", name: "Andi Pratama", relation: "Ipar", gender: "m", birth: "1987-01-25", place: "Kota Yogyakarta, Daerah Istimewa Yogyakarta", spouses: ["dewi"] },
+  { key: "raka", name: "Raka Santoso", relation: "Anak", gender: "m", birth: "2012-09-30", place: "Kota Semarang, Jawa Tengah", parents: ["budi", "rina"], photo: ["#7c3aed", "#a855f7"] },
+  { key: "nadia", name: "Nadia Santoso", relation: "Anak", gender: "f", birth: "2016-02-12", place: "Kota Semarang, Jawa Tengah", parents: ["budi", "rina"] },
+  { key: "kirana", name: "Kirana Pratama", relation: "Keponakan", gender: "f", birth: "2019-07-04", place: "Kota Yogyakarta, Daerah Istimewa Yogyakarta", parents: ["dewi", "andi"] },
 ];
 const nameOf = (k: string) => PEOPLE.find((p) => p.key === k)!.name;
 
@@ -74,8 +74,8 @@ const RENEW = { of: "polis-mobil", title: "Asuransi Mobil Avanza (2026)", number
   card: { kind: "POLIS ASURANSI KENDARAAN", title: "ASURANSI CONTOH SEJAHTERA", lines: [["Kendaraan", "H 1234 XX"], ["Jenis", "All risk"], ["Periode", "2026-2027"], ["Berlaku s/d", yrs(1, 50)]] as [string, string][], tint: violet } };
 
 const EYANG_PEOPLE: P[] = [
-  { key: "hadi", name: "Hadi Santoso", relation: "Eyang kakung", gender: "m", birth: "1952-08-17", place: "Solo", photo: ["#0f766e", "#14b8a6"] },
-  { key: "sri", name: "Sri Wahyuni", relation: "Eyang putri", gender: "f", birth: "1955-04-21", place: "Klaten", spouses: ["hadi"], photo: ["#be185d", "#f472b6"] },
+  { key: "hadi", name: "Hadi Santoso", relation: "Kakek", gender: "m", birth: "1952-08-17", place: "Kota Surakarta, Jawa Tengah", photo: ["#0f766e", "#14b8a6"] },
+  { key: "sri", name: "Sri Wahyuni", relation: "Nenek", gender: "f", birth: "1955-04-21", place: "Klaten, Jawa Tengah", spouses: ["hadi"], photo: ["#be185d", "#f472b6"] },
 ];
 const EYANG: D[] = [
   { slug: "e-ktp-hadi", cat: "ktp", person: "hadi", title: "KTP Eyang Kakung", number: "3372 01•• •••• 0003", issuer: "Disdukcapil Kota Surakarta",
@@ -115,6 +115,13 @@ async function createFamily(page: Page, name: string): Promise<string> {
   return page.url().split("/").pop()!;
 }
 
+/** Drives a cmdk combobox: open the trigger, type, then click the exact master option (or the free-text "Gunakan “…”" item). */
+async function pick(page: Page, id: string, text: string, free = false) {
+  await page.locator(`#${id}`).click();
+  await page.getByPlaceholder("Cari atau ketik sendiri…").fill(text); // popover is portaled out of the dialog
+  await page.getByRole("option", free ? { name: `Gunakan “${text}”` } : { name: text, exact: true }).click();
+}
+
 async function addPeople(page: Page, fam: string, people: P[]) {
   await go(page, `/family/${fam}/people`);
   for (const p of people) {
@@ -125,12 +132,13 @@ async function addPeople(page: Page, fam: string, people: P[]) {
       const f = `${IMG}avatar-${p.key}.png`;
       await avatar(f, p.name, p.photo);
       await dlg.locator("#person-photo").setInputFiles(f);
+      await dlg.getByRole("button", { name: "Terapkan", exact: true }).click(); // crop step
       await dlg.getByRole("button", { name: "Hapus foto" }).waitFor();
     }
-    await dlg.locator("#person-relation").fill(p.relation);
+    await pick(page, "person-relation", p.relation);
     await dlg.locator("#person-gender").selectOption(p.gender);
     await dlg.locator("#person-birth").fill(p.birth);
-    await dlg.locator("#person-birthplace").fill(p.place);
+    await pick(page, "person-birthplace", p.place);
     for (const k of p.parents ?? []) await dlg.locator("fieldset", { hasText: "Orang tua" }).getByLabel(nameOf(k), { exact: true }).check();
     for (const k of p.spouses ?? []) await dlg.locator("fieldset", { hasText: "Pasangan" }).getByLabel(nameOf(k), { exact: true }).check();
     if (p.notes) await dlg.locator("#person-notes").fill(p.notes);

@@ -28,8 +28,9 @@ import { ageYears, duplicates } from "@/lib/people-util";
 import { GedcomExport, GedcomImportButton } from "@/components/people/gedcom-actions";
 import { Badge } from "@/components/ui/badge";
 import { cropToSquare, loadBitmap } from "@/lib/photo";
-import { isSelfRelation, loadPlaces, relationLabel, relationLabels } from "@/lib/masters";
+import { displayRelation, isSelfRelation, loadPlaces, relationCode, relationCodes, relationLabel } from "@/lib/masters";
 import { Combobox } from "@/components/people/combobox";
+import { TidyRelations } from "@/components/people/tidy-relations";
 import { PhotoCrop } from "@/components/people/photo-crop";
 import { can, type Role } from "@/lib/rbac";
 import { DEMO } from "@/lib/demo";
@@ -62,6 +63,7 @@ export function PeopleTable({ familyId, grant, rows, role, back }: {
   const actions = key && (
     <>
       {decrypted && decrypted.length > 0 && <GedcomExport people={people} />}
+      {manage && <TidyRelations familyId={familyId} vaultKey={key} people={people} />}
       {manage && !DEMO && <GedcomImportButton familyId={familyId} vaultKey={key} />}
       {add}
     </>
@@ -75,6 +77,19 @@ export function PeopleTable({ familyId, grant, rows, role, back }: {
     const older = p.p.birthDate && ref.p?.birthDate ? p.p.birthDate < ref.p.birthDate : undefined;
     return k && k !== "self" ? relationLabel(k, locale, older) : "";
   };
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState<"all" | "alive" | "deceased">("all");
+  const [gen, setGen] = useState("all");
+  const maxGen = Math.max(-1, ...people.map((x) => g.generations.get(x.id) ?? 0));
+  const shown = useMemo(() => {
+    const n = q.trim().toLowerCase();
+    return people.filter((x) => {
+      if (status !== "all" && !!x.p?.deathDate !== (status === "deceased")) return false;
+      if (gen !== "all" && String(g.generations.get(x.id) ?? 0) !== gen) return false;
+      return !n || [x.p?.name, displayRelation(x.p?.relation, locale), x.p?.relation, x.p?.birthPlace].some((v) => v?.toLowerCase().includes(n));
+    });
+  }, [people, q, status, gen, g, locale]);
+  const filtered = q.trim() !== "" || status !== "all" || gen !== "all";
   const date = (d?: string) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString(locale, { dateStyle: "medium" }) : "—");
   return (
     <div className="flex flex-col gap-6">
@@ -87,6 +102,34 @@ export function PeopleTable({ familyId, grant, rows, role, back }: {
         ) : (
           <Card>
             <CardContent>
+              <div className="mb-4 flex flex-wrap items-end gap-3">
+                <div className="flex min-w-48 flex-1 flex-col gap-1">
+                  <label htmlFor="people-q" className="text-sm font-medium">{f.t("people.filter.search")}</label>
+                  <Input id="people-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={f.t("people.filter.searchPlaceholder")} autoComplete="off" />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="people-status" className="text-sm font-medium">{f.t("people.filter.status")}</label>
+                  <Select id="people-status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
+                    <option value="all">{f.t("people.filter.all")}</option>
+                    <option value="alive">{f.t("people.filter.alive")}</option>
+                    <option value="deceased">{f.t("people.filter.deceased")}</option>
+                  </Select>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="people-gen" className="text-sm font-medium">{f.t("people.filter.generation")}</label>
+                  <Select id="people-gen" value={gen} onChange={(e) => setGen(e.target.value)}>
+                    <option value="all">{f.t("people.filter.allGenerations")}</option>
+                    {Array.from({ length: maxGen + 1 }, (_, i) => <option key={i} value={String(i)}>{f.t("people.filter.generationN", { n: i + 1 })}</option>)}
+                  </Select>
+                </div>
+              </div>
+              <div role="status" className="sr-only">{filtered ? f.t("people.filter.count", { n: shown.length }) : ""}</div>
+              {shown.length === 0 ? (
+                <div className="flex flex-col items-center gap-3 py-8 text-center">
+                  <p className="text-sm text-muted-foreground">{f.t("people.filter.empty")}</p>
+                  <Button variant="outline" onClick={() => { setQ(""); setStatus("all"); setGen("all"); }}>{f.t("people.filter.reset")}</Button>
+                </div>
+              ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -97,7 +140,7 @@ export function PeopleTable({ familyId, grant, rows, role, back }: {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {people.map((p) => {
+                  {shown.map((p) => {
                     const name = p.p?.name ?? f.t("list.locked");
                     return (
                       <TableRow key={p.id}>
@@ -109,7 +152,7 @@ export function PeopleTable({ familyId, grant, rows, role, back }: {
                           </div>
                         </TableCell>
                         <TableCell className="text-muted-foreground">
-                          {p.p?.relation || (computed(p) ? <span className="italic"><span className="sr-only">{f.t("people.computed")}: </span>{computed(p)}</span> : "—")}
+                          {displayRelation(p.p?.relation, locale) || (computed(p) ? <span className="italic"><span className="sr-only">{f.t("people.computed")}: </span>{computed(p)}</span> : "—")}
                         </TableCell>
                         <TableCell className="text-muted-foreground tabular-nums max-sm:hidden">{date(p.p?.birthDate)}{ageText(p.p, f.t)}</TableCell>
                         {manage && (
@@ -134,6 +177,7 @@ export function PeopleTable({ familyId, grant, rows, role, back }: {
                   })}
                 </TableBody>
               </Table>
+              )}
               <FormAlert msg={f.error} />
             </CardContent>
           </Card>
@@ -202,18 +246,18 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
     || !same(parents, g.parents.get(id) ?? []) || !same(spouses, initialSpouses);
   const requestClose = () => (dirty && !f.busy ? setDiscard(true) : onClose());
   const locale = useLocale();
-  const relations = useMemo(() => relationLabels(locale), [locale]);
+  const relations = useMemo(() => relationCodes(), []);
   useEffect(() => { void loadPlaces().then(setPlaces); }, []);
   useEffect(() => () => bitmap?.close(), [bitmap]);
   const live = people.filter((x) => !x.deleted && x.p && x.id !== id);
   const dups = duplicates(people, id, name, birthDate);
   const refP = people.find((x) => !x.deleted && x.id !== id && isSelfRelation(x.p?.relation));
   const suggestion = useMemo(() => {
-    if (relation || !refP) return "";
+    if (relation || !refP) return null;
     const me: Person = { id, deleted: false, profile: "", p: { name, parents, spouses } };
     const k = kinship(graph([...people.filter((x) => x.id !== id), me]), refP.id, id, (gender || undefined) as Profile["gender"]);
     const older = birthDate && refP.p?.birthDate ? birthDate < refP.p.birthDate : undefined;
-    return k ? relationLabel(k, locale, older) : "";
+    return k ? { label: relationLabel(k, locale, older), code: relationCode(k, older) } : null;
   }, [relation, refP, people, id, name, parents, spouses, gender, birthDate, locale]);
   const familyPlaces = useMemo(() => [...new Set(people.filter((x) => !x.deleted && x.id !== id).map((x) => x.p?.birthPlace).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b, locale)), [people, id, locale]);
   const relErr = relationError(people, id, { parents, spouses });
@@ -290,8 +334,8 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
             <div role="status" className="empty:hidden">
               {suggestion && (
                 <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                  <span>{f.t("people.suggest", { label: suggestion })}</span>
-                  {!suggestion.includes("/") && <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setRelation(suggestion)}>{f.t("people.suggestUse")}</Button>}
+                  <span>{f.t("people.suggest", { label: suggestion.label })}</span>
+                  {suggestion.code && <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setRelation(suggestion.code!)}>{f.t("people.suggestUse")}</Button>}
                 </div>
               )}
             </div>
