@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { t, type Loc } from "./people-ui";
+import { pick, t, type Loc } from "./people-ui";
 
 export const PASSWORD = "e2e-famdocs-2026-Pw";
 export const PASSPHRASE = "e2e passphrase famdocs 22";
@@ -65,4 +65,35 @@ export async function createFamily(page: Page, name: string, loc: Loc = "id"): P
   await page.getByRole("dialog").getByRole("button", { name: t(loc, "Family.create.submit") }).click();
   await page.waitForURL(/\/family\/[0-9a-f-]{36}$/);
   return page.url().split("/").pop()!;
+}
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+/** Birthday 3 days from now (UTC, like the upcoming card) in 1980. */
+export const SOON_BIRTHDAY = `1980-${iso(new Date(Date.now() + 3 * 86_400_000)).slice(5)}`;
+const dialog = (page: Page) => page.locator("[role=dialog]:not([data-slot=popover-content]):not([data-nextjs-dialog])");
+
+/** Add one person through the UI (people page must be open and the vault unlocked). */
+export async function addPerson(page: Page, p: { name: string; rel?: string; free?: boolean; birth?: string; death?: string }, loc: Loc = "id") {
+  await page.getByRole("button", { name: t(loc, "Docs.people.add") }).first().click();
+  const d = dialog(page);
+  await d.locator("#person-name").fill(p.name);
+  if (p.rel) await pick(page, "person-relation", p.rel, { free: p.free, loc });
+  if (p.birth) await d.locator("#person-birth").fill(p.birth);
+  if (p.death) await d.locator("#person-death").fill(p.death);
+  await d.getByRole("button", { name: t(loc, "Docs.people.add") }).click();
+  await d.waitFor({ state: "detached" });
+  await expect(page.getByRole("cell").getByText(p.name, { exact: true })).toBeVisible();
+}
+
+/** Owner journey shared by the role / a11y / demo specs: account, vault, family, three people (one legacy free-text relation, one birthday in 3 days). */
+export async function ownerWithPeople(page: Page, email: string): Promise<string> {
+  await signUp(page, email);
+  await signIn(page, email);
+  await setupVault(page);
+  const fam = await createFamily(page, "Keluarga E2E");
+  await go(page, `/family/${fam}/people`);
+  await addPerson(page, { name: "Budi Santoso", rel: "Ayah", birth: "1960-05-17", death: "2020-01-02" });
+  await addPerson(page, { name: "Siti Aminah", birth: SOON_BIRTHDAY });
+  await addPerson(page, { name: "Hadi Eyang", rel: "Eyang kakung", free: true });
+  return fam;
 }

@@ -108,7 +108,7 @@ export function UpcomingDates({ familyId, grant, rows, stored, manage }: {
                 const k = `${x.id}|${kind}`, sid = `rem-${x.id}-${kind}`;
                 return (
                   <li key={k} className="flex min-h-11 items-center justify-between gap-3">
-                    <Label htmlFor={sid} className="min-w-0 font-normal">
+                    <Label htmlFor={sid} className="min-h-11 min-w-0 flex-1 font-normal">
                       <span className="truncate">{x.p!.name}</span>
                       <span className="text-muted-foreground"> · {t(kind)}</span>
                     </Label>

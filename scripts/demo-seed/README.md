@@ -11,7 +11,9 @@ the app never depends on Playwright. Node ≥ 22.18 (runs `.ts` directly).
      --user-data-dir=/tmp/famdocs-demo-chrome https://demo-famdocs.example.com/id/sign-in
    ```
    Sign in and unlock the vault in that window.
-3. In another terminal (env file holds `APP_URL`, `DEMO_EMAIL`, `DEMO_PASSWORD`, `DEMO_PASSPHRASE`):
+3. Run `pnpm install` at the repo root once (only `import type` from `@playwright/test` is used, erased at runtime): the seeder imports combobox/crop helpers and UI labels
+   from `../../e2e/people-ui.ts` + `messages/*.json`, which type-check against the repo's `@playwright/test`. The CI e2e
+   job exercises the same helpers, so a form change that breaks the seeder fails CI first. In another terminal (env file holds `APP_URL`, `DEMO_EMAIL`, `DEMO_PASSWORD`, `DEMO_PASSPHRASE`):
    ```sh
    cd scripts/demo-seed && npm install && node --env-file=../../.env.demo.local seed.ts
    ```
