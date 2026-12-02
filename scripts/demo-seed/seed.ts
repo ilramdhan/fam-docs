@@ -3,6 +3,8 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { avatar, card, type Card } from "./images.ts";
+// Shared with the CI e2e suite (e2e/people.spec.ts) so UI changes to the person form break CI before they break this seeder.
+import { applyCrop, pick as pickCombo } from "../../e2e/people-ui.ts";
 
 const BASE = process.env.APP_URL!;
 const EMAIL = process.env.DEMO_EMAIL!;
@@ -115,12 +117,7 @@ async function createFamily(page: Page, name: string): Promise<string> {
   return page.url().split("/").pop()!;
 }
 
-/** Drives a cmdk combobox: open the trigger, type, then click the exact master option (or the free-text "Gunakan “…”" item). */
-async function pick(page: Page, id: string, text: string, free = false) {
-  await page.locator(`#${id}`).click();
-  await page.getByPlaceholder("Cari atau ketik sendiri…").fill(text); // popover is portaled out of the dialog
-  await page.getByRole("option", free ? { name: `Gunakan “${text}”` } : { name: text, exact: true }).click();
-}
+const pick = (page: Page, id: string, text: string, free = false) => pickCombo(page, id, text, { free });
 
 async function addPeople(page: Page, fam: string, people: P[]) {
   await go(page, `/family/${fam}/people`);
@@ -131,9 +128,7 @@ async function addPeople(page: Page, fam: string, people: P[]) {
     if (p.photo) {
       const f = `${IMG}avatar-${p.key}.png`;
       await avatar(f, p.name, p.photo);
-      await dlg.locator("#person-photo").setInputFiles(f);
-      await dlg.getByRole("button", { name: "Terapkan", exact: true }).click(); // crop step
-      await dlg.getByRole("button", { name: "Hapus foto" }).waitFor();
+      await applyCrop(dlg, f);
     }
     await pick(page, "person-relation", p.relation);
     await dlg.locator("#person-gender").selectOption(p.gender);

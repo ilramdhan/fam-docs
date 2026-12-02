@@ -328,7 +328,7 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
           </div>
           <Field>
             <FieldLabel htmlFor="person-relation">{f.t("fields.relation")}</FieldLabel>
-            <Combobox id="person-relation" name="relation" options={relations} maxLength={50} value={relation} onChange={setRelation} placeholder={f.t("placeholders.relation")}
+            <Combobox id="person-relation" name="relation" options={relations} maxLength={50} value={relation} onChange={setRelation} display={(v) => displayRelation(v, locale)} placeholder={f.t("placeholders.relation")}
               searchLabel={f.t("combobox.search")} freeLabel={(v) => f.t("combobox.use", { value: v })} describedBy="person-relation-hint" />
             <FieldDescription id="person-relation-hint">{f.t("hints.relation")}</FieldDescription>
             <div role="status" className="empty:hidden">
