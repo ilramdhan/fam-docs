@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0](https://github.com/ilramdhan/fam-docs/compare/v0.2.0...v0.3.0) (2026-12-02)
+
+
+### Features
+
+* **demo:** public demo instance with DEMO_MODE and nightly reset ([#17](https://github.com/ilramdhan/fam-docs/issues/17)) ([8c30f9c](https://github.com/ilramdhan/fam-docs/commit/8c30f9c69bc1f4326b07ebc3cf789e05da20f402))
+* family-wide documents, invitation resend, and UI fixes ([#14](https://github.com/ilramdhan/fam-docs/issues/14)) ([4d25b45](https://github.com/ilramdhan/fam-docs/commit/4d25b4541fdbf547f23efa9ca26cab55b1c21083))
+* **people:** kode relasi master, rapikan relasi, cari/filter, GEDCOM atomik, pengingat ulang tahun opt-in, E2E di CI ([#22](https://github.com/ilramdhan/fam-docs/issues/22)) ([e2c4e09](https://github.com/ilramdhan/fam-docs/commit/e2c4e0905f62b8a0d162c56134a42aaf411e1bb1))
+* **people:** master relasi & tempat lahir, crop foto, relasi otomatis, GEDCOM, dan peningkatan form orang ([#21](https://github.com/ilramdhan/fam-docs/issues/21)) ([ec8cf55](https://github.com/ilramdhan/fam-docs/commit/ec8cf5541f40b0680c297f04ed7ca2bc0cbd4dbc))
+* **tree:** family tree with encrypted relationships and profile photos ([#15](https://github.com/ilramdhan/fam-docs/issues/15)) ([9349597](https://github.com/ilramdhan/fam-docs/commit/93495973ede2fdda6e7616e516d9cf829bd70ade))
+* **ui:** rebuild admin dashboard on shadcn dashboard blocks ([#12](https://github.com/ilramdhan/fam-docs/issues/12)) ([3c2401d](https://github.com/ilramdhan/fam-docs/commit/3c2401df1778d57e0cc0f77ba6190245a0ffc840))
+
+
+### Documentation
+
+* **demo:** guard against resetting an empty seed branch, add UI seeder ([#19](https://github.com/ilramdhan/fam-docs/issues/19)) ([1267add](https://github.com/ilramdhan/fam-docs/commit/1267add756056dcc34b975df6054a1876269a458))
+
 ## [0.2.0](https://github.com/ilramdhan/fam-docs/compare/v0.1.0...v0.2.0) (2026-11-30)
 
 
