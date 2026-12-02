@@ -442,6 +442,44 @@
         "MISSING": "One of the chosen people no longer exists. Reload and try again.",
         "CYCLE": "A descendant of this person can't be their parent.",
         "PARENT_SPOUSE": "Someone can't be both parent (or child) and spouse of this person."
+      },
+      "crop": {
+        "title": "Crop photo",
+        "hint": "Drag or use the arrow keys to move.",
+        "zoom": "Zoom",
+        "apply": "Apply",
+        "cancel": "Cancel"
+      },
+      "suggest": "Suggested from the tree: {label}",
+      "suggestUse": "Use",
+      "computed": "Computed from the tree",
+      "dup": "Someone with the same name and birth data already exists: {names}. Make sure this is not a duplicate.",
+      "deceased": "Late",
+      "age": "{n} y",
+      "ageAtDeath": "died aged {n}",
+      "discard": {
+        "title": "Discard changes?",
+        "description": "Changes you haven't saved will be lost.",
+        "confirm": "Discard",
+        "keep": "Keep editing"
+      },
+      "gedcom": {
+        "export": "Export GEDCOM",
+        "import": "Import GEDCOM",
+        "exportEmpty": "No people to export yet.",
+        "exported": "GEDCOM file downloaded. It is not encrypted.",
+        "previewTitle": "Import GEDCOM",
+        "preview": "{count} people will be added.",
+        "previewSkipped": " {skipped} invalid entries are skipped.",
+        "confirm": "Import",
+        "progress": "Importing {done} of {total}…",
+        "done": "{count} people imported.",
+        "errors": {
+          "TOO_BIG": "The file is larger than 1 MB.",
+          "TOO_MANY": "At most 500 people per file.",
+          "EMPTY": "No readable people found in this file.",
+          "READ": "The file could not be read."
+        }
       }
     },
     "back": "Back to family",
@@ -572,7 +610,8 @@
       "name": "e.g. Jane Smith",
       "relation": "e.g. Father, Mother, Child",
       "title": "e.g. Jane's passport",
-      "issuer": "e.g. City registry office"
+      "issuer": "e.g. City registry office",
+      "birthPlace": "Pick or type a city/province"
     },
     "hints": {
       "optional": "Optional.",
@@ -591,6 +630,11 @@
       "m": "Male",
       "f": "Female",
       "x": "Other"
+    },
+    "combobox": {
+      "search": "Search or type your own…",
+      "use": "Use “{value}”",
+      "family": "Used in this family"
     }
   },
   "Settings": {

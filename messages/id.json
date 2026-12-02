@@ -442,6 +442,44 @@
         "MISSING": "Salah satu orang yang dipilih sudah tidak ada. Muat ulang lalu coba lagi.",
         "CYCLE": "Keturunan orang ini tidak bisa menjadi orang tuanya.",
         "PARENT_SPOUSE": "Seseorang tidak bisa sekaligus menjadi orang tua (atau anak) dan pasangan orang ini."
+      },
+      "crop": {
+        "title": "Potong foto",
+        "hint": "Seret atau gunakan tombol panah untuk menggeser.",
+        "zoom": "Perbesar",
+        "apply": "Terapkan",
+        "cancel": "Batal"
+      },
+      "suggest": "Saran dari pohon: {label}",
+      "suggestUse": "Pakai",
+      "computed": "Dihitung dari pohon",
+      "dup": "Sudah ada orang bernama sama dengan data lahir yang sama: {names}. Pastikan ini bukan data ganda.",
+      "deceased": "Alm.",
+      "age": "{n} th",
+      "ageAtDeath": "wafat usia {n} th",
+      "discard": {
+        "title": "Buang perubahan?",
+        "description": "Perubahan yang belum disimpan akan hilang.",
+        "confirm": "Buang",
+        "keep": "Lanjut mengedit"
+      },
+      "gedcom": {
+        "export": "Ekspor GEDCOM",
+        "import": "Impor GEDCOM",
+        "exportEmpty": "Belum ada orang untuk diekspor.",
+        "exported": "File GEDCOM diunduh. Isinya tidak terenkripsi.",
+        "previewTitle": "Impor GEDCOM",
+        "preview": "{count} orang akan ditambahkan.",
+        "previewSkipped": " {skipped} entri dilewati karena tidak valid.",
+        "confirm": "Impor",
+        "progress": "Mengimpor {done} dari {total}…",
+        "done": "{count} orang diimpor.",
+        "errors": {
+          "TOO_BIG": "File lebih dari 1 MB.",
+          "TOO_MANY": "Maksimal 500 orang per file.",
+          "EMPTY": "Tidak ada data orang yang dapat dibaca di file ini.",
+          "READ": "File tidak dapat dibaca."
+        }
       }
     },
     "back": "Kembali ke keluarga",
@@ -572,7 +610,8 @@
       "name": "mis. Budi Santoso",
       "relation": "mis. Ayah, Ibu, Anak",
       "title": "mis. KTP Budi",
-      "issuer": "mis. Dukcapil Jakarta"
+      "issuer": "mis. Dukcapil Jakarta",
+      "birthPlace": "Pilih atau ketik kota/provinsi"
     },
     "hints": {
       "optional": "Opsional.",
@@ -591,6 +630,11 @@
       "m": "Laki-laki",
       "f": "Perempuan",
       "x": "Lainnya"
+    },
+    "combobox": {
+      "search": "Cari atau ketik sendiri…",
+      "use": "Gunakan “{value}”",
+      "family": "Dipakai di keluarga ini"
     }
   },
   "Settings": {

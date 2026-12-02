@@ -2,7 +2,7 @@
 
 import { MoreHorizontal, Pencil, Trash2, UserPlus, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
@@ -23,12 +23,27 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { usePeople, type Person, type PersonRow, type Profile } from "@/components/documents/shared";
 import type { GrantB64 } from "@/lib/crypto/keys";
 import { descendants, GENDERS, graph, relationError, sealProfile } from "@/lib/person";
-import { thumbnail } from "@/lib/photo";
+import { kinship } from "@/lib/kinship";
+import { ageYears, duplicates } from "@/lib/people-util";
+import { GedcomExport, GedcomImportButton } from "@/components/people/gedcom-actions";
+import { Badge } from "@/components/ui/badge";
+import { cropToSquare, loadBitmap } from "@/lib/photo";
+import { isSelfRelation, loadPlaces, relationLabel, relationLabels } from "@/lib/masters";
+import { Combobox } from "@/components/people/combobox";
+import { PhotoCrop } from "@/components/people/photo-crop";
 import { can, type Role } from "@/lib/rbac";
 import { DEMO } from "@/lib/demo";
 import { createPerson, deletePerson, updatePerson } from "@/server/actions/documents";
 
 const txt = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+
+/** " · 34 th" for the living, " · wafat usia 70 th" when deceased (needs a birth date). */
+function ageText(p: Profile | null | undefined, t: (k: string, v?: Record<string, number>) => string) {
+  if (!p?.birthDate) return "";
+  const n = ageYears(p.birthDate, p.deathDate);
+  if (n === null) return "";
+  return p.deathDate ? ` · ${t("people.ageAtDeath", { n })}` : ` · ${t("people.age", { n })}`;
+}
 
 /** People page body: header + table + add/edit dialog + delete confirm. Replaces doc-forms PeopleManager. */
 export function PeopleTable({ familyId, grant, rows, role, back }: {
@@ -44,10 +59,26 @@ export function PeopleTable({ familyId, grant, rows, role, back }: {
   const [edit, setEdit] = useState<Person | "new" | null>(null);
   const [del, setDel] = useState<Person | null>(null);
   const add = manage && key && <Button onClick={() => setEdit("new")}><UserPlus data-icon="inline-start" aria-hidden />{f.t("people.add")}</Button>;
+  const actions = key && (
+    <>
+      {decrypted && decrypted.length > 0 && <GedcomExport people={people} />}
+      {manage && !DEMO && <GedcomImportButton familyId={familyId} vaultKey={key} />}
+      {add}
+    </>
+  );
+  const g = useMemo(() => graph(people), [people]);
+  const ref = people.find((x) => isSelfRelation(x.p?.relation));
+  /** Auto label for people without a stored relation, relative to the "self" person. */
+  const computed = (p: Person) => {
+    if (!ref || !p.p || p.p.relation) return "";
+    const k = kinship(g, ref.id, p.id, p.p.gender);
+    const older = p.p.birthDate && ref.p?.birthDate ? p.p.birthDate < ref.p.birthDate : undefined;
+    return k && k !== "self" ? relationLabel(k, locale, older) : "";
+  };
   const date = (d?: string) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString(locale, { dateStyle: "medium" }) : "—");
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={f.t("people.title")} description={f.t("people.intro")} back={back} actions={add || undefined} />
+      <PageHeader title={f.t("people.title")} description={f.t("people.intro")} back={back} actions={actions || undefined} />
       {gate ?? (
         !decrypted && rows.length > 0 ? (
           <Card><CardContent className="flex flex-col gap-3">{rows.slice(0, 3).map((r) => <Skeleton key={r.id} className="h-10 w-full" />)}</CardContent></Card>
@@ -74,10 +105,13 @@ export function PeopleTable({ familyId, grant, rows, role, back }: {
                           <div className="flex min-w-0 items-center gap-3">
                             <Avatar>{p.p?.photo && <AvatarImage src={p.p.photo} alt="" />}<AvatarFallback>{p.p ? initials(p.p.name) : "?"}</AvatarFallback></Avatar>
                             <span className="truncate font-medium">{name}</span>
+                            {p.p?.deathDate && <Badge><span aria-hidden>†</span>{f.t("people.deceased")}</Badge>}
                           </div>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{p.p?.relation || "—"}</TableCell>
-                        <TableCell className="text-muted-foreground tabular-nums max-sm:hidden">{date(p.p?.birthDate)}</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {p.p?.relation || (computed(p) ? <span className="italic"><span className="sr-only">{f.t("people.computed")}: </span>{computed(p)}</span> : "—")}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground tabular-nums max-sm:hidden">{date(p.p?.birthDate)}{ageText(p.p, f.t)}</TableCell>
                         {manage && (
                           <TableCell className="text-right">
                             {p.p && (
@@ -152,7 +186,36 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
   const [spouses, setSpouses] = useState<string[]>(initialSpouses);
   const [photo, setPhoto] = useState(p?.photo);
   const [photoErr, setPhotoErr] = useState("");
+  const [bitmap, setBitmap] = useState<ImageBitmap | null>(null);
+  const [places, setPlaces] = useState<readonly string[]>([]);
+  const [relation, setRelation] = useState(p?.relation ?? "");
+  const [birthPlace, setBirthPlace] = useState(p?.birthPlace ?? "");
+  const [name, setName] = useState(p?.name ?? "");
+  const [birthDate, setBirthDate] = useState(p?.birthDate ?? "");
+  const [gender, setGender] = useState(p?.gender ?? "");
+  const [deathDate, setDeathDate] = useState(p?.deathDate ?? "");
+  const [notes, setNotes] = useState(p?.notes ?? "");
+  const [touched, setTouched] = useState(false);
+  const [discard, setDiscard] = useState(false);
+  const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
+  const dirty = touched || relation !== (p?.relation ?? "") || birthPlace !== (p?.birthPlace ?? "") || photo !== p?.photo
+    || !same(parents, g.parents.get(id) ?? []) || !same(spouses, initialSpouses);
+  const requestClose = () => (dirty && !f.busy ? setDiscard(true) : onClose());
+  const locale = useLocale();
+  const relations = useMemo(() => relationLabels(locale), [locale]);
+  useEffect(() => { void loadPlaces().then(setPlaces); }, []);
+  useEffect(() => () => bitmap?.close(), [bitmap]);
   const live = people.filter((x) => !x.deleted && x.p && x.id !== id);
+  const dups = duplicates(people, id, name, birthDate);
+  const refP = people.find((x) => !x.deleted && x.id !== id && isSelfRelation(x.p?.relation));
+  const suggestion = useMemo(() => {
+    if (relation || !refP) return "";
+    const me: Person = { id, deleted: false, profile: "", p: { name, parents, spouses } };
+    const k = kinship(graph([...people.filter((x) => x.id !== id), me]), refP.id, id, (gender || undefined) as Profile["gender"]);
+    const older = birthDate && refP.p?.birthDate ? birthDate < refP.p.birthDate : undefined;
+    return k ? relationLabel(k, locale, older) : "";
+  }, [relation, refP, people, id, name, parents, spouses, gender, birthDate, locale]);
+  const familyPlaces = useMemo(() => [...new Set(people.filter((x) => !x.deleted && x.id !== id).map((x) => x.p?.birthPlace).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b, locale)), [people, id, locale]);
   const relErr = relationError(people, id, { parents, spouses });
   const relMsg = relErr ? f.t(`people.relErrors.${relErr}`) : "";
 
@@ -161,9 +224,14 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
     e.target.value = "";
     if (!file) return;
     setPhotoErr("");
-    try { setPhoto(await thumbnail(file)); } catch (err) {
+    try { setBitmap(await loadBitmap(file)); } catch { setPhotoErr(f.t("people.photoInvalid")); }
+  };
+  const applyCrop = (c: { x: number; y: number; size: number }) => {
+    if (!bitmap) return;
+    try { setPhoto(cropToSquare(bitmap, c)); } catch (err) {
       setPhotoErr(f.t(err instanceof Error && err.message === "TOO_BIG" ? "people.photoTooBig" : "people.photoInvalid"));
     }
+    setBitmap(null);
   };
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -193,12 +261,17 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
   };
 
   return (
-    <ResponsiveDialog open onOpenChange={(o) => { if (!o) onClose(); }} title={person ? f.t("people.edit") : f.t("people.add")} description={f.t("people.addHint")}>
-      <form onSubmit={onSubmit} className="flex flex-col gap-6">
+    <>
+    <ResponsiveDialog open onOpenChange={(o) => { if (!o) requestClose(); }} title={person ? f.t("people.edit") : f.t("people.add")} description={f.t("people.addHint")}>
+      {bitmap ? (
+        <PhotoCrop bitmap={bitmap} onApply={applyCrop} onCancel={() => setBitmap(null)}
+          labels={{ title: f.t("people.crop.title"), hint: f.t("people.crop.hint"), zoom: f.t("people.crop.zoom"), apply: f.t("people.crop.apply"), cancel: f.t("people.crop.cancel") }} />
+      ) : (
+      <form onSubmit={onSubmit} onChange={() => setTouched(true)} className="flex flex-col gap-6">
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="person-name">{f.t("fields.name")}</FieldLabel>
-            <Input id="person-name" name="name" required maxLength={100} defaultValue={p?.name} placeholder={f.t("placeholders.name")} autoComplete="off" />
+            <Input id="person-name" name="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder={f.t("placeholders.name")} autoComplete="off" />
           </Field>
           <div className="flex items-center gap-4">
             <Avatar size="lg" className="size-16">{photo && <AvatarImage src={photo} alt={f.t("fields.photo")} />}<AvatarFallback>{p ? initials(p.name) : "?"}</AvatarFallback></Avatar>
@@ -211,43 +284,61 @@ export function PersonDialog({ familyId, vaultKey, people, person, onClose }: {
           </div>
           <Field>
             <FieldLabel htmlFor="person-relation">{f.t("fields.relation")}</FieldLabel>
-            <Input id="person-relation" name="relation" maxLength={50} defaultValue={p?.relation} placeholder={f.t("placeholders.relation")} aria-describedby="person-relation-hint" autoComplete="off" />
+            <Combobox id="person-relation" name="relation" options={relations} maxLength={50} value={relation} onChange={setRelation} placeholder={f.t("placeholders.relation")}
+              searchLabel={f.t("combobox.search")} freeLabel={(v) => f.t("combobox.use", { value: v })} describedBy="person-relation-hint" />
             <FieldDescription id="person-relation-hint">{f.t("hints.relation")}</FieldDescription>
+            <div role="status" className="empty:hidden">
+              {suggestion && (
+                <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                  <span>{f.t("people.suggest", { label: suggestion })}</span>
+                  {!suggestion.includes("/") && <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setRelation(suggestion)}>{f.t("people.suggestUse")}</Button>}
+                </div>
+              )}
+            </div>
           </Field>
           <Field>
             <FieldLabel htmlFor="person-gender">{f.t("fields.gender")}</FieldLabel>
-            <Select id="person-gender" name="gender" defaultValue={p?.gender ?? ""}>
+            <Select id="person-gender" name="gender" value={gender} onChange={(e) => setGender(e.target.value as typeof gender)}>
               <option value="">{f.t("genders.unset")}</option>
               {GENDERS.map((x) => <option key={x} value={x}>{f.t(`genders.${x}`)}</option>)}
             </Select>
           </Field>
           <Field>
             <FieldLabel htmlFor="person-birth">{f.t("fields.birthDate")}</FieldLabel>
-            <Input id="person-birth" name="birthDate" type="date" defaultValue={p?.birthDate} aria-describedby="person-birth-hint" />
+            <Input id="person-birth" name="birthDate" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} aria-describedby="person-birth-hint" />
             <FieldDescription id="person-birth-hint">{f.t("hints.optional")}</FieldDescription>
           </Field>
           <Field>
             <FieldLabel htmlFor="person-birthplace">{f.t("fields.birthPlace")}</FieldLabel>
-            <Input id="person-birthplace" name="birthPlace" maxLength={100} defaultValue={p?.birthPlace} autoComplete="off" />
+            <Combobox id="person-birthplace" name="birthPlace" options={places} maxLength={100} value={birthPlace} onChange={setBirthPlace}
+              preferred={familyPlaces} preferredLabel={f.t("combobox.family")} placeholder={f.t("placeholders.birthPlace")}
+              searchLabel={f.t("combobox.search")} freeLabel={(v) => f.t("combobox.use", { value: v })} />
           </Field>
           <Field>
             <FieldLabel htmlFor="person-death">{f.t("fields.deathDate")}</FieldLabel>
-            <Input id="person-death" name="deathDate" type="date" defaultValue={p?.deathDate} aria-describedby="person-death-hint" />
+            <Input id="person-death" name="deathDate" type="date" value={deathDate} onChange={(e) => setDeathDate(e.target.value)} aria-describedby="person-death-hint" />
             <FieldDescription id="person-death-hint">{f.t("hints.optional")}</FieldDescription>
           </Field>
+          <div role="status" className="empty:hidden">
+            {dups.length > 0 && <p className="rounded-lg bg-warning/15 p-3 text-sm">{f.t("people.dup", { names: dups.map((d) => d.p!.name).join(", ") })}</p>}
+          </div>
           <PickList id="person-parents" legend={f.t("fields.parents")} hint={f.t("hints.parents")} max={2} value={parents} onChange={setParents}
             options={live.filter((x) => !desc.has(x.id) || parents.includes(x.id))} />
           <PickList id="person-spouses" legend={f.t("fields.spouses")} hint={f.t("hints.spouses")} max={4} value={spouses} onChange={setSpouses} options={live} />
           <p role="alert" className="text-sm text-destructive empty:hidden">{relMsg}</p>
           <Field>
             <FieldLabel htmlFor="person-notes">{f.t("fields.notes")}</FieldLabel>
-            <Textarea id="person-notes" name="notes" rows={3} maxLength={1000} defaultValue={p?.notes} aria-describedby="person-notes-hint" />
+            <Textarea id="person-notes" name="notes" rows={3} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} aria-describedby="person-notes-hint" />
             <FieldDescription id="person-notes-hint">{f.t("hints.notes")}</FieldDescription>
           </Field>
         </FieldGroup>
         <FormAlert msg={f.error} />
         <FormActions className="md:justify-end"><Button type="submit" disabled={f.busy || !!relErr}><BusyLabel busy={f.busy}>{person ? f.t("people.save") : f.t("people.add")}</BusyLabel></Button></FormActions>
       </form>
+      )}
     </ResponsiveDialog>
+    <ConfirmDialog open={discard} onOpenChange={setDiscard} destructive title={f.t("people.discard.title")} description={f.t("people.discard.description")}
+      confirmLabel={f.t("people.discard.confirm")} cancelLabel={f.t("people.discard.keep")} onConfirm={onClose} />
+    </>
   );
 }
